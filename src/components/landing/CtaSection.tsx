@@ -8,102 +8,112 @@ import { Button } from '@/components/ui/button';
 import { useMemoFirebase, useDoc, useFirestore } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { VillageProfileInfo } from '@/lib/types';
-import { CardContourPattern } from './CardContourPattern';
+import { useVillageIdentity } from '@/lib/village-identity';
 
 export function CtaSection() {
   const firestore = useFirestore();
+  const { identity } = useVillageIdentity();
+
   const profileRef = useMemoFirebase(() => {
     if (!firestore) return null;
     return doc(firestore, 'villageProfile', 'default');
   }, [firestore]);
 
-  const { data: profileData } = useDoc<VillageProfileInfo>(profileRef);
-  const pengaduanImageUrl = profileData?.pengaduanImageUrl || 'https://picsum.photos/seed/pengaduan/600/800';
+  const { data: profileData } = useDoc<VillageProfileInfo>(profileRef, {
+    suppressGlobalError: true,
+  });
+  const pengaduanImageUrl = profileData?.pengaduanImageUrl || '';
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-12 md:py-16 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.35 }}
-        className="relative overflow-hidden isolate rounded-[2.25rem] border border-emerald-200 bg-gradient-to-br from-emerald-800 via-emerald-700 to-emerald-900 shadow-xl shadow-emerald-950/20"
+        className="overflow-hidden rounded-[2.5rem] border border-[#B4D2EA]/30 bg-gradient-to-br from-[#0F2147] via-[#162C5B] to-[#1E40AF] shadow-[0_30px_80px_rgba(15,33,71,0.28)]"
       >
-        <CardContourPattern opacity={0.15} className="text-emerald-200" />
-        <div className="grid gap-0 lg:grid-cols-[auto_1fr_auto] lg:items-center relative z-10">
-
-          {/* LEFT: Layanan Pengaduan Poster Image - Fits natural height */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.4, delay: 0.1 }}
-            className="relative z-10 hidden lg:flex items-center justify-center bg-black/25 p-3 self-stretch"
-          >
-            <Link
-              href="/nomor-penting/"
-              className="relative aspect-[3/4] h-56 md:h-60 flex items-center justify-center group overflow-hidden rounded-2xl border border-white/10 shadow-lg"
-              aria-label="Layanan Pengaduan Masyarakat"
+        <div className="grid gap-0 lg:grid-cols-[auto_1fr_auto] lg:items-stretch">
+          {/* LEFT: Poster Layanan Pengaduan / Kontak Siaga (jika diunggah di Admin) */}
+          {pengaduanImageUrl ? (
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.4, delay: 0.1 }}
+              className="relative hidden lg:flex flex-col items-center justify-center overflow-hidden bg-black/20 p-3"
+              style={{ width: '280px', minWidth: '250px' }}
             >
-              <Image
-                src={pengaduanImageUrl}
-                alt="Layanan Pengaduan Masyarakat"
-                fill
-                sizes="240px"
-                className="object-cover transition-transform duration-500 group-hover:scale-105"
-                priority
-              />
-            </Link>
-          </motion.div>
+              <Link
+                href="/nomor-penting/"
+                className="relative w-full h-full min-h-[320px] flex items-center justify-center group overflow-hidden rounded-2xl"
+                aria-label="Layanan Pengaduan Masyarakat"
+              >
+                <Image
+                  src={pengaduanImageUrl}
+                  alt="Layanan Pengaduan Masyarakat"
+                  fill
+                  sizes="300px"
+                  className="object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                />
+              </Link>
+            </motion.div>
+          ) : (
+            <div className="hidden lg:flex items-center justify-center bg-black/15 px-10">
+              <Link
+                href="/nomor-penting/"
+                className="flex flex-col items-center text-center gap-3 group"
+                aria-label="Nomor Penting & Siaga Desa"
+              >
+                <div className="h-20 w-20 rounded-2xl bg-[#F5EFE6]/12 border border-[#DFC9A8]/35 flex items-center justify-center text-[#DFC9A8] transition-transform group-hover:scale-105">
+                  <MessageSquareWarning className="h-9 w-9" />
+                </div>
+                <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#B4D2EA] group-hover:text-[#DFC9A8]">
+                  Kontak Siaga
+                </span>
+              </Link>
+            </div>
+          )}
 
           {/* CENTER: Main CTA Content */}
-          <div className="p-6 sm:p-8 md:p-10 text-white flex flex-col justify-center space-y-3 relative z-10">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-[10px] font-black uppercase tracking-widest text-emerald-100 w-fit backdrop-blur-md shadow-xs">
-              <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse" />
-              <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-              Portal Desa Digital
+          <div className="p-8 text-[#F6EFE4] sm:p-12 flex flex-col justify-center">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.24em] text-[#B4D2EA] w-fit">
+              <Sparkles className="h-4 w-4 text-[#DFC9A8]" />
+              Layanan Desa Modern
             </div>
-            <h2 className="text-2xl sm:text-4xl font-black font-display italic tracking-tight leading-tight">
-              Butuh Pelayanan Desa? <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-white not-italic">Ajukan Sekarang</span>
+            <h2 className="mt-6 text-3xl font-black tracking-tight sm:text-4xl font-display">
+              Butuh pelayanan desa?
             </h2>
-            <p className="max-w-xl text-sm sm:text-base leading-relaxed text-emerald-50/90 font-medium">
-              Ajukan seluruh pelayanan administrasi dan dokumen resmi desa secara online melalui Portal Desa Pangawaren — cepat, aman, transparan, dan dapat diakses dari mana saja.
+            <p className="mt-4 max-w-2xl text-base sm:text-lg leading-8 text-[#E4EFF8]/90">
+              Ajukan seluruh pelayanan administrasi desa secara online melalui Portal {identity.sebutanDesa} {identity.namaDesa}, cepat, aman, gratis, dan bisa diakses dari mana saja.
             </p>
-            {/* Mobile: Pengaduan button */}
-            <div className="mt-4 flex lg:hidden">
+            <div className="mt-6 flex lg:hidden">
               <Link href="/pengaduan/" aria-label="Buat pengaduan warga">
-                <Button className="h-10 rounded-full bg-amber-400 px-6 font-black uppercase text-xs tracking-wider text-slate-950 transition-all duration-300 hover:bg-amber-300 shadow-md">
+                <Button className="h-11 rounded-full bg-[#DFC9A8] px-6 font-bold text-[#0F2147] hover:bg-[#EFE0C8] gap-2">
                   Layanan Pengaduan
-                  <MessageSquareWarning className="h-4 w-4 ml-2" />
+                  <MessageSquareWarning className="h-4 w-4" />
                 </Button>
               </Link>
             </div>
           </div>
 
-          {/* RIGHT: Action Card */}
-          <div className="p-6 sm:p-8 flex items-center justify-center relative z-10">
-            <motion.div 
-              whileHover={{ scale: 1.02 }}
-              className="relative overflow-hidden isolate rounded-[1.75rem] border border-white/20 bg-white/10 p-5 md:p-6 backdrop-blur-md w-full lg:w-[275px] shadow-xl flex flex-col justify-between space-y-4"
-            >
-              <CardContourPattern opacity={0.15} className="text-amber-200" />
-              <div className="relative z-10 flex flex-col justify-between space-y-4 h-full">
-                <div className="flex items-center gap-3 text-emerald-50">
-                  <div className="p-2.5 bg-amber-400/20 rounded-xl shrink-0 border border-amber-300/30">
-                    <ShieldCheck className="h-6 w-6 text-amber-300" />
-                  </div>
-                  <p className="text-xs sm:text-sm font-bold leading-snug">Layanan resmi & 100% gratis tanpa pungutan</p>
-                </div>
-                <Link href="/layanan-surat/" className="w-full" aria-label="Ajukan layanan desa">
-                  <Button className="h-11 rounded-full bg-amber-400 hover:bg-amber-300 px-4 text-[11px] sm:text-xs font-black uppercase tracking-wide text-slate-950 transition-all duration-300 hover:scale-[1.02] shadow-lg shadow-amber-400/20 w-full flex items-center justify-center gap-1.5 whitespace-nowrap">
-                    <span>Ajukan Layanan Online</span>
-                    <ArrowRight className="h-4 w-4 shrink-0" />
-                  </Button>
-                </Link>
+          {/* RIGHT: Service Card */}
+          <div className="p-8 sm:p-12 flex items-center">
+            <div className="rounded-[1.75rem] border border-white/15 bg-white/10 p-6 backdrop-blur-md w-full lg:min-w-[260px]">
+              <div className="flex items-center gap-3 text-[#F6EFE4]">
+                <ShieldCheck className="h-6 w-6 text-[#DFC9A8] shrink-0" />
+                <p className="text-base sm:text-lg font-bold leading-snug">
+                  Layanan resmi, transparan, dan terpercaya
+                </p>
               </div>
-            </motion.div>
+              <Link href="/layanan-surat/" aria-label="Ajukan layanan desa">
+                <Button className="mt-7 h-12 rounded-full bg-[#F5EFE6] px-7 text-sm font-black uppercase tracking-wider text-[#0F2147] transition-all duration-300 hover:-translate-y-1 hover:bg-[#DFC9A8] w-full gap-2">
+                  Ajukan Layanan
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+            </div>
           </div>
-
         </div>
       </motion.div>
     </section>

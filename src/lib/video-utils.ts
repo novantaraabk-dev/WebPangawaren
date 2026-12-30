@@ -11,13 +11,28 @@ export function getVideoPlatform(url?: string): VideoPlatform | null {
   return 'unknown';
 }
 
+export function getYouTubeVideoId(url?: string): string | null {
+  if (!url) return null;
+  const normalized = url.trim();
+  const youtubeMatch = normalized.match(
+    /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/|live\/|.*?\/shorts\/))([\w-]{11})/
+  );
+  return youtubeMatch ? youtubeMatch[1] : null;
+}
+
+export function getYouTubeThumbnailUrl(url?: string, quality: 'maxresdefault' | 'hqdefault' = 'hqdefault'): string | null {
+  const id = getYouTubeVideoId(url);
+  if (!id) return null;
+  return `https://img.youtube.com/vi/${id}/${quality}.jpg`;
+}
+
 export function getVideoEmbedUrl(url?: string): string | null {
   if (!url) return null;
   const normalized = url.trim();
 
-  const youtubeMatch = normalized.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/|.*?\/shorts\/))([\w-]{11})/);
-  if (youtubeMatch) {
-    return `https://www.youtube.com/embed/${youtubeMatch[1]}`;
+  const ytId = getYouTubeVideoId(normalized);
+  if (ytId) {
+    return `https://www.youtube.com/embed/${ytId}`;
   }
 
   const tiktokMatch = normalized.match(/(?:tiktok\.com\/(?:@[^\/]+\/video\/|embed\/v\/|embed\/|v\/)|vm\.tiktok\.com\/)(\d+)/) || normalized.match(/m\.tiktok\.com\/v\/(\d+)/);

@@ -1,44 +1,48 @@
-'use client';
+﻿'use client';
 
 import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { VillageLogoInfo } from '@/lib/types';
 import { doc } from 'firebase/firestore';
 import Image from 'next/image';
-import { Mountain } from "lucide-react";
+import { Mountain } from 'lucide-react';
 import { Skeleton } from './ui/skeleton';
+import { useVillageIdentity } from '@/lib/village-identity';
 
 export function Logo() {
   const firestore = useFirestore();
+  const { identity } = useVillageIdentity();
   const logoRef = useMemoFirebase(() => {
     if (!firestore) return null;
     return doc(firestore, 'villageLogo', 'default');
   }, [firestore]);
-  
-  const { data: logoData, isLoading } = useDoc<VillageLogoInfo>(logoRef);
+
+  const { data: logoData, isLoading } = useDoc<VillageLogoInfo>(logoRef, {
+    suppressGlobalError: true,
+  });
 
   return (
     <div className="flex items-center gap-3">
       {isLoading ? (
         <Skeleton className="h-9 w-9 rounded-xl" />
-      ) : logoData?.logoImageUrl && logoData.logoImageUrl.startsWith('data:image') ? (
-         <Image 
-            src={logoData.logoImageUrl}
-            alt="Logo Desa"
-            width={36}
-            height={36}
-            className="h-9 w-9 object-contain"
-         />
+      ) : logoData?.logoImageUrl ? (
+        <Image
+          src={logoData.logoImageUrl}
+          alt={`Logo ${identity.sebutanDesa} ${identity.namaDesa}`}
+          width={36}
+          height={36}
+          className="h-9 w-9 object-contain"
+        />
       ) : (
-        <div className="h-9 w-9 bg-accent rounded-xl flex items-center justify-center text-white shadow-lg shadow-accent/20">
+        <div className="h-9 w-9 bg-[#0F2147] rounded-xl flex items-center justify-center text-[#F6EFE4] shadow-lg shadow-[#0F2147]/20">
           <Mountain className="h-5 w-5" />
         </div>
       )}
-      <div className="flex flex-col">
-        <span className="text-sm font-display font-black leading-tight uppercase tracking-tighter">
-          Pangawaren
+      <div className="flex flex-col text-left">
+        <span className="text-xs sm:text-sm font-display font-black leading-tight uppercase tracking-tight">
+          {identity.sebutanDesa.toUpperCase()} {identity.namaDesa.toUpperCase()}
         </span>
-        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-          Digital Portal
+        <span className="text-[9.5px] font-bold uppercase tracking-[0.18em] opacity-75 mt-0.5">
+          {identity.namaKecamatan.toUpperCase()} • {identity.namaKabupaten.toUpperCase()}
         </span>
       </div>
     </div>

@@ -1,4 +1,5 @@
 'use client';
+import { phoneValidationSchema, validatePhoneForSubmission } from './form-helpers';
 
 import { useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,7 +11,6 @@ import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -18,6 +18,13 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { SubmissionSuccess } from '../submission-success';
 import { addSubmission } from '@/lib/submissions';
 import { useFirebase } from '@/firebase';
@@ -25,7 +32,6 @@ import { useToast } from '@/hooks/use-toast';
 import { getResidentByNik } from '@/lib/residents';
 import { cn, formatDbDateToForm } from '@/lib/utils';
 
-// --- Helper Functions ---
 const convertFileToBase64 = (file: File): Promise<string> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -59,46 +65,43 @@ function GoogleFileUploader({ label, onFileSelect, fieldName, isRequired, disabl
   };
 
   return (
-    <FormItem className="flex flex-col">
-      <FormLabel className={cn("text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2", isRequired && "after:content-['*'] after:ml-0.5 after:text-red-500")}>
+    <div className="flex flex-col">
+      <label className={cn("text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2", isRequired && "after:content-['*'] after:ml-0.5 after:text-red-500")}>
         {label}
-      </FormLabel>
-      <FormControl>
-        <div className={cn(
-          "relative group border-2 border-dashed rounded-2xl p-4 transition-all hover:border-primary/50 bg-slate-50/50",
-          fileName && "border-emerald-200 bg-emerald-50/30",
-          disabled && "opacity-50 cursor-not-allowed"
-        )}>
-          <input
-            type="file"
-            onChange={handleFileChange}
-            disabled={disabled}
-            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed z-10"
-            accept="image/jpeg,image/png,application/pdf"
-          />
-          <div className="flex flex-col items-center justify-center text-center gap-2 py-2">
-            {fileName ? (
-              <>
-                <div className="p-2 bg-white rounded-full shadow-sm">
-                  <FileCheck className="h-6 w-6 text-emerald-600 animate-in zoom-in" />
-                </div>
-                <p className="text-[10px] font-black text-emerald-700 line-clamp-1 uppercase px-2 tracking-tight">{fileName}</p>
-              </>
-            ) : (
-              <>
-                <div className="p-2 bg-white rounded-full shadow-sm">
-                  <UploadCloud className="h-6 w-6 text-slate-400 group-hover:text-primary transition-colors" />
-                </div>
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] group-hover:text-slate-600 transition-colors">
-                  Pilih Berkas
-                </p>
-              </>
-            )}
-          </div>
+      </label>
+      <div className={cn(
+        "relative group border-2 border-dashed rounded-2xl p-4 transition-all hover:border-primary/50 bg-slate-50/50",
+        fileName && "border-emerald-200 bg-emerald-50/30",
+        disabled && "opacity-50 cursor-not-allowed"
+      )}>
+        <input
+          type="file"
+          onChange={handleFileChange}
+          disabled={disabled}
+          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed z-10"
+          accept="image/jpeg,image/png,application/pdf"
+        />
+        <div className="flex flex-col items-center justify-center text-center gap-2 py-2">
+          {fileName ? (
+            <>
+              <div className="p-2 bg-white rounded-full shadow-sm">
+                <FileCheck className="h-6 w-6 text-emerald-600 animate-in zoom-in" />
+              </div>
+              <p className="text-[10px] font-black text-emerald-700 line-clamp-1 uppercase px-2 tracking-tight">{fileName}</p>
+            </>
+          ) : (
+            <>
+              <div className="p-2 bg-white rounded-full shadow-sm">
+                <UploadCloud className="h-6 w-6 text-slate-400 group-hover:text-primary transition-colors" />
+              </div>
+              <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] group-hover:text-slate-600 transition-colors">
+                Pilih Berkas
+              </p>
+            </>
+          )}
         </div>
-      </FormControl>
-      <FormMessage />
-    </FormItem>
+      </div>
+    </div>
   );
 }
 
@@ -114,6 +117,7 @@ const FormSection = ({ title, icon: Icon, children }: { title: string; icon: Rea
 
 const formSchema = z.object({
   motherNik: z.string().length(16, 'NIK ibu harus 16 digit.'),
+  kkNumber: z.string().refine(val => !val || val.length === 16, 'Nomor KK harus 16 digit.').optional(),
   childName: z.string().min(1, 'Nama anak wajib diisi.'),
   childGender: z.string().min(1, 'Jenis kelamin wajib diisi.'),
   childNik: z.string().optional(),
@@ -122,6 +126,7 @@ const formSchema = z.object({
   childBirthTime: z.string().min(1, 'Waktu lahir wajib diisi.'),
   childBirthLocation: z.string().min(1, 'Tempat dilahirkan wajib diisi.'),
   childAddress: z.string().min(1, 'Alamat wajib diisi.'),
+  birthType: z.string().default('Tunggal'),
   childOrder: z.string().min(1, 'Kelahiran ke- wajib diisi.'),
   birthAssistant: z.string().min(1, 'Penolong kelahiran wajib diisi.'),
   birthWeight: z.string().min(1, 'Berat bayi wajib diisi.'),
@@ -131,6 +136,7 @@ const formSchema = z.object({
   motherBirthPlace: z.string().min(1, 'Tempat lahir ibu wajib diisi.'),
   motherBirthDate: z.string().min(1, 'Tanggal lahir ibu wajib diisi.'),
   motherJob: z.string().min(1, 'Pekerjaan ibu wajib diisi.'),
+  phone: phoneValidationSchema,
   motherAddress: z.string().min(1, 'Alamat ibu wajib diisi.'),
 
   fatherNik: z.string().length(16, 'NIK ayah harus 16 digit.'),
@@ -145,6 +151,7 @@ const formSchema = z.object({
   reporterAge: z.string().min(1, 'Umur pelapor wajib diisi.'),
   reporterJob: z.string().min(1, 'Pekerjaan pelapor wajib diisi.'),
   reporterAddress: z.string().min(1, 'Alamat pelapor wajib diisi.'),
+  reporterRelationship: z.string().default('Ayah'),
 
   witness1Nik: z.string().length(16, 'NIK saksi 1 harus 16 digit.'),
   witness1Name: z.string().min(1, 'Nama saksi 1 wajib diisi.'),
@@ -157,6 +164,7 @@ const formSchema = z.object({
   witness2Age: z.string().min(1, 'Umur saksi 2 wajib diisi.'),
   witness2Job: z.string().min(1, 'Pekerjaan saksi 2 wajib diisi.'),
   witness2Address: z.string().min(1, 'Alamat saksi 2 wajib diisi.'),
+  purpose: z.string().min(1, 'Keperluan pengajuan surat wajib diisi.'),
 });
 
 export function KelahiranForm({ isAdmin = false }: { isAdmin?: boolean }) {
@@ -173,22 +181,25 @@ export function KelahiranForm({ isAdmin = false }: { isAdmin?: boolean }) {
     resolver: zodResolver(formSchema),
     defaultValues: {
       motherNik: '',
+      kkNumber: '',
       childName: '',
-      childGender: '',
+      childGender: 'Laki-Laki',
       childNik: '',
       childBirthPlace: 'CILACAP',
       childBirthDate: '',
-      childBirthTime: '',
-      childBirthLocation: '',
-      childAddress: 'DESA PANGAWARENKec. Karangpucung, Kab. Cilacap',
-      childOrder: '',
-      birthAssistant: '',
-      birthWeight: '',
-      birthLength: '',
+      childBirthTime: '08:00',
+      childBirthLocation: 'Puskesmas',
+      childAddress: 'Desa Pangawaren, Kec. Karangpucung, Kab. Cilacap',
+      birthType: 'Tunggal',
+      childOrder: '1',
+      birthAssistant: 'Bidan',
+      birthWeight: '3.2',
+      birthLength: '49',
       motherName: '',
       motherBirthPlace: '',
       motherBirthDate: '',
       motherJob: '',
+      phone: '',
       motherAddress: '',
       fatherNik: '',
       fatherName: '',
@@ -201,6 +212,7 @@ export function KelahiranForm({ isAdmin = false }: { isAdmin?: boolean }) {
       reporterAge: '',
       reporterJob: '',
       reporterAddress: '',
+      reporterRelationship: 'Ayah',
       witness1Nik: '',
       witness1Name: '',
       witness1Age: '',
@@ -211,6 +223,7 @@ export function KelahiranForm({ isAdmin = false }: { isAdmin?: boolean }) {
       witness2Age: '',
       witness2Job: '',
       witness2Address: '',
+      purpose: 'Pengurusan Akta Kelahiran dan Pembaruan Kartu Keluarga di Disdukcapil',
     },
   });
 
@@ -251,10 +264,18 @@ export function KelahiranForm({ isAdmin = false }: { isAdmin?: boolean }) {
           if (prefix === 'mother' || prefix === 'father') {
             form.setValue(`${prefix}BirthPlace` as any, (resident.placeOfBirth || '').toUpperCase());
             form.setValue(`${prefix}BirthDate` as any, formatDbDateToForm(resident.dateOfBirth));
+            if (prefix === 'mother' && (resident as any).telepon) {
+              form.setValue('phone', (resident as any).telepon);
+            }
+          }
+
+          const resKk = resident.noKk || (resident as any).kk || '';
+          if (resKk && !form.getValues('kkNumber')) {
+            form.setValue('kkNumber', resKk);
           }
 
           form.setValue(`${prefix}Job` as any, (resident.occupation || '').toUpperCase());
-          const fullAddress = `${resident.address || ''}, RT ${resident.rt || ''} RW ${resident.rw || ''}, ${resident.kelurahan || ''}Kec. Karangpucung, Kab. Cilacap`.toUpperCase();
+          const fullAddress = `${resident.address || ''}, RT ${resident.rt || ''} RW ${resident.rw || ''}, ${resident.kelurahan || ''}, Kec. Karangpucung, Kab. Cilacap`.toUpperCase();
           form.setValue(`${prefix}Address` as any, fullAddress);
 
           if (prefix === 'reporter' || prefix === 'witness1' || prefix === 'witness2') {
@@ -278,13 +299,17 @@ export function KelahiranForm({ isAdmin = false }: { isAdmin?: boolean }) {
   useEffect(() => { handleAutoFill(watchWitness2Nik, 'witness2'); }, [watchWitness2Nik, firestore]);
 
   const generateTicketNumber = () => {
-    return Math.random().toString(36).substring(2, 8).toUpperCase();
-  }
+    return `BLS-${Date.now().toString().slice(-6)}`;
+  };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!firestore) return;
 
     if (!isAdmin) {
+      if (!validatePhoneForSubmission(values.phone, isAdmin)) {
+        form.setError('phone', { message: 'Nomor HP / WhatsApp wajib diisi (minimal 9 digit).' });
+        return;
+      }
       const hasKtp = filesToUpload.some(f => f.fieldName === 'ktpIbu');
       const hasSuratLahir = filesToUpload.some(f => f.fieldName === 'suratRs');
       if (!hasKtp || !hasSuratLahir) {
@@ -309,14 +334,34 @@ export function KelahiranForm({ isAdmin = false }: { isAdmin?: boolean }) {
         })
       );
 
+      const primaryName = values.reporterName || values.motherName;
+      const primaryNik = values.reporterNik || values.motherNik;
+
       await addSubmission(firestore, {
         ticketNumber: newTicketNumber,
-        requesterName: values.motherName,
-        nik: values.motherNik,
+        requesterName: primaryName,
+        nik: primaryNik,
         letterType: 'Surat Keterangan Kelahiran',
-        formData: values,
+        purpose: values.purpose,
+        formData: {
+          ...values,
+          fullName: primaryName,
+          name: primaryName,
+          nik: primaryNik,
+          noKk: values.kkNumber || '',
+          no_kk: values.kkNumber || '',
+          form_no_kk: values.kkNumber || '',
+          kkNumber: values.kkNumber || '',
+          birthType: values.birthType,
+          form_jenis_kelahiran: values.birthType,
+          reporterRelationship: values.reporterRelationship,
+          form_hubungan_pelapor: values.reporterRelationship,
+          phone: values.phone,
+          telepon: values.phone,
+          form_telepon: values.phone,
+        },
         filesToUpload: filesPayload,
-        requestorAuthUid: user?.uid, // Pass real UID to satisfy Security Rules
+        requestorAuthUid: user?.uid,
       });
 
       setTicketNumber(newTicketNumber);
@@ -344,6 +389,18 @@ export function KelahiranForm({ isAdmin = false }: { isAdmin?: boolean }) {
                   <Input placeholder="3301xxxxxxxxxxxx" {...field} disabled={isSubmitting} maxLength={16} className="h-12 rounded-xl" />
                   {searchingNik === 'mother' && <Loader2 className="absolute right-4 top-3 h-6 w-6 animate-spin text-primary" />}
                 </div>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="kkNumber" render={({ field }) => (
+            <FormItem className="md:col-span-2">
+              <FormLabel className="font-bold flex items-center justify-between">
+                <span>Nomor Kartu Keluarga (KK)</span>
+                <span className="text-xs text-slate-400 font-normal">Otomatis jika NIK terdaftar di database</span>
+              </FormLabel>
+              <FormControl>
+                <Input placeholder="3301xxxxxxxxxxxx (16 digit)" {...field} disabled={isSubmitting} maxLength={16} className="h-12 rounded-xl font-mono" />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -378,6 +435,13 @@ export function KelahiranForm({ isAdmin = false }: { isAdmin?: boolean }) {
               <FormMessage />
             </FormItem>
           )} />
+          <FormField control={form.control} name="phone" render={({ field }) => (
+            <FormItem>
+              <FormLabel className="font-bold">Nomor HP / WhatsApp {isAdmin ? <span className="text-slate-400 font-normal text-xs">(Opsional)</span> : <span className="text-red-500">*</span>}</FormLabel>
+              <FormControl><Input placeholder={isAdmin ? "Opsional untuk pengajuan admin" : "Contoh: 081234567890"} {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
           <FormField control={form.control} name="motherAddress" render={({ field }) => (
             <FormItem className="md:col-span-2">
               <FormLabel>Alamat Sesuai KTP</FormLabel>
@@ -398,7 +462,37 @@ export function KelahiranForm({ isAdmin = false }: { isAdmin?: boolean }) {
           <FormField control={form.control} name="childGender" render={({ field }) => (
             <FormItem>
               <FormLabel>Jenis Kelamin</FormLabel>
-              <FormControl><Input placeholder="Contoh: Laki-Laki" {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl>
+              <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
+                <FormControl>
+                  <SelectTrigger className="h-12 rounded-xl">
+                    <SelectValue placeholder="Pilih Jenis Kelamin" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="Laki-Laki">Laki-Laki</SelectItem>
+                  <SelectItem value="Perempuan">Perempuan</SelectItem>
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="birthType" render={({ field }) => (
+            <FormItem>
+              <FormLabel>Jenis Kelahiran</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
+                <FormControl>
+                  <SelectTrigger className="h-12 rounded-xl">
+                    <SelectValue placeholder="Pilih Jenis Kelahiran" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="Tunggal">1. Tunggal</SelectItem>
+                  <SelectItem value="Kembar 2">2. Kembar 2</SelectItem>
+                  <SelectItem value="Kembar 3">3. Kembar 3</SelectItem>
+                  <SelectItem value="Kembar 4">4. Kembar 4</SelectItem>
+                  <SelectItem value="Lainnya">5. Lainnya</SelectItem>
+                </SelectContent>
+              </Select>
               <FormMessage />
             </FormItem>
           )} />
@@ -426,7 +520,20 @@ export function KelahiranForm({ isAdmin = false }: { isAdmin?: boolean }) {
           <FormField control={form.control} name="childBirthLocation" render={({ field }) => (
             <FormItem>
               <FormLabel>Tempat Dilahirkan</FormLabel>
-              <FormControl><Input placeholder="Contoh: Puskesmas" {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl>
+              <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
+                <FormControl>
+                  <SelectTrigger className="h-12 rounded-xl">
+                    <SelectValue placeholder="Pilih Tempat Lahir" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="RS/RB">1. Rumah Sakit (RS/RB)</SelectItem>
+                  <SelectItem value="Puskesmas">2. Puskesmas</SelectItem>
+                  <SelectItem value="Polindes">3. Polindes / Klinik / Poskesdes</SelectItem>
+                  <SelectItem value="Rumah">4. Rumah</SelectItem>
+                  <SelectItem value="Lainnya">5. Lainnya</SelectItem>
+                </SelectContent>
+              </Select>
               <FormMessage />
             </FormItem>
           )} />
@@ -440,7 +547,19 @@ export function KelahiranForm({ isAdmin = false }: { isAdmin?: boolean }) {
           <FormField control={form.control} name="birthAssistant" render={({ field }) => (
             <FormItem>
               <FormLabel>Penolong Kelahiran</FormLabel>
-              <FormControl><Input placeholder="Contoh: Bidan" {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl>
+              <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
+                <FormControl>
+                  <SelectTrigger className="h-12 rounded-xl">
+                    <SelectValue placeholder="Pilih Penolong Kelahiran" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="Dokter">1. Dokter</SelectItem>
+                  <SelectItem value="Bidan">2. Bidan / Perawat</SelectItem>
+                  <SelectItem value="Dukun">3. Dukun</SelectItem>
+                  <SelectItem value="Lainnya">4. Lainnya</SelectItem>
+                </SelectContent>
+              </Select>
               <FormMessage />
             </FormItem>
           )} />
@@ -521,7 +640,7 @@ export function KelahiranForm({ isAdmin = false }: { isAdmin?: boolean }) {
           )} />
         </FormSection>
 
-        <FormSection title="Data Pelapor" icon={User}>
+        <FormSection title="Data Pelapor & Keperluan" icon={User}>
           <FormField control={form.control} name="reporterNik" render={({ field }) => (
             <FormItem>
               <FormLabel className="font-bold">NIK Pelapor</FormLabel>
@@ -564,11 +683,38 @@ export function KelahiranForm({ isAdmin = false }: { isAdmin?: boolean }) {
               <FormMessage />
             </FormItem>
           )} />
+          <FormField control={form.control} name="reporterRelationship" render={({ field }) => (
+            <FormItem className="md:col-span-2">
+              <FormLabel>Hubungan Pelapor dengan Bayi</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
+                <FormControl>
+                  <SelectTrigger className="h-12 rounded-xl">
+                    <SelectValue placeholder="Pilih Hubungan dengan Bayi" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="Ayah">Ayah Kandung</SelectItem>
+                  <SelectItem value="Ibu">Ibu Kandung</SelectItem>
+                  <SelectItem value="Kakek">Kakek</SelectItem>
+                  <SelectItem value="Nenek">Nenek</SelectItem>
+                  <SelectItem value="Saudara Kandung">Saudara Kandung</SelectItem>
+                  <SelectItem value="Kuasa">Kuasa / Famili Lain</SelectItem>
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="purpose" render={({ field }) => (
+            <FormItem className="md:col-span-2">
+              <FormLabel className="font-bold text-primary">Keperluan Pengajuan Surat *</FormLabel>
+              <FormControl><Textarea placeholder="Contoh: Pembuatan Akta Kelahiran Baru dan Penambahan Anggota Keluarga pada KK" {...field} disabled={isSubmitting} className="rounded-2xl" /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
         </FormSection>
 
         <FormSection title="Data Saksi" icon={Users}>
           <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-10">
-            {/* Saksi 1 */}
             <div className="space-y-6 p-6 rounded-2xl border bg-slate-50/50">
               <h4 className="text-sm font-black text-primary uppercase">Saksi I</h4>
               <FormField control={form.control} name="witness1Nik" render={({ field }) => (
@@ -599,7 +745,6 @@ export function KelahiranForm({ isAdmin = false }: { isAdmin?: boolean }) {
               )} />
             </div>
 
-            {/* Saksi 2 */}
             <div className="space-y-6 p-6 rounded-2xl border bg-slate-50/50">
               <h4 className="text-sm font-black text-primary uppercase">Saksi II</h4>
               <FormField control={form.control} name="witness2Nik" render={({ field }) => (

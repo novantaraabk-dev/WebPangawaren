@@ -10,23 +10,39 @@ import {
   SetOptions,
 } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
-import {FirestorePermissionError} from '@/firebase/errors';
+import { FirestorePermissionError } from '@/firebase/errors';
+import { invalidateDocCache } from '@/firebase/firestore/use-doc';
+import { invalidateCollectionCache } from '@/firebase/firestore/use-collection';
+
+function invalidateRefCaches(docRef: DocumentReference) {
+  try {
+    invalidateDocCache(docRef.path);
+    if (docRef.parent?.path) {
+      invalidateCollectionCache(docRef.parent.path);
+    }
+  } catch {
+    // ignore
+  }
+}
 
 /**
  * Initiates a setDoc operation for a document reference.
  * Does NOT await the write operation internally.
  */
 export function setDocumentNonBlocking(docRef: DocumentReference, data: any, options: SetOptions) {
-  setDoc(docRef, data, options).catch(error => {
-    errorEmitter.emit(
-      'permission-error',
-      new FirestorePermissionError({
-        path: docRef.path,
-        operation: 'write', // or 'create'/'update' based on options
-        requestResourceData: data,
-      })
-    )
-  })
+  invalidateRefCaches(docRef);
+  setDoc(docRef, data, options)
+    .then(() => invalidateRefCaches(docRef))
+    .catch(error => {
+      errorEmitter.emit(
+        'permission-error',
+        new FirestorePermissionError({
+          path: docRef.path,
+          operation: 'write', // or 'create'/'update' based on options
+          requestResourceData: data,
+        })
+      );
+    });
   // Execution continues immediately
 }
 
@@ -37,7 +53,12 @@ export function setDocumentNonBlocking(docRef: DocumentReference, data: any, opt
  * Returns the Promise for the new doc ref, but typically not awaited by caller.
  */
 export function addDocumentNonBlocking(colRef: CollectionReference, data: any) {
+  invalidateCollectionCache(colRef.path);
   const promise = addDoc(colRef, data)
+    .then(res => {
+      invalidateCollectionCache(colRef.path);
+      return res;
+    })
     .catch(error => {
       errorEmitter.emit(
         'permission-error',
@@ -46,7 +67,7 @@ export function addDocumentNonBlocking(colRef: CollectionReference, data: any) {
           operation: 'create',
           requestResourceData: data,
         })
-      )
+      );
     });
   return promise;
 }
@@ -57,7 +78,9 @@ export function addDocumentNonBlocking(colRef: CollectionReference, data: any) {
  * Does NOT await the write operation internally.
  */
 export function updateDocumentNonBlocking(docRef: DocumentReference, data: any) {
+  invalidateRefCaches(docRef);
   updateDoc(docRef, data)
+    .then(() => invalidateRefCaches(docRef))
     .catch(error => {
       errorEmitter.emit(
         'permission-error',
@@ -66,7 +89,7 @@ export function updateDocumentNonBlocking(docRef: DocumentReference, data: any) 
           operation: 'update',
           requestResourceData: data,
         })
-      )
+      );
     });
 }
 
@@ -76,7 +99,9 @@ export function updateDocumentNonBlocking(docRef: DocumentReference, data: any) 
  * Does NOT await the write operation internally.
  */
 export function deleteDocumentNonBlocking(docRef: DocumentReference) {
+  invalidateRefCaches(docRef);
   deleteDoc(docRef)
+    .then(() => invalidateRefCaches(docRef))
     .catch(error => {
       errorEmitter.emit(
         'permission-error',
@@ -84,6 +109,6 @@ export function deleteDocumentNonBlocking(docRef: DocumentReference) {
           path: docRef.path,
           operation: 'delete',
         })
-      )
+      );
     });
 }

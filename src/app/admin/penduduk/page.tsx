@@ -10,7 +10,7 @@ export default function AdminPendudukPage() {
         title="Database Kependudukan"
         description="Manajemen data penduduk Desa Pangawaren. Gunakan fitur pencarian untuk menemukan warga dengan cepat."
       />
-      
+
       <ResidentList />
     </>
   );

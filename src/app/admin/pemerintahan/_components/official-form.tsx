@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -14,34 +13,36 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useFirestore } from '@/firebase';
+import { useFirestore, invalidateCollectionCache } from '@/firebase';
 import { doc, setDoc, addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Save, Image as ImageIcon } from 'lucide-react';
+import { uploadToCloudinary } from '@/lib/upload-cloudinary';
 
-type Official = {
-  id: string;
+export type OfficialCategory = 'perangkat' | 'bpd' | 'rtrw' | 'linmas' | 'posyandu';
+
+export type Official = {
+  id?: string;
   name: string;
   position: string;
   imageUrl?: string;
-  category: 'perangkat' | 'bpd' | 'rtrw';
+  category: OfficialCategory;
 };
 
 interface OfficialFormProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   official?: Official | null;
+  defaultCategory?: OfficialCategory;
+  onSuccess?: (savedCategory?: OfficialCategory) => void;
 }
 
-const CLOUD_NAME = 'dgsxujjb1';
-const UPLOAD_PRESET = 'webdesa'; 
-
-export function OfficialForm({ open, onOpenChange, official }: OfficialFormProps) {
+export function OfficialForm({ open, onOpenChange, official, defaultCategory = 'perangkat', onSuccess }: OfficialFormProps) {
   const [formData, setFormData] = useState({
     name: '',
     position: '',
     imageUrl: '',
-    category: 'perangkat' as 'perangkat' | 'bpd' | 'rtrw',
+    category: defaultCategory,
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -57,49 +58,36 @@ export function OfficialForm({ open, onOpenChange, official }: OfficialFormProps
         category: official.category,
       });
     } else if (open) {
-      setFormData({ name: '', position: '', imageUrl: '', category: 'perangkat' });
+      setFormData({ name: '', position: '', imageUrl: '', category: defaultCategory });
     }
-  }, [official, open]);
+  }, [official, open, defaultCategory]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > 1024 * 1024) {
-        toast({
-            title: "File Terlalu Besar",
-            description: "Maksimal ukuran foto adalah 1MB.",
-            variant: "destructive",
-        });
-        return;
+    if (file.size > 2 * 1024 * 1024) {
+      toast({
+        title: "File Terlalu Besar",
+        description: "Maksimal ukuran foto adalah 2MB.",
+        variant: "destructive",
+      });
+      return;
     }
 
     setIsUploading(true);
-    const uploadFormData = new FormData();
-    uploadFormData.append('file', file);
-    uploadFormData.append('upload_preset', UPLOAD_PRESET);
 
     try {
-      const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, {
-        method: 'POST',
-        body: uploadFormData,
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error.message || 'Gagal mengunggah ke Cloudinary');
-      }
-
-      setFormData(prev => ({ ...prev, imageUrl: data.secure_url }));
+      const secureUrl = await uploadToCloudinary(file, 'pemerintahan-desa');
+      setFormData(prev => ({ ...prev, imageUrl: secureUrl }));
       toast({ title: 'Foto Terunggah' });
 
     } catch (error: any) {
-        toast({
-            title: 'Gagal Mengunggah',
-            description: error.message,
-            variant: 'destructive',
-        });
+      toast({
+        title: 'Gagal Mengunggah',
+        description: error.message,
+        variant: 'destructive',
+      });
     } finally {
       setIsUploading(false);
     }
@@ -111,7 +99,7 @@ export function OfficialForm({ open, onOpenChange, official }: OfficialFormProps
     setIsSubmitting(true);
 
     try {
-      if (official) {
+      if (official && official.id) {
         await setDoc(doc(firestore, 'officials', official.id), {
           ...formData,
           updatedAt: serverTimestamp(),
@@ -125,6 +113,8 @@ export function OfficialForm({ open, onOpenChange, official }: OfficialFormProps
         });
         toast({ title: "Data Berhasil Ditambahkan" });
       }
+      invalidateCollectionCache('officials');
+      onSuccess?.(formData.category);
       onOpenChange(false);
     } catch (error: any) {
       toast({ title: "Gagal Menyimpan", description: error.message, variant: "destructive" });
@@ -133,72 +123,91 @@ export function OfficialForm({ open, onOpenChange, official }: OfficialFormProps
     }
   };
 
+  const getPositionPlaceholder = () => {
+    switch (formData.category) {
+      case 'linmas':
+        return 'Contoh: Komandan Pleton (Danton) / Anggota Linmas Dusun ...';
+      case 'posyandu':
+        return 'Contoh: Ketua Kader Posyandu / Kader Posyandu Melati Dusun ...';
+      case 'bpd':
+        return 'Contoh: Ketua BPD / Anggota BPD Keterwakilan Perempuan';
+      case 'rtrw':
+        return 'Contoh: Ketua RW 01 / Ketua RT 02 RW 01';
+      default:
+        return 'Contoh: Kepala Desa / Sekretaris Desa / Kasi Pelayanan';
+    }
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="w-[95vw] max-w-md rounded-2xl sm:rounded-3xl p-4 sm:p-6 max-h-[92vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{official ? 'Edit Pengurus' : 'Tambah Pengurus Baru'}</DialogTitle>
-          <DialogDescription>Isi detail pengurus pemerintahan desa di bawah ini.</DialogDescription>
+          <DialogTitle className="text-base sm:text-lg font-bold">{official ? 'Edit Pengurus' : 'Tambah Pengurus Baru'}</DialogTitle>
+          <DialogDescription className="text-xs sm:text-sm">Isi detail pengurus atau kelembagaan desa di bawah ini.</DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
           <div className="space-y-2">
-            <Label>Foto Profil</Label>
-            <div className="flex flex-col gap-4">
-               {formData.imageUrl && (
-                 <div className="relative aspect-[3/4] w-32 overflow-hidden rounded-2xl border-2 border-primary/10 bg-muted">
-                    <img src={formData.imageUrl} alt="Preview" className="h-full w-full object-cover" />
-                 </div>
-               )}
-               <div className="flex items-center gap-4">
-                  <Input type="file" accept="image/*" onChange={handleFileChange} disabled={isUploading || isSubmitting} className="max-w-xs" />
-                  {isUploading && <Loader2 className="h-5 w-5 animate-spin text-primary" />}
-               </div>
-               <p className="text-[10px] text-muted-foreground uppercase font-bold">Maks 1MB. Rekomendasi rasio 3:4.</p>
+            <Label className="text-xs sm:text-sm font-semibold">Foto Profil</Label>
+            <div className="flex flex-col gap-3">
+              {formData.imageUrl && (
+                <div className="relative aspect-[3/4] w-28 sm:w-32 overflow-hidden rounded-2xl border-2 border-primary/10 bg-muted">
+                  <img src={formData.imageUrl} alt="Preview" className="h-full w-full object-cover" />
+                </div>
+              )}
+              <div className="flex items-center gap-3">
+                <Input type="file" accept="image/*" onChange={handleFileChange} disabled={isUploading || isSubmitting} className="h-9 sm:h-10 text-xs sm:text-sm max-w-xs rounded-xl" />
+                {isUploading && <Loader2 className="h-5 w-5 animate-spin text-primary shrink-0" />}
+              </div>
+              <p className="text-[9px] sm:text-[10px] text-muted-foreground uppercase font-bold">Maks 2MB. Rekomendasi rasio 3:4.</p>
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="category">Kategori Jabatan</Label>
-            <Select 
-              value={formData.category} 
+          <div className="space-y-1.5 sm:space-y-2">
+            <Label htmlFor="category" className="text-xs sm:text-sm font-semibold">Kategori Jabatan / Lembaga</Label>
+            <Select
+              value={formData.category}
               onValueChange={(v: any) => setFormData(p => ({ ...p, category: v }))}
             >
-              <SelectTrigger>
+              <SelectTrigger className="h-10 sm:h-11 rounded-xl text-xs sm:text-sm">
                 <SelectValue placeholder="Pilih Kategori" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="perangkat">Perangkat Desa</SelectItem>
                 <SelectItem value="bpd">BPD Desa</SelectItem>
                 <SelectItem value="rtrw">RT / RW</SelectItem>
+                <SelectItem value="linmas">Satuan Linmas (Satlinmas)</SelectItem>
+                <SelectItem value="posyandu">Kader Posyandu</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="name">Nama Lengkap</Label>
-            <Input 
-              id="name" 
-              value={formData.name} 
-              onChange={e => setFormData(p => ({ ...p, name: e.target.value.toUpperCase() }))}
-              placeholder="Contool: BUDI SANTOSO"
-              required 
+          <div className="space-y-1.5 sm:space-y-2">
+            <Label htmlFor="name" className="text-xs sm:text-sm font-semibold">Nama Lengkap</Label>
+            <Input
+              id="name"
+              value={formData.name}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData(p => ({ ...p, name: e.target.value.toUpperCase() }))}
+              placeholder="Contoh: BUDI SANTOSO"
+              className="h-10 sm:h-11 rounded-xl text-xs sm:text-sm"
+              required
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="position">Jabatan</Label>
-            <Input 
-              id="position" 
-              value={formData.position} 
-              onChange={e => setFormData(p => ({ ...p, position: e.target.value }))}
-              placeholder="Contoh: Kepala Dusun / Ketua RT 01"
-              required 
+          <div className="space-y-1.5 sm:space-y-2">
+            <Label htmlFor="position" className="text-xs sm:text-sm font-semibold">Jabatan / Peran</Label>
+            <Input
+              id="position"
+              value={formData.position}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData(p => ({ ...p, position: e.target.value }))}
+              placeholder={getPositionPlaceholder()}
+              className="h-10 sm:h-11 rounded-xl text-xs sm:text-sm"
+              required
             />
           </div>
 
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Batal</Button>
-            <Button type="submit" disabled={isSubmitting || isUploading}>
+          <DialogFooter className="flex-row gap-2 pt-2">
+            <Button type="button" variant="outline" className="flex-1 h-9 sm:h-10 rounded-xl text-xs sm:text-sm" onClick={() => onOpenChange(false)}>Batal</Button>
+            <Button type="submit" className="flex-1 h-9 sm:h-10 rounded-xl text-xs sm:text-sm bg-emerald-700 hover:bg-emerald-800 text-white" disabled={isSubmitting || isUploading}>
               {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
               Simpan
             </Button>

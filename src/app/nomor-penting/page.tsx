@@ -1,360 +1,323 @@
 'use client';
 
-import Link from 'next/link';
-import { Logo } from '@/components/logo';
-import { Button } from '@/components/ui/button';
+import React, { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
+import { Header } from '@/components/landing/Header';
+import { Footer } from '@/components/landing/Footer';
+import { SubpageAtmosphericBackdrop, SUBPAGE_GLASS_CARD_CLASS } from '@/components/shared/SubpageAtmosphericBackdrop';
+import { ValenPageMotion, ValenSubpageHero } from '@/components/landing/ValenPageShell';
+import { HairlineDivider, SpotlightCard } from '@/components/landing/MicroMotion';
+import { MaskRevealText } from '@/components/landing/TypographyEffects';
+import { EASE_LUXE, VIEWPORT_ONCE } from '@/components/landing/motion-variants';
 import {
-  ArrowLeft,
   Phone,
   Shield,
   Heart,
   Building2,
   Users,
   Siren,
-  MapPin,
   Landmark,
-  UserCircle2,
+  Search,
+  MessageCircle,
 } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { CardContourPattern } from '@/components/landing/CardContourPattern';
+import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc } from 'firebase/firestore';
+import { ImportantNumbersData, ImportantNumberContact } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
-type ContactItem = {
+type ProcessedContactItem = {
+  id?: string;
   label: string;
   number: string;
   icon: React.ElementType;
-  color: string;
-  bgColor: string;
   category: 'pemerintah' | 'keamanan' | 'kesehatan' | 'wilayah';
 };
 
-const contacts: ContactItem[] = [
-  {
-    label: 'Kepala Desa',
-    number: '082324502378',
-    icon: Landmark,
-    color: 'text-emerald-600',
-    bgColor: 'bg-emerald-50',
-    category: 'pemerintah',
-  },
-  {
-    label: 'Babinsa',
-    number: '081282148178',
-    icon: Shield,
-    color: 'text-blue-600',
-    bgColor: 'bg-blue-50',
-    category: 'keamanan',
-  },
-  {
-    label: 'Bhabinkamitibmas',
-    number: '085229658988',
-    icon: Shield,
-    color: 'text-indigo-600',
-    bgColor: 'bg-indigo-50',
-    category: 'keamanan',
-  },
-  {
-    label: 'Bidan Desa',
-    number: '081226370112',
-    icon: Heart,
-    color: 'text-rose-600',
-    bgColor: 'bg-rose-50',
-    category: 'kesehatan',
-  },
-  {
-    label: 'Camat Karangpucung',
-    number: '08122727683',
-    icon: Building2,
-    color: 'text-amber-600',
-    bgColor: 'bg-amber-50',
-    category: 'pemerintah',
-  },
-  {
-    label: 'Koramil Karangpucung',
-    number: '085229658988',
-    icon: Shield,
-    color: 'text-sky-600',
-    bgColor: 'bg-sky-50',
-    category: 'keamanan',
-  },
-  {
-    label: 'Polsek Karangpucung',
-    number: '083867770110',
-    icon: Siren,
-    color: 'text-blue-700',
-    bgColor: 'bg-blue-50',
-    category: 'keamanan',
-  },
-  {
-    label: 'Pukesmas Karangapucung',
-    number: '082234577980',
-    icon: Heart,
-    color: 'text-pink-600',
-    bgColor: 'bg-pink-50',
-    category: 'kesehatan',
-  },
-  {
-    label: 'Kadus 1',
-    number: '082138337494',
-    icon: Users,
-    color: 'text-teal-600',
-    bgColor: 'bg-teal-50',
-    category: 'wilayah',
-  },
-  {
-    label: 'Kadus 2',
-    number: '085282256678',
-    icon: Users,
-    color: 'text-cyan-600',
-    bgColor: 'bg-cyan-50',
-    category: 'wilayah',
-  },
-  {
-    label: 'Kadus 3',
-    number: '083113339132',
-    icon: Users,
-    color: 'text-violet-600',
-    bgColor: 'bg-violet-50',
-    category: 'wilayah',
-  },
+const defaultRawContacts: ImportantNumberContact[] = [
+  { id: '1', label: 'Kepala Desa', number: '082324502378', category: 'pemerintah' },
+  { id: '2', label: 'Babinsa', number: '081282148178', category: 'keamanan' },
+  { id: '3', label: 'Bhabinkamtibmas', number: '085229658988', category: 'keamanan' },
+  { id: '4', label: 'Bidan Desa', number: '081226370112', category: 'kesehatan' },
+  { id: '5', label: 'Camat Karangpucung', number: '08122727683', category: 'pemerintah' },
+  { id: '6', label: 'Koramil Karangpucung', number: '085229658988', category: 'keamanan' },
+  { id: '7', label: 'Polsek Karangpucung', number: '083867770110', category: 'keamanan' },
+  { id: '8', label: 'Puskesmas Karangpucung I', number: '082234577980', category: 'kesehatan' },
+  { id: '9', label: 'Kadus Tambangan', number: '082138337494', category: 'wilayah' },
+  { id: '10', label: 'Kadus Tanjungwangi', number: '085282256678', category: 'wilayah' },
+  { id: '11', label: 'Kadus Sindeh', number: '083113339132', category: 'wilayah' },
 ];
 
 const formatPhoneDisplay = (number: string) => {
-  if (number.length === 12) {
-    return `${number.slice(0, 4)} ${number.slice(4, 8)} ${number.slice(8)}`;
-  }
-  if (number.length === 11) {
-    return `${number.slice(0, 4)} ${number.slice(4, 7)} ${number.slice(7)}`;
-  }
-  if (number.length === 13) {
-    return `${number.slice(0, 4)} ${number.slice(4, 8)} ${number.slice(8)}`;
-  }
+  const clean = number.replace(/\s+/g, '');
+  if (clean.length === 12) return `${clean.slice(0, 4)} ${clean.slice(4, 8)} ${clean.slice(8)}`;
+  if (clean.length === 11) return `${clean.slice(0, 4)} ${clean.slice(4, 7)} ${clean.slice(7)}`;
+  if (clean.length === 13) return `${clean.slice(0, 4)} ${clean.slice(4, 8)} ${clean.slice(8)}`;
   return number;
 };
 
-const categoryLabels: Record<string, { label: string; icon: React.ElementType; color: string; border: string }> = {
-  pemerintah: { label: 'Pemerintahan', icon: Landmark, color: 'text-emerald-700 bg-emerald-50', border: 'border-emerald-200' },
-  keamanan: { label: 'Keamanan & Ketertiban', icon: Shield, color: 'text-blue-700 bg-blue-50', border: 'border-blue-200' },
-  kesehatan: { label: 'Kesehatan', icon: Heart, color: 'text-rose-700 bg-rose-50', border: 'border-rose-200' },
-  wilayah: { label: 'Kepala Dusun', icon: Users, color: 'text-violet-700 bg-violet-50', border: 'border-violet-200' },
+const toWaUrl = (number: string, label: string) => {
+  const digits = number.replace(/[^0-9]/g, '');
+  const wa = digits.startsWith('0') ? `62${digits.slice(1)}` : digits.startsWith('8') ? `62${digits}` : digits;
+  const msg = encodeURIComponent(`Halo ${label} Desa Pangawaren, saya membutuhkan bantuan/informasi.`);
+  return `https://wa.me/${wa}?text=${msg}`;
+};
+
+const categoryLabels: Record<string, { label: string; shortLabel: string; icon: React.ElementType }> = {
+  pemerintah: { label: 'Pemerintahan', shortLabel: 'Pemerintah', icon: Landmark },
+  keamanan: { label: 'Keamanan & Ketertiban', shortLabel: 'Keamanan', icon: Shield },
+  kesehatan: { label: 'Kesehatan & Medis', shortLabel: 'Kesehatan', icon: Heart },
+  wilayah: { label: 'Kepala Dusun (Kadus)', shortLabel: 'Kadus', icon: Users },
 };
 
 export default function NomorPentingPage() {
-  const groupedContacts = contacts.reduce(
-    (acc, contact) => {
-      if (!acc[contact.category]) acc[contact.category] = [];
-      acc[contact.category].push(contact);
-      return acc;
-    },
-    {} as Record<string, ContactItem[]>
-  );
+  const firestore = useFirestore();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState<string>('semua');
+
+  const numbersRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return doc(firestore, 'villageProfile', 'importantNumbers');
+  }, [firestore]);
+
+  const { data: numbersData, isLoading } = useDoc<ImportantNumbersData>(numbersRef);
+
+  const contactsList: ImportantNumberContact[] = useMemo(() => {
+    return Array.isArray(numbersData?.contacts) ? numbersData.contacts : [];
+  }, [numbersData]);
+
+  const servicePhoneNumber = numbersData?.servicePhoneNumber || '085111318412';
+
+  const processedContacts: ProcessedContactItem[] = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return contactsList
+      .map((item) => {
+        const cat = item.category || 'pemerintah';
+        let icon = categoryLabels[cat]?.icon || Landmark;
+        if (item.label.toLowerCase().includes('polsek')) icon = Siren;
+        if (item.label.toLowerCase().includes('camat')) icon = Building2;
+        return { id: item.id, label: item.label, number: item.number, icon, category: cat };
+      })
+      .filter((item) => {
+        if (activeCategory !== 'semua' && item.category !== activeCategory) return false;
+        if (!q) return true;
+        return (
+          item.label.toLowerCase().includes(q) ||
+          item.number.replace(/\s+/g, '').includes(q)
+        );
+      });
+  }, [contactsList, searchQuery, activeCategory]);
+
+  const groupedContacts = useMemo(() => {
+    return processedContacts.reduce(
+      (acc, contact) => {
+        if (!acc[contact.category]) acc[contact.category] = [];
+        acc[contact.category].push(contact);
+        return acc;
+      },
+      {} as Record<string, ProcessedContactItem[]>
+    );
+  }, [processedContacts]);
 
   const categoryOrder = ['pemerintah', 'keamanan', 'kesehatan', 'wilayah'];
 
   return (
-    <div className="flex flex-col min-h-screen bg-slate-50 font-sans">
-      {/* TOP HEADER */}
-      <header className="sticky top-0 z-50 w-full border-b bg-white/95 backdrop-blur-md shadow-sm">
-        <div className="container mx-auto px-4 h-20 flex items-center justify-between">
-          <Logo />
-          <div className="flex items-center gap-3">
-            <Link href="/">
-              <Button
-                variant="ghost"
-                className="font-bold gap-2 text-primary hover:bg-slate-100 rounded-xl"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                <span className="hidden sm:inline">Beranda</span>
-              </Button>
-            </Link>
-            <Link href="/layanan-surat/">
-              <Button className="bg-secondary hover:bg-yellow-600 text-primary-foreground font-black px-6 rounded-xl shadow-lg shadow-secondary/20 h-10">
-                Portal Layanan
-              </Button>
-            </Link>
-          </div>
-        </div>
-      </header>
+    <div className="valen-subpage relative flex min-h-screen flex-col bg-[#F5EFE6] text-[#0F2147] overflow-x-clip font-sans">
+      <SubpageAtmosphericBackdrop image="/images/profil/bg-rawan-bencana.webp" />
+      <Header />
 
-      <div className="flex-1 container mx-auto px-4 py-8 md:py-12">
-        {/* KOP SURAT / OFFICIAL HEADER */}
-        <div className="mb-10">
-          <Card className="rounded-[2.5rem] border-none shadow-xl overflow-hidden bg-white">
-            {/* Green accent bar */}
-            <div className="h-2 w-full bg-gradient-to-r from-primary via-accent to-secondary" />
-            <CardContent className="p-8 md:p-12">
-              <div className="text-center space-y-3">
-                <div className="flex items-center justify-center gap-3 mb-4">
-                  <div className="w-14 h-14 rounded-2xl bg-primary flex items-center justify-center text-white shadow-xl shadow-primary/20">
-                    <Landmark className="h-7 w-7" />
-                  </div>
-                </div>
-                <h2 className="text-xl md:text-2xl font-black uppercase tracking-tight text-slate-900 font-display">
-                  Pemerintah Desa Pangawaren
-                </h2>
-                <p className="text-sm md:text-base font-bold uppercase tracking-widest text-slate-500">
-                  Kecamatan Karangpucung
-                </p>
-                <p className="text-sm md:text-base font-bold uppercase tracking-widest text-slate-500">
-                  Kabupaten Cilacap
-                </p>
-                <div className="flex items-center justify-center gap-2 text-slate-400 text-xs md:text-sm font-medium pt-2">
-                  <MapPin className="h-3.5 w-3.5 text-primary/60" />
-                  <span>Jl. Desa Pangawaren No. 1 Karangpucung Cilacap Kode Pos 53255</span>
-                </div>
+      <main className={`relative z-10 flex-1 pt-24 sm:pt-32 pb-16 sm:pb-20 ${SUBPAGE_GLASS_CARD_CLASS}`}>
+        <ValenPageMotion className="mx-auto max-w-[1360px] px-3.5 sm:px-8 lg:px-12 space-y-5 sm:space-y-6">
+          <ValenSubpageHero
+            eyebrow="LAYANAN SIAGA CEPAT • 24 JAM"
+            title="Daftar Nomor Penting"
+            subtitle="Kontak darurat dan layanan cepat pemerintah desa, keamanan, kepala dusun, serta fasilitas kesehatan di Desa Pangawaren."
+          />
+
+          {/* Search & Filter Kategori */}
+          <div className="neu-card-elevated rounded-2xl p-3.5 sm:p-4 border border-white/15 space-y-3">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div className="relative flex-1 md:max-w-md">
+                <Search className="h-4 w-4 text-[#B4D2EA] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Cari kontak (Bidan, Babinsa, Kadus, Polsek)..."
+                  className="h-10 pl-10 pr-8 rounded-xl bg-[#F5EFE6] border-[#0F2147]/15 text-xs sm:text-sm text-[#0F2147] placeholder:text-[#3B5075]/75"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 h-5 w-5 rounded-full bg-white/10 text-xs text-white flex items-center justify-center cursor-pointer"
+                  >
+                    &times;
+                  </button>
+                )}
               </div>
 
-              {/* Divider */}
-              <div className="my-8 flex items-center gap-4">
-                <div className="h-px flex-1 bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
-                <div className="w-2 h-2 rounded-full bg-primary/30" />
-                <div className="h-px flex-1 bg-gradient-to-r from-transparent via-primary/20 to-transparent" />
+              <div className="grid grid-cols-3 sm:flex sm:flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setActiveCategory('semua')}
+                  className={cn(
+                    'px-3 py-1.5 rounded-xl text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer',
+                    activeCategory === 'semua'
+                      ? 'bg-[#1E40AF] text-[#F6EFE4]'
+                      : 'bg-[#E4EFF8] text-[#0F2147] border border-[#0F2147]/10 hover:bg-[#B4D2EA]/60'
+                  )}
+                >
+                  Semua
+                </button>
+                {categoryOrder.map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setActiveCategory(key)}
+                    className={cn(
+                      'px-3 py-1.5 rounded-xl text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer truncate',
+                      activeCategory === key
+                        ? 'bg-[#1E40AF] text-[#F6EFE4]'
+                        : 'bg-[#E4EFF8] text-[#0F2147] border border-[#0F2147]/10 hover:bg-[#B4D2EA]/60'
+                    )}
+                  >
+                    {categoryLabels[key].shortLabel}
+                  </button>
+                ))}
               </div>
-
-              {/* Title */}
-              <div className="text-center space-y-4">
-                <h1 className="text-3xl md:text-5xl font-black uppercase tracking-tighter text-slate-900 font-display italic">
-                  Daftar Nomor <span className="text-primary not-italic">Penting</span>
-                </h1>
-                <div className="max-w-xl mx-auto">
-                  <p className="text-sm md:text-base text-slate-500 font-semibold leading-relaxed">
-                    Jika terjadi kejadian silahkan hubungi nomor di bawah ini :
-                  </p>
-                </div>
-                <Badge className="bg-red-50 text-red-600 font-black uppercase text-[10px] tracking-widest px-6 py-2 border-none shadow-sm animate-pulse">
-                  <Siren className="h-3 w-3 mr-2" />
-                  Nomor Darurat
-                </Badge>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* CONTACT LIST BY CATEGORY */}
-        <div className="space-y-10">
-          {categoryOrder.map((catKey) => {
-            const catInfo = categoryLabels[catKey];
-            const catContacts = groupedContacts[catKey];
-            if (!catContacts) return null;
-
-            return (
-              <section key={catKey} className="space-y-6">
-                {/* Category Header */}
-                <div className="flex items-center gap-4">
-                  <div className={cn('p-3 rounded-2xl shadow-lg', catInfo.color)}>
-                    <catInfo.icon className="h-5 w-5" />
-                  </div>
-                  <h3 className="text-xl md:text-2xl font-black uppercase tracking-tight text-slate-800">
-                    {catInfo.label}
-                  </h3>
-                  <div className="h-px flex-1 bg-slate-100" />
-                </div>
-
-                {/* Contact Cards */}
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {catContacts.map((contact, i) => (
-                    <Card
-                      key={i}
-                      className={cn(
-                        'rounded-[2rem] border-none shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 bg-white group overflow-hidden relative'
-                      )}
-                    >
-                      <CardContourPattern opacity={0.03} className="text-slate-400" />
-                      <CardContent className="p-0 relative z-10">
-                        <div className="flex items-stretch">
-                          {/* Icon side */}
-                          <div
-                            className={cn(
-                              'flex items-center justify-center w-20 md:w-24 shrink-0',
-                              contact.bgColor,
-                              contact.color
-                            )}
-                          >
-                            <contact.icon className="h-8 w-8 transition-transform duration-300 group-hover:scale-125 group-hover:rotate-6" />
-                          </div>
-                          {/* Info side */}
-                          <div className="flex-1 p-5 md:p-6 space-y-2 min-w-0">
-                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">
-                              {contact.label}
-                            </p>
-                            <p className="text-lg md:text-xl font-black text-slate-900 tracking-tight font-mono">
-                              {formatPhoneDisplay(contact.number)}
-                            </p>
-                            <a
-                              href={`tel:${contact.number}`}
-                              className={cn(
-                                'inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest transition-all duration-300',
-                                contact.bgColor,
-                                contact.color,
-                                'hover:shadow-md hover:scale-105'
-                              )}
-                            >
-                              <Phone className="h-3 w-3" />
-                              Hubungi
-                            </a>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </section>
-            );
-          })}
-        </div>
-
-        {/* LAYANAN DESA PHONE NUMBER - BOTTOM CTA */}
-        <div className="mt-16 mb-8">
-          <Card className="rounded-[3rem] border-none shadow-2xl overflow-hidden bg-primary text-white relative">
-            {/* Background decoration */}
-            <div className="absolute inset-0 opacity-[0.04]">
-              <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-white translate-x-1/3 -translate-y-1/3" />
-              <div className="absolute bottom-0 left-0 w-72 h-72 rounded-full bg-white -translate-x-1/3 translate-y-1/3" />
             </div>
+          </div>
 
-            <CardContent className="relative z-10 p-10 md:p-16 text-center space-y-8">
-              <div className="space-y-4">
-                <Badge className="bg-secondary text-primary-foreground font-black uppercase text-[10px] tracking-widest px-6 py-2 border-none shadow-lg">
-                  <Phone className="h-3 w-3 mr-2" />
-                  Nomor Pelayanan
-                </Badge>
-                <h3 className="text-2xl md:text-3xl font-black uppercase tracking-tight font-display italic">
+          {isLoading ? (
+            <div className="space-y-6">
+              <Skeleton className="h-8 w-48 rounded-full bg-white/10" />
+              <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <Skeleton key={i} className="h-28 rounded-[22px] bg-white/10" />
+                ))}
+              </div>
+            </div>
+          ) : processedContacts.length === 0 ? (
+            <div className="neu-card-elevated rounded-2xl p-10 text-center border border-white/15 space-y-2">
+              <Phone className="h-8 w-8 text-[#DFC9A8] mx-auto" />
+              <p className="text-sm font-bold text-[#F6EFE4]">Kontak Tidak Ditemukan</p>
+              <p className="text-xs text-[#D2E4F4]">
+                Coba gunakan kata kunci lain atau pilih kategori Semua.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-8">
+              {categoryOrder.map((catKey) => {
+                const catInfo = categoryLabels[catKey];
+                const catContacts = groupedContacts[catKey];
+                if (!catContacts || catContacts.length === 0) return null;
+
+                return (
+                  <section key={catKey} className="space-y-4">
+                    <div className="flex items-center gap-3">
+                      <span className="h-9 w-9 rounded-xl bg-[#DFC9A8]/12 border border-[#DFC9A8]/35 text-[#DFC9A8] flex items-center justify-center shrink-0">
+                        <catInfo.icon className="h-4 w-4" />
+                      </span>
+                      <h2 className="font-sans font-semibold text-lg sm:text-xl text-[#F6EFE4] tracking-tight">
+                        <MaskRevealText>{catInfo.label}</MaskRevealText>
+                      </h2>
+                      <HairlineDivider className="flex-1" />
+                    </div>
+
+                    <div className="grid gap-3.5 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+                      {catContacts.map((contact, idx) => (
+                        <motion.div
+                          key={contact.id || idx}
+                          initial={{ opacity: 0, y: 16 }}
+                          whileInView={{ opacity: 1, y: 0 }}
+                          viewport={VIEWPORT_ONCE}
+                          transition={{ duration: 0.4, delay: Math.min(idx * 0.04, 0.2), ease: EASE_LUXE }}
+                        >
+                          <SpotlightCard className="rounded-2xl bg-[#162C5B]/80 border-white/12 p-4 sm:p-5">
+                            <div className="flex items-start gap-3.5">
+                              <span className="h-11 w-11 rounded-xl bg-[#DFC9A8]/12 border border-[#DFC9A8]/30 text-[#DFC9A8] flex items-center justify-center shrink-0">
+                                <contact.icon className="h-5 w-5" />
+                              </span>
+                              <div className="min-w-0 flex-1 space-y-2">
+                                <div>
+                                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#D2E4F4] truncate">
+                                    {contact.label}
+                                  </p>
+                                  <p className="font-mono font-bold text-base sm:text-lg tabular-nums text-[#F6EFE4] truncate">
+                                    {formatPhoneDisplay(contact.number)}
+                                  </p>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <a
+                                    href={`tel:${contact.number.replace(/\s+/g, '')}`}
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1E40AF] hover:bg-[#0F2147] text-[#F6EFE4] font-mono text-[10px] font-bold uppercase tracking-wider transition-colors"
+                                  >
+                                    <Phone className="h-3 w-3" />
+                                    <span>Telepon</span>
+                                  </a>
+                                  <a
+                                    href={toWaUrl(contact.number, contact.label)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E4EFF8] hover:bg-[#B4D2EA]/70 border border-[#1E40AF]/25 text-[#1E40AF] font-mono text-[10px] font-bold uppercase tracking-wider transition-colors"
+                                  >
+                                    <MessageCircle className="h-3 w-3" />
+                                    <span>WhatsApp</span>
+                                  </a>
+                                </div>
+                              </div>
+                            </div>
+                          </SpotlightCard>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Framed Royal Blue Contrast Emergency CTA Banner */}
+          <div className="pt-4">
+            <div data-dark-surface="true" data-valen-dark="true" className="rounded-[26px] border border-[#B4D2EA]/30 bg-gradient-to-br from-[#0F2147] via-[#162C5B] to-[#1E40AF] p-6 sm:p-10 text-center shadow-[0_24px_60px_rgba(15,33,71,0.22)]">
+              <div className="space-y-4 max-w-2xl mx-auto">
+                <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#DFC9A8]/15 border border-[#DFC9A8]/40 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#DFC9A8]">
+                  <Phone className="h-3.5 w-3.5" />
+                  <span>PUSAT INFORMASI &amp; PELAYANAN</span>
+                </span>
+                <h3 className="font-sans font-bold text-xl sm:text-3xl text-[#F6EFE4] tracking-[-0.02em]">
                   Nomor Pelayanan Desa Pangawaren
                 </h3>
-              </div>
-
-              <a
-                href="tel:085111318412"
-                className="group inline-block"
-              >
-                <div className="relative">
-                  <div className="absolute inset-0 bg-white/10 rounded-[2rem] blur-xl group-hover:bg-white/20 transition-all duration-500" />
-                  <div className="relative bg-white/10 backdrop-blur-sm border border-white/20 rounded-[2rem] px-10 md:px-16 py-8 group-hover:bg-white/15 transition-all duration-500 group-hover:-translate-y-1 group-hover:shadow-2xl">
-                    <p className="text-4xl md:text-6xl font-black tracking-wider font-mono text-secondary">
-                      0851 1131 8412
-                    </p>
-                  </div>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <a
+                    href={`tel:${servicePhoneNumber.replace(/\s+/g, '')}`}
+                    data-light-btn="true"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#F5EFE6] hover:bg-[#1E40AF] text-[#0F2147] hover:text-[#F5EFE6] font-mono font-bold text-lg sm:text-2xl tabular-nums transition-all"
+                  >
+                    <Phone className="h-5 w-5" />
+                    <span>{formatPhoneDisplay(servicePhoneNumber)}</span>
+                  </a>
+                  <a
+                    href={toWaUrl(servicePhoneNumber, 'Pelayanan Desa')}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#DFC9A8] hover:bg-[#EFE0C8] text-[#0F2147] font-mono font-bold text-xs sm:text-sm uppercase tracking-wider transition-all"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    <span>Chat WhatsApp</span>
+                  </a>
                 </div>
-              </a>
+                <p className="text-xs sm:text-sm text-[#D2E4F4] max-w-md mx-auto leading-relaxed">
+                  Hubungi nomor di atas untuk informasi bantuan, darurat lingkungan, dan konsultasi administrasi Desa Pangawaren.
+                </p>
+              </div>
+            </div>
+          </div>
+        </ValenPageMotion>
+      </main>
 
-              <p className="text-sm text-white/60 font-semibold max-w-md mx-auto">
-                Hubungi nomor di atas untuk informasi pelayanan administrasi Desa Pangawaren.
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-
-      {/* FOOTER */}
-      <footer className="bg-primary text-white/40 py-12 border-t border-white/5 mt-auto">
-        <div className="container mx-auto px-4 text-center">
-          <Logo />
-          <p className="mt-8 text-[10px] font-bold uppercase tracking-widest">
-            © 2026 Pemerintah Desa Pangawaren Digital Portal
-          </p>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

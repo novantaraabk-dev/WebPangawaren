@@ -239,28 +239,28 @@ export function NewsImageGrid({
           <DialogContent className="max-w-5xl bg-slate-950/95 border-none text-white p-0 overflow-hidden sm:rounded-3xl">
             <DialogTitle className="sr-only">{title} Gallery</DialogTitle>
             {lightboxIndex !== null && (
-              <div className="relative flex flex-col items-center justify-center min-h-[500px] max-h-[85vh] p-4">
+              <div className="relative flex flex-col items-center justify-center min-h-[260px] sm:min-h-[450px] max-h-[85vh] p-3 sm:p-4">
                 <img
                   src={images[lightboxIndex]}
                   alt={`${title} - Gallery ${lightboxIndex + 1}`}
-                  className="max-h-[75vh] w-auto max-w-full object-contain rounded-xl shadow-2xl"
+                  className="max-h-[70vh] sm:max-h-[75vh] w-auto max-w-full object-contain rounded-xl shadow-2xl"
                 />
 
                 {images.length > 1 && (
                   <>
                     <button
                       onClick={prevImage}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md flex items-center justify-center text-white transition-all"
+                      className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 h-9 w-9 sm:h-12 sm:w-12 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md flex items-center justify-center text-white transition-all shadow-md"
                       aria-label="Previous image"
                     >
-                      <ChevronLeft className="h-6 w-6" />
+                      <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6" />
                     </button>
                     <button
                       onClick={nextImage}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md flex items-center justify-center text-white transition-all"
+                      className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 h-9 w-9 sm:h-12 sm:w-12 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md flex items-center justify-center text-white transition-all shadow-md"
                       aria-label="Next image"
                     >
-                      <ChevronRight className="h-6 w-6" />
+                      <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6" />
                     </button>
                   </>
                 )}

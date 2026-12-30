@@ -29,7 +29,7 @@ import { useFirestore } from '@/firebase';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { Resident } from '@/lib/types';
-import { recalculateStatistics } from '@/lib/residents';
+import { cacheResident, invalidateResidentCache, updateStatisticsCountOnly } from '@/lib/residents';
 
 const formSchema = z.object({
   nik: z.string().length(16, 'NIK harus 16 digit.'),
@@ -167,7 +167,7 @@ export function ResidentForm({ open, onOpenChange, resident }: ResidentFormProps
 
     try {
       const docRef = doc(firestore, 'residents', values.nik);
-      
+
       await setDoc(docRef, {
         ...values,
         fullName: values.fullName.toUpperCase(),
@@ -176,7 +176,11 @@ export function ResidentForm({ open, onOpenChange, resident }: ResidentFormProps
       }, { merge: true });
 
       // Update cached demographic statistics document
-      await recalculateStatistics(firestore);
+      invalidateResidentCache(values.nik, values.noKk);
+      cacheResident({ ...values, id: values.nik, fullName: values.fullName.toUpperCase() } as any);
+      if (!resident) {
+        await updateStatisticsCountOnly(firestore);
+      }
 
       toast({ title: resident ? "Data Diperbarui" : "Data Ditambahkan" });
       onOpenChange(false);
@@ -189,17 +193,17 @@ export function ResidentForm({ open, onOpenChange, resident }: ResidentFormProps
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[850px] max-h-[95vh] p-0 flex flex-col overflow-hidden">
-        <DialogHeader className="p-6 pb-2 shrink-0 border-b">
-          <DialogTitle>{resident ? 'Edit Data Penduduk' : 'Tambah Penduduk Baru'}</DialogTitle>
-          <DialogDescription>Seluruh 25 data kependudukan wajib diisi sesuai format resmi.</DialogDescription>
+      <DialogContent className="w-[95vw] sm:max-w-[850px] max-h-[92vh] p-0 flex flex-col overflow-hidden rounded-2xl sm:rounded-3xl">
+        <DialogHeader className="p-4 sm:p-6 pb-2 shrink-0 border-b">
+          <DialogTitle className="text-base sm:text-lg font-bold">{resident ? 'Edit Data Penduduk' : 'Tambah Penduduk Baru'}</DialogTitle>
+          <DialogDescription className="text-xs sm:text-sm">Seluruh 25 data kependudukan wajib diisi sesuai format resmi.</DialogDescription>
         </DialogHeader>
-        
+
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col flex-1 overflow-hidden">
             {/* Area Form yang dapat digulir dengan Keyboard Support */}
-            <div 
-              className="flex-1 overflow-y-auto px-6 py-4 outline-none" 
+            <div
+              className="flex-1 overflow-y-auto px-4 sm:px-6 py-3 sm:py-4 outline-none"
               tabIndex={0}
             >
               <div className="space-y-8 pb-8">
@@ -222,7 +226,7 @@ export function ResidentForm({ open, onOpenChange, resident }: ResidentFormProps
                       <FormItem><FormLabel>Jenis Kelamin (JENIS_KLM)</FormLabel><FormControl><Input placeholder="Contoh: Laki-laki / Perempuan" {...field} /></FormControl><FormMessage /></FormItem>
                     )} />
                     <div className="grid grid-cols-2 gap-2">
-                       <FormField control={form.control} name="dateOfBirth" render={({ field }) => (
+                      <FormField control={form.control} name="dateOfBirth" render={({ field }) => (
                         <FormItem><FormLabel>Tgl Lahir (TGL_LAHIR)</FormLabel><FormControl><Input {...field} placeholder="DD-MM-YYYY" /></FormControl><FormMessage /></FormItem>
                       )} />
                       <FormField control={form.control} name="age" render={({ field }) => (
@@ -248,7 +252,7 @@ export function ResidentForm({ open, onOpenChange, resident }: ResidentFormProps
                       <FormItem className="md:col-span-2"><FormLabel>Alamat (Dusun/jalan)</FormLabel><FormControl><Textarea {...field} className="uppercase" placeholder="Nama Jalan atau Dusun" /></FormControl><FormMessage /></FormItem>
                     )} />
                     <div className="grid grid-cols-2 gap-2">
-                       <FormField control={form.control} name="rt" render={({ field }) => (
+                      <FormField control={form.control} name="rt" render={({ field }) => (
                         <FormItem><FormLabel>RT (NO_RT)</FormLabel><FormControl><Input {...field} placeholder="001" /></FormControl><FormMessage /></FormItem>
                       )} />
                       <FormField control={form.control} name="rw" render={({ field }) => (
@@ -283,7 +287,7 @@ export function ResidentForm({ open, onOpenChange, resident }: ResidentFormProps
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="grid grid-cols-2 gap-2">
-                       <FormField control={form.control} name="hasBirthCertificate" render={({ field }) => (
+                      <FormField control={form.control} name="hasBirthCertificate" render={({ field }) => (
                         <FormItem><FormLabel>Akta Lahir (AKTA_LAHIR)</FormLabel><FormControl><Input placeholder="ADA / TIDAK" {...field} /></FormControl><FormMessage /></FormItem>
                       )} />
                       <FormField control={form.control} name="birthCertificateNumber" render={({ field }) => (
@@ -291,7 +295,7 @@ export function ResidentForm({ open, onOpenChange, resident }: ResidentFormProps
                       )} />
                     </div>
                     <div className="grid grid-cols-2 gap-2">
-                       <FormField control={form.control} name="hasMarriageCertificate" render={({ field }) => (
+                      <FormField control={form.control} name="hasMarriageCertificate" render={({ field }) => (
                         <FormItem><FormLabel>Akta Kawin (AKTA_KAWIN)</FormLabel><FormControl><Input placeholder="ADA / TIDAK" {...field} /></FormControl><FormMessage /></FormItem>
                       )} />
                       <FormField control={form.control} name="marriageCertificateNumber" render={({ field }) => (
@@ -299,7 +303,7 @@ export function ResidentForm({ open, onOpenChange, resident }: ResidentFormProps
                       )} />
                     </div>
                     <div className="grid grid-cols-2 gap-2">
-                       <FormField control={form.control} name="hasDivorceCertificate" render={({ field }) => (
+                      <FormField control={form.control} name="hasDivorceCertificate" render={({ field }) => (
                         <FormItem><FormLabel>Akta Cerai (AKTA_CERAI)</FormLabel><FormControl><Input placeholder="ADA / TIDAK" {...field} /></FormControl><FormMessage /></FormItem>
                       )} />
                       <FormField control={form.control} name="divorceCertificateNumber" render={({ field }) => (
@@ -307,26 +311,26 @@ export function ResidentForm({ open, onOpenChange, resident }: ResidentFormProps
                       )} />
                     </div>
                     <div className="space-y-4 md:col-span-2 pt-2">
-                       <div className="flex items-center gap-2 text-muted-foreground font-bold text-xs uppercase">
-                         <Users className="h-3 w-3" /> Data Orang Tua
-                       </div>
-                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                         <FormField control={form.control} name="fatherName" render={({ field }) => (
-                           <FormItem><FormLabel>Nama Ayah (NAMA_AYAH)</FormLabel><FormControl><Input className="uppercase" {...field} /></FormControl><FormMessage /></FormItem>
-                         )} />
-                         <FormField control={form.control} name="motherName" render={({ field }) => (
-                           <FormItem><FormLabel>Nama Ibu (NAMA_IBU)</FormLabel><FormControl><Input className="uppercase" {...field} /></FormControl><FormMessage /></FormItem>
-                         )} />
-                       </div>
+                      <div className="flex items-center gap-2 text-muted-foreground font-bold text-xs uppercase">
+                        <Users className="h-3 w-3" /> Data Orang Tua
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <FormField control={form.control} name="fatherName" render={({ field }) => (
+                          <FormItem><FormLabel>Nama Ayah (NAMA_AYAH)</FormLabel><FormControl><Input className="uppercase" {...field} /></FormControl><FormMessage /></FormItem>
+                        )} />
+                        <FormField control={form.control} name="motherName" render={({ field }) => (
+                          <FormItem><FormLabel>Nama Ibu (NAMA_IBU)</FormLabel><FormControl><Input className="uppercase" {...field} /></FormControl><FormMessage /></FormItem>
+                        )} />
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            <DialogFooter className="p-6 bg-muted/20 border-t shrink-0">
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Batal</Button>
-              <Button type="submit" disabled={isSubmitting}>
+            <DialogFooter className="p-3.5 sm:p-6 bg-muted/20 border-t shrink-0 flex-row justify-end gap-2">
+              <Button type="button" variant="outline" className="h-9 sm:h-10 text-xs sm:text-sm rounded-xl flex-1 sm:flex-none" onClick={() => onOpenChange(false)} disabled={isSubmitting}>Batal</Button>
+              <Button type="submit" className="h-9 sm:h-10 text-xs sm:text-sm rounded-xl flex-1 sm:flex-none" disabled={isSubmitting}>
                 {isSubmitting && <Loader2 className="mr-2 animate-spin h-4 w-4" />}
                 {resident ? 'Simpan Perubahan' : 'Tambah Penduduk'}
               </Button>

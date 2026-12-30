@@ -8,26 +8,26 @@ import { Skeleton } from '@/components/ui/skeleton';
 const MapContainer = dynamic(
   () => import('react-leaflet').then(mod => mod.MapContainer),
   { ssr: false }
-);
+) as any;
 const TileLayer = dynamic(
   () => import('react-leaflet').then(mod => mod.TileLayer),
   { ssr: false }
-);
+) as any;
 const Marker = dynamic(
   () => import('react-leaflet').then(mod => mod.Marker),
   { ssr: false }
-);
+) as any;
 const Popup = dynamic(
   () => import('react-leaflet').then(mod => mod.Popup),
   { ssr: false }
-);
+) as any;
 
-export function VillageMap() {
+export function VillageMap({ lat = -7.4285, lng = 108.8850 }: { lat?: number; lng?: number }) {
   const [isClient, setIsClient] = useState(false);
   const [leafletInstance, setLeafletInstance] = useState<any>(null);
 
-  // Koordinat Desa Pangawaren, Karangpucung, Cilacap
-  const center: [number, number] = [-7.3889, 108.8622];
+  // Koordinat Geografis Desa Pangawaren, Karangpucung, Cilacap (-7.4285, 108.8850)
+  const center: [number, number] = [lat, lng];
   const zoom = 15;
 
   useEffect(() => {
@@ -66,10 +66,10 @@ export function VillageMap() {
   }
 
   return (
-    <div className="w-full h-full rounded-[3rem] overflow-hidden">
-      <MapContainer 
-        center={center} 
-        zoom={zoom} 
+    <div className="w-full h-full rounded-[1.4rem] overflow-hidden">
+      <MapContainer
+        center={center}
+        zoom={zoom}
         style={{ height: '100%', width: '100%' }}
         className="z-0"
       >
@@ -80,12 +80,20 @@ export function VillageMap() {
         />
         <Marker position={center}>
           <Popup>
-            <div className="text-center text-sm font-semibold">
-              <p className="font-black text-slate-900">Desa Pangawaren</p>
-              <p className="text-slate-600 text-xs">Karangpucung, Cilacap</p>
-              <p className="text-slate-500 text-xs mt-1">
-                Lat: {center[0].toFixed(4)}, Lon: {center[1].toFixed(4)}
-              </p>
+            <div className="text-center p-1 space-y-1">
+              <p className="font-black text-slate-900 text-sm">Kantor Desa Pangawaren</p>
+              <p className="text-slate-600 text-xs">Desa Pangawaren, Kec. Karangpucung, Kab. Cilacap 53255</p>
+              <div className="bg-slate-100 rounded-lg p-1.5 text-[11px] font-mono text-slate-700 font-semibold my-1">
+                {lat}, {lng}
+              </div>
+              <a
+                href={`https://www.google.com/maps?q=${lat},${lng}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block text-[11px] font-bold text-primary hover:underline mt-1"
+              >
+                Buka di Google Maps ↗
+              </a>
             </div>
           </Popup>
         </Marker>

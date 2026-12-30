@@ -11,10 +11,14 @@ export default function AdminSuratPage() {
         title="Kelola Pengajuan Surat"
         description="Tinjau, setujui, atau tolak pengajuan surat dari warga Desa Pangawaren."
       />
-      <Card className="rounded-[2.5rem] border-none shadow-sm overflow-hidden bg-white">
-        <CardHeader className="p-8 border-b bg-slate-50/50">
-          <CardTitle className="text-xl font-black uppercase tracking-tight text-slate-800">Daftar Pengajuan Masuk</CardTitle>
-          <CardDescription className="font-medium text-slate-500">Seluruh permohonan surat dari warga yang masuk ke sistem.</CardDescription>
+      <Card className="rounded-[24px] neu-dashboard-card border border-white/80 overflow-hidden">
+        <CardHeader className="p-5 sm:p-6 border-b border-black/[0.05] bg-white/40">
+          <CardTitle className="text-base sm:text-xl font-condensed font-extrabold uppercase tracking-tight text-slate-900">
+            Daftar Pengajuan Masuk
+          </CardTitle>
+          <CardDescription className="text-xs font-medium text-slate-600">
+            Seluruh permohonan surat dari warga yang masuk ke sistem.
+          </CardDescription>
         </CardHeader>
         <CardContent className="p-0">
           <SubmissionList />

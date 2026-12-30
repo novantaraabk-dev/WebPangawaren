@@ -1,10 +1,11 @@
 'use client';
+import { phoneValidationSchema, validatePhoneForSubmission } from './form-helpers';
 
 import { useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { Loader2, UploadCloud, FileCheck, User, Paperclip } from 'lucide-react';
+import { Loader2, UploadCloud, FileCheck, User } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -25,7 +26,6 @@ import { useToast } from '@/hooks/use-toast';
 import { getResidentByNik } from '@/lib/residents';
 import { cn, formatDbDateToForm } from '@/lib/utils';
 
-// --- Helper Functions ---
 const convertFileToBase64 = (file: File): Promise<string> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -59,46 +59,43 @@ function GoogleFileUploader({ label, onFileSelect, fieldName, isRequired, disabl
   };
 
   return (
-    <FormItem className="flex flex-col">
-      <FormLabel className={cn("text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2", isRequired && "after:content-['*'] after:ml-0.5 after:text-red-500")}>
+    <div className="flex flex-col">
+      <label className={cn("text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2", isRequired && "after:content-['*'] after:ml-0.5 after:text-red-500")}>
         {label}
-      </FormLabel>
-      <FormControl>
-        <div className={cn(
-          "relative group border-2 border-dashed rounded-2xl p-4 transition-all hover:border-primary/50 bg-slate-50/50",
-          fileName && "border-emerald-200 bg-emerald-50/30",
-          disabled && "opacity-50 cursor-not-allowed"
-        )}>
-          <input
-            type="file"
-            onChange={handleFileChange}
-            disabled={disabled || !!fileName}
-            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed z-10"
-            accept="image/jpeg,image/png,application/pdf"
-          />
-          <div className="flex flex-col items-center justify-center text-center gap-2 py-2">
-            {fileName ? (
-              <>
-                <div className="p-2 bg-white rounded-full shadow-sm">
-                  <FileCheck className="h-6 w-6 text-emerald-600 animate-in zoom-in" />
-                </div>
-                <p className="text-[10px] font-black text-emerald-700 line-clamp-1 uppercase px-2 tracking-tight">{fileName}</p>
-              </>
-            ) : (
-              <>
-                <div className="p-2 bg-white rounded-full shadow-sm">
-                  <UploadCloud className="h-6 w-6 text-slate-400 group-hover:text-primary transition-colors" />
-                </div>
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] group-hover:text-slate-600 transition-colors">
-                  Pilih Berkas
-                </p>
-              </>
-            )}
-          </div>
+      </label>
+      <div className={cn(
+        "relative group border-2 border-dashed rounded-2xl p-4 transition-all hover:border-primary/50 bg-slate-50/50",
+        fileName && "border-emerald-200 bg-emerald-50/30",
+        disabled && "opacity-50 cursor-not-allowed"
+      )}>
+        <input
+          type="file"
+          onChange={handleFileChange}
+          disabled={disabled}
+          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed z-10"
+          accept="image/jpeg,image/png,application/pdf"
+        />
+        <div className="flex flex-col items-center justify-center text-center gap-2 py-2">
+          {fileName ? (
+            <>
+              <div className="p-2 bg-white rounded-full shadow-sm">
+                <FileCheck className="h-6 w-6 text-emerald-600 animate-in zoom-in" />
+              </div>
+              <p className="text-[10px] font-black text-emerald-700 line-clamp-1 uppercase px-2 tracking-tight">{fileName}</p>
+            </>
+          ) : (
+            <>
+              <div className="p-2 bg-white rounded-full shadow-sm">
+                <UploadCloud className="h-6 w-6 text-slate-400 group-hover:text-primary transition-colors" />
+              </div>
+              <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] group-hover:text-slate-600 transition-colors">
+                Pilih Berkas
+              </p>
+            </>
+          )}
         </div>
-      </FormControl>
-      <FormMessage />
-    </FormItem>
+      </div>
+    </div>
   );
 }
 
@@ -122,8 +119,10 @@ const formSchema = z.object({
   birthDate: z.string().min(1, 'Tanggal lahir wajib diisi.'),
   nationality: z.string().min(1, 'Kewarganegaraan wajib diisi.'),
   religion: z.string().min(1, 'Agama wajib diisi.'),
+  phone: phoneValidationSchema,
   originAddress: z.string().min(1, 'Alamat asal wajib diisi.'),
   domicileAddress: z.string().min(1, 'Alamat domisili wajib diisi.'),
+  purpose: z.string().min(1, 'Keperluan pengajuan surat wajib diisi.'),
 });
 
 export function DomisiliForm({ isAdmin = false }: { isAdmin?: boolean }) {
@@ -146,8 +145,10 @@ export function DomisiliForm({ isAdmin = false }: { isAdmin?: boolean }) {
       birthDate: '',
       nationality: 'WNI',
       religion: '',
+      phone: '',
       originAddress: '',
-      domicileAddress: 'Desa PangawarenKec. Karangpucung, Kab. Cilacap',
+      domicileAddress: 'Desa Pangawaren, Kec. Karangpucung, Kab. Cilacap',
+      purpose: '',
     },
   });
 
@@ -165,7 +166,8 @@ export function DomisiliForm({ isAdmin = false }: { isAdmin?: boolean }) {
             form.setValue('birthPlace', resident.placeOfBirth);
             form.setValue('birthDate', formatDbDateToForm(resident.dateOfBirth));
             form.setValue('religion', resident.religion);
-            const fullAddress = `${resident.address}, RT ${resident.rt} RW ${resident.rw}, ${resident.kelurahan}Kec. Karangpucung, Kab. Cilacap`.toUpperCase();
+            if ((resident as any).telepon) form.setValue('phone', (resident as any).telepon);
+            const fullAddress = `${resident.address}, RT ${resident.rt} RW ${resident.rw}, ${resident.kelurahan}, Kec. Karangpucung, Kab. Cilacap`.toUpperCase();
             form.setValue('originAddress', fullAddress);
             toast({ title: "Data Ditemukan" });
           }
@@ -178,17 +180,21 @@ export function DomisiliForm({ isAdmin = false }: { isAdmin?: boolean }) {
   }, [nikValue, firestore, form, toast]);
 
   const handleFileSelect = (file: File, fieldName: string) => {
-    setFilesToUpload(prev => [...prev, { file, fieldName }]);
+    setFilesToUpload(prev => [...prev.filter(f => f.fieldName !== fieldName), { file, fieldName }]);
   };
 
   const generateTicketNumber = () => {
-    return Math.random().toString().substring(2, 8);
-  }
+    return `BLS-${Date.now().toString().slice(-6)}`;
+  };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!firestore) return;
 
     if (!isAdmin) {
+      if (!validatePhoneForSubmission(values.phone, isAdmin)) {
+        form.setError('phone', { message: 'Nomor HP / WhatsApp wajib diisi (minimal 9 digit).' });
+        return;
+      }
       if (!filesToUpload.some(f => f.fieldName === 'ktp')) {
         toast({ title: "Berkas Belum Lengkap", description: "Mohon unggah foto KTP Anda.", variant: "destructive" });
         return;
@@ -216,7 +222,13 @@ export function DomisiliForm({ isAdmin = false }: { isAdmin?: boolean }) {
         requesterName: values.name,
         nik: values.nik,
         letterType: 'Surat Keterangan Domisili',
-        formData: values,
+        purpose: values.purpose,
+        formData: {
+          ...values,
+          phone: values.phone,
+          telepon: values.phone,
+          form_telepon: values.phone,
+        },
         filesToUpload: filesPayload,
       });
 
@@ -240,7 +252,7 @@ export function DomisiliForm({ isAdmin = false }: { isAdmin?: boolean }) {
           <FormField
             control={form.control}
             name="nik"
-            render={({ field }) => (
+            render={({ field }: { field: any }) => (
               <FormItem className="md:col-span-2">
                 <FormLabel className="font-bold text-primary">NIK (Sesuai KTP)</FormLabel>
                 <FormControl>
@@ -255,34 +267,42 @@ export function DomisiliForm({ isAdmin = false }: { isAdmin?: boolean }) {
             )}
           />
 
-          <FormField control={form.control} name="name" render={({ field }) => (
+          <FormField control={form.control} name="name" render={({ field }: { field: any }) => (
             <FormItem><FormLabel>Nama Lengkap</FormLabel><FormControl><Input placeholder="Sesuai KTP" {...field} disabled={isSubmitting} className="uppercase h-12 rounded-xl" /></FormControl><FormMessage /></FormItem>
           )} />
 
-          <FormField control={form.control} name="gender" render={({ field }) => (
+          <FormField control={form.control} name="gender" render={({ field }: { field: any }) => (
             <FormItem><FormLabel>Jenis Kelamin</FormLabel><FormControl><Input placeholder="Laki-Laki / Perempuan" {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl><FormMessage /></FormItem>
           )} />
 
           <div className="grid grid-cols-2 gap-4">
-            <FormField control={form.control} name="birthPlace" render={({ field }) => (
+            <FormField control={form.control} name="birthPlace" render={({ field }: { field: any }) => (
               <FormItem><FormLabel>Tempat Lahir</FormLabel><FormControl><Input placeholder="Cilacap" {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl><FormMessage /></FormItem>
             )} />
-            <FormField control={form.control} name="birthDate" render={({ field }) => (
+            <FormField control={form.control} name="birthDate" render={({ field }: { field: any }) => (
               <FormItem><FormLabel>Tanggal Lahir</FormLabel><FormControl><Input placeholder="DD-MM-YYYY" {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl><FormMessage /></FormItem>
             )} />
           </div>
 
-          <FormField control={form.control} name="nationality" render={({ field }) => (
+          <FormField control={form.control} name="nationality" render={({ field }: { field: any }) => (
             <FormItem><FormLabel>Kewarganegaraan</FormLabel><FormControl><Input placeholder="WNI" {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl><FormMessage /></FormItem>
           )} />
 
-          <FormField control={form.control} name="religion" render={({ field }) => (
+          <FormField control={form.control} name="religion" render={({ field }: { field: any }) => (
             <FormItem><FormLabel>Agama</FormLabel><FormControl><Input placeholder="Agama" {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl><FormMessage /></FormItem>
+          )} />
+
+          <FormField control={form.control} name="phone" render={({ field }: { field: any }) => (
+            <FormItem>
+              <FormLabel className="font-bold">Nomor HP / WhatsApp {isAdmin ? <span className="text-slate-400 font-normal text-xs">(Opsional)</span> : <span className="text-red-500">*</span>}</FormLabel>
+              <FormControl><Input placeholder={isAdmin ? "Opsional untuk pengajuan admin" : "Contoh: 081234567890"} {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl>
+              <FormMessage />
+            </FormItem>
           )} />
         </FormSection>
 
-        <FormSection title="Data Alamat" icon={<User className="h-5 w-5 text-primary" />}>
-          <FormField control={form.control} name="originAddress" render={({ field }) => (
+        <FormSection title="Data Alamat & Keperluan" icon={<User className="h-5 w-5 text-primary" />}>
+          <FormField control={form.control} name="originAddress" render={({ field }: { field: any }) => (
             <FormItem className="md:col-span-2">
               <FormLabel>Alamat Asal (Sesuai KTP)</FormLabel>
               <FormControl><Textarea placeholder="Alamat lengkap sesuai KTP" {...field} disabled={isSubmitting} className="uppercase rounded-2xl" /></FormControl>
@@ -290,11 +310,18 @@ export function DomisiliForm({ isAdmin = false }: { isAdmin?: boolean }) {
               <FormMessage />
             </FormItem>
           )} />
-          <FormField control={form.control} name="domicileAddress" render={({ field }) => (
+          <FormField control={form.control} name="domicileAddress" render={({ field }: { field: any }) => (
             <FormItem className="md:col-span-2">
               <FormLabel className="font-bold text-primary">Alamat Domisili Saat Ini</FormLabel>
               <FormControl><Textarea placeholder="Alamat tempat tinggal saat ini di Desa Pangawaren" {...field} disabled={isSubmitting} className="uppercase rounded-2xl" /></FormControl>
               <FormDescription>Alamat tempat Anda tinggal saat ini (untuk keterangan domisili).</FormDescription>
+              <FormMessage />
+            </FormItem>
+          )} />
+          <FormField control={form.control} name="purpose" render={({ field }: { field: any }) => (
+            <FormItem className="md:col-span-2">
+              <FormLabel className="font-bold text-primary">Keperluan Pengajuan Surat *</FormLabel>
+              <FormControl><Textarea placeholder="Contoh: Persyaratan pembukaan rekening bank / administrasi pekerjaan / pendaftaran sekolah" {...field} disabled={isSubmitting} className="rounded-2xl" /></FormControl>
               <FormMessage />
             </FormItem>
           )} />

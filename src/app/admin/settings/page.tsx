@@ -1,254 +1,165 @@
-
 'use client';
 
-import { useState } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { PageHeader } from '@/components/page-header';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Button } from '@/components/ui/button';
+import { Hash, Globe, Users } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
 import { SettingsForm } from './_components/settings-form';
 import { LogoSettingsForm } from './_components/logo-settings-form';
 import { HeroSettingsForm } from './_components/hero-settings-form';
+import { ServiceCardsSettingsForm } from './_components/service-cards-settings-form';
 import { DriveSettingsForm } from './_components/drive-settings-form';
 import { VideoProfileSettingsForm } from './_components/video-profile-settings-form';
 import { FooterLogosSettingsForm } from './_components/footer-logos-settings-form';
-import { AccompanyingImageSettingsForm, KadesPhotoSettingsForm, PengaduanImageSettingsForm } from './_components/cloudinary-images-form';
+import { AccompanyingImageSettingsForm, AnnouncementBgSettingsForm, KadesPhotoSettingsForm, PengaduanImageSettingsForm } from './_components/cloudinary-images-form';
 import { DesaAntiKorupsiDriveForm } from './_components/desa-anti-korupsi-drive-form';
-import {
-  Image as ImageIcon,
-  FileText,
-  Cloud,
-  Building2,
-  Layers,
-  Sparkles,
-  Info,
-  CheckCircle2,
-} from 'lucide-react';
+import { CloudinarySettingsForm } from './_components/cloudinary-settings-form';
+import { ImportantNumbersSettingsForm } from './_components/important-numbers-settings-form';
+import { PbbSettingsForm } from './_components/pbb-settings-form';
+import { SocialLinksSettingsForm } from './_components/social-links-settings-form';
+import { RegisterNomorSuratTab } from './_components/register-nomor-surat-tab';
+import { VillageIdentitySettingsForm } from './_components/village-identity-settings-form';
+import { UserManagementTab } from './_components/user-management-tab';
+import { A11yWidgetSettingsForm } from './_components/a11y-widget-settings-form';
 
-export default function AdminSettingsPage() {
-  const [activeTab, setActiveTab] = useState('visual');
+function AdminSettingsContent() {
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get('tab');
+
+  const [activeMainTab, setActiveMainTab] = useState<'website' | 'register-surat' | 'akun-login'>('website');
+  const [registerCategory, setRegisterCategory] = useState<string>('surat_keluar');
+
+  useEffect(() => {
+    if (tabParam === 'akun-login' || tabParam === 'users' || tabParam === 'akun') {
+      setActiveMainTab('akun-login');
+    } else if (tabParam === 'register-surat' || tabParam === 'register') {
+      setActiveMainTab('register-surat');
+      setRegisterCategory('surat_keluar');
+    } else if (tabParam === 'kode-klasifikasi' || tabParam === 'klasifikasi') {
+      setActiveMainTab('register-surat');
+      setRegisterCategory('kode_klasifikasi');
+    } else if (tabParam === 'kode-dinas' || tabParam === 'dinas') {
+      setActiveMainTab('register-surat');
+      setRegisterCategory('kode_dinas');
+    } else if (
+      tabParam === 'permohonan-surat' ||
+      tabParam === 'permohonan' ||
+      tabParam === 'pengaturan-permohonan-surat'
+    ) {
+      setActiveMainTab('register-surat');
+      setRegisterCategory('permohonan_surat');
+    }
+  }, [tabParam]);
 
   return (
-    <div className="space-y-8 pb-20">
-      {/* Header Halaman */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200/80 pb-6">
-        <PageHeader
-          title="Pengaturan Sistem"
-          description="Kelola identitas visual desa, templat dokumen cetak, konfigurasi Google Drive, dan logo kemitraan footer."
-          className="mb-0"
-        />
-        
-        {/* Status Pill Badge */}
-        <div className="hidden lg:flex items-center gap-2 px-4 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-xs text-xs font-semibold text-slate-600 shrink-0">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-          <span>Sistem Konfigurasi Aktif</span>
-        </div>
+    <div className="space-y-6 pb-12 sm:pb-20 w-full max-w-full overflow-x-hidden min-w-0">
+      <PageHeader
+        title="Pengaturan Sistem"
+        description="Kelola konfigurasi sistem website desa, templat dokumen, serta buku agenda dan register penomoran surat dinas."
+      />
+
+      {/* Main Tab Switcher — 2 Kolom Seimbang di Mobile (Tanpa Geser Kanan) */}
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2 border-b border-slate-200 dark:border-white/10 pb-3 w-full">
+        <Button
+          onClick={() => setActiveMainTab('website')}
+          variant={activeMainTab === 'website' ? 'default' : 'outline'}
+          className={cn(
+            'rounded-xl text-[11px] sm:text-xs font-bold gap-1.5 sm:gap-2 h-9 sm:h-10 px-2.5 sm:px-4 transition-all min-w-0',
+            activeMainTab === 'website'
+              ? 'bg-[#061E2B] text-white hover:bg-[#0E7490] shadow-sm border-0'
+              : 'bg-white dark:bg-[#0D1722] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:text-[#061E2B]'
+          )}
+        >
+          <Globe className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+          <span className="truncate"><span className="sm:hidden">Konten &amp; Web</span><span className="hidden sm:inline">Pengaturan Konten &amp; Website</span></span>
+        </Button>
+
+        <Button
+          onClick={() => {
+            setActiveMainTab('register-surat');
+            setRegisterCategory('surat_keluar');
+          }}
+          variant={activeMainTab === 'register-surat' ? 'default' : 'outline'}
+          className={cn(
+            'rounded-xl text-[11px] sm:text-xs font-bold gap-1.5 sm:gap-2 h-9 sm:h-10 px-2.5 sm:px-4 transition-all min-w-0',
+            activeMainTab === 'register-surat'
+              ? 'bg-[#061E2B] text-white hover:bg-[#0E7490] shadow-sm border-0'
+              : 'bg-white dark:bg-[#0D1722] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:text-[#061E2B]'
+          )}
+        >
+          <Hash className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+          <span className="truncate"><span className="sm:hidden">Register Surat</span><span className="hidden sm:inline">Register Nomor Surat &amp; Tata Naskah</span></span>
+        </Button>
+        <Button
+          onClick={() => setActiveMainTab('akun-login')}
+          variant={activeMainTab === 'akun-login' ? 'default' : 'outline'}
+          className={cn(
+            'col-span-2 sm:col-auto rounded-xl text-[11px] sm:text-xs font-bold gap-1.5 sm:gap-2 h-9 sm:h-10 px-2.5 sm:px-4 transition-all min-w-0',
+            activeMainTab === 'akun-login'
+              ? 'bg-[#061E2B] text-white hover:bg-[#0E7490] shadow-sm border-0'
+              : 'bg-white dark:bg-[#0D1722] text-slate-700 dark:text-slate-300 border-slate-200 dark:border-white/10 hover:text-[#061E2B]'
+          )}
+        >
+          <Users className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+          <span className="truncate">Akun &amp; Akses Login</span>
+        </Button>
       </div>
 
-      {/* Tabs Navigation Desktop & Mobile */}
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <TabsList className="bg-slate-100/90 p-1.5 rounded-2xl h-auto flex flex-wrap gap-1 border border-slate-200/80 shadow-inner">
-            <TabsTrigger
-              value="visual"
-              className="rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold data-[state=active]:bg-white data-[state=active]:text-emerald-700 data-[state=active]:shadow-sm flex items-center gap-2 transition-all"
-            >
-              <ImageIcon className="h-4 w-4" />
-              <span>Identitas & Media</span>
-            </TabsTrigger>
-            
-            <TabsTrigger
-              value="surat"
-              className="rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold data-[state=active]:bg-white data-[state=active]:text-emerald-700 data-[state=active]:shadow-sm flex items-center gap-2 transition-all"
-            >
-              <FileText className="h-4 w-4" />
-              <span>Kop Dokumen</span>
-            </TabsTrigger>
+      {activeMainTab === 'akun-login' ? (
+        <UserManagementTab />
+      ) : activeMainTab === 'register-surat' ? (
+        <RegisterNomorSuratTab defaultCategory={registerCategory} />
+      ) : (
+        <div className="grid gap-3.5 sm:gap-6">
+          <VillageIdentitySettingsForm />
+          <HeroSettingsForm />
+          <ServiceCardsSettingsForm />
+          <VideoProfileSettingsForm />
+          <ImportantNumbersSettingsForm />
+          <PbbSettingsForm />
 
-            <TabsTrigger
-              value="storage"
-              className="rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold data-[state=active]:bg-white data-[state=active]:text-emerald-700 data-[state=active]:shadow-sm flex items-center gap-2 transition-all"
-            >
-              <Cloud className="h-4 w-4" />
-              <span>Google Drive</span>
-            </TabsTrigger>
-
-            <TabsTrigger
-              value="mitra"
-              className="rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold data-[state=active]:bg-white data-[state=active]:text-emerald-700 data-[state=active]:shadow-sm flex items-center gap-2 transition-all"
-            >
-              <Building2 className="h-4 w-4" />
-              <span>Logo Mitra Footer</span>
-            </TabsTrigger>
-
-            <TabsTrigger
-              value="semua"
-              className="rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold data-[state=active]:bg-white data-[state=active]:text-emerald-700 data-[state=active]:shadow-sm flex items-center gap-2 transition-all"
-            >
-              <Layers className="h-4 w-4" />
-              <span>Tampilkan Semua</span>
-            </TabsTrigger>
-          </TabsList>
-
-          <p className="text-xs text-slate-400 hidden xl:block">
-            Pilih kategori untuk memfokuskan pengaturan layar
-          </p>
-        </div>
-
-        {/* TAB 1: IDENTITAS & MEDIA BERANDA */}
-        <TabsContent value="visual" className="space-y-8 mt-0 focus-visible:outline-hidden">
-          {/* Baris 1: Hero Image (16:9) + Video Profile (16:9 with YouTube Player Preview) */}
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 items-stretch">
-            <HeroSettingsForm />
-            <VideoProfileSettingsForm />
-          </div>
-
-          {/* Baris 2: Foto Kades (3:4) + Poster Pengaduan (3:4) */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-            <KadesPhotoSettingsForm />
-            <PengaduanImageSettingsForm />
-          </div>
-
-          {/* Baris 3: Logo Desa (Square) + Gambar Pendamping (Landscape) */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-            <LogoSettingsForm />
+          {/* Baris 1: Upload Gambar Pendamping + Upload Foto Kades */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-6 items-start">
             <AccompanyingImageSettingsForm />
-          </div>
-        </TabsContent>
-
-        {/* TAB 2: TEMPLAT DOKUMEN & KOP SURAT */}
-        <TabsContent value="surat" className="space-y-8 mt-0 focus-visible:outline-hidden">
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-8 items-start">
-            <div className="xl:col-span-2">
-              <SettingsForm />
-            </div>
-
-            {/* Petunjuk Format Kop Surat */}
-            <div className="rounded-3xl border border-indigo-100 bg-indigo-50/50 p-6 space-y-4">
-              <div className="flex items-center gap-2.5 text-indigo-900 font-bold text-sm">
-                <Sparkles className="h-5 w-5 text-indigo-600" />
-                <span>Panduan Templat Kop Resmi</span>
-              </div>
-              <ul className="space-y-3 text-xs text-slate-600 leading-relaxed">
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-indigo-600 shrink-0 mt-0.5" />
-                  <span>
-                    <strong>Ukuran Rekomendasi:</strong> Gunakan lebar 1200 piksel dengan tinggi 240 piksel agar proporsional di kertas A4 dan F4.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-indigo-600 shrink-0 mt-0.5" />
-                  <span>
-                    <strong>Kelengkapan Kop:</strong> Pastikan memuat logo resmi Kabupaten Cilacap, nama instansi, alamat kantor desa lengkap, kode pos, dan garis pemisah ganda.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-indigo-600 shrink-0 mt-0.5" />
-                  <span>
-                    <strong>Format Berkas:</strong> PNG dengan transparansi atau latar belakang putih bersih (maksimal 700 KB).
-                  </span>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </TabsContent>
-
-        {/* TAB 3: PENYIMPANAN CLOUD & DRIVE */}
-        <TabsContent value="storage" className="space-y-8 mt-0 focus-visible:outline-hidden">
-          <div className="space-y-8">
-            <DriveSettingsForm />
-            <DesaAntiKorupsiDriveForm />
-          </div>
-        </TabsContent>
-
-        {/* TAB 4: LOGO MITRA & FOOTER */}
-        <TabsContent value="mitra" className="space-y-8 mt-0 focus-visible:outline-hidden">
-          <FooterLogosSettingsForm />
-        </TabsContent>
-
-        {/* TAB 5: SEMUA PENGATURAN (ALL IN ONE) */}
-        <TabsContent value="semua" className="space-y-12 mt-0 focus-visible:outline-hidden">
-          {/* Section 1: Media Beranda */}
-          <div className="space-y-6">
-            <div className="flex items-center gap-3 border-b border-slate-200 pb-3">
-              <div className="h-8 w-8 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs">
-                1
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-slate-800 uppercase tracking-wide">
-                  Identitas Visual & Media Beranda
-                </h3>
-                <p className="text-xs text-slate-500">Banner hero, video profil, foto kades, pengaduan, dan logo desa.</p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 items-stretch">
-              <HeroSettingsForm />
-              <VideoProfileSettingsForm />
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-              <KadesPhotoSettingsForm />
-              <PengaduanImageSettingsForm />
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-              <LogoSettingsForm />
-              <AccompanyingImageSettingsForm />
-            </div>
+            <KadesPhotoSettingsForm />
           </div>
 
-          {/* Section 2: Templat Dokumen */}
-          <div className="space-y-6">
-            <div className="flex items-center gap-3 border-b border-slate-200 pb-3">
-              <div className="h-8 w-8 rounded-xl bg-indigo-100 text-indigo-800 flex items-center justify-center font-bold text-xs">
-                2
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-slate-800 uppercase tracking-wide">
-                  Templat Persuratan & Dokumen
-                </h3>
-                <p className="text-xs text-slate-500">Format kop surat resmi untuk pencetakan dokumen PDF.</p>
-              </div>
-            </div>
+          {/* Baris 2: Upload Pengaduan Masyarakat + Logo Desa */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-6 items-start">
+            <PengaduanImageSettingsForm />
+            <LogoSettingsForm />
+          </div>
 
+          {/* Background Bagian Pengumuman & Maklumat (Beranda) */}
+          <AnnouncementBgSettingsForm />
+
+          {/* Baris 3: Templat Kop Surat + Konfigurasi Google Drive */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-6 items-start">
             <SettingsForm />
-          </div>
-
-          {/* Section 3: Cloud Drive */}
-          <div className="space-y-6">
-            <div className="flex items-center gap-3 border-b border-slate-200 pb-3">
-              <div className="h-8 w-8 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center font-bold text-xs">
-                3
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-slate-800 uppercase tracking-wide">
-                  Integrasi Google Drive & Cloud
-                </h3>
-                <p className="text-xs text-slate-500">Penyimpanan berkas surat warga dan bukti sub-menu anti-korupsi.</p>
-              </div>
-            </div>
-
             <DriveSettingsForm />
+          </div>
+
+          {/* Baris 4: Drive Desa Anti Korupsi + Cloudinary Media */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-6 items-start">
             <DesaAntiKorupsiDriveForm />
+            <CloudinarySettingsForm />
           </div>
-
-          {/* Section 4: Logo Mitra Footer */}
-          <div className="space-y-6">
-            <div className="flex items-center gap-3 border-b border-slate-200 pb-3">
-              <div className="h-8 w-8 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xs">
-                4
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-slate-800 uppercase tracking-wide">
-                  Logo Mitra & Instansi Footer
-                </h3>
-                <p className="text-xs text-slate-500">Daftar logo instansi yang tampil di atas footer halaman depan.</p>
-              </div>
-            </div>
-
-            <FooterLogosSettingsForm />
-          </div>
-        </TabsContent>
-      </Tabs>
+          <SocialLinksSettingsForm />
+          <A11yWidgetSettingsForm />
+          <FooterLogosSettingsForm />
+        </div>
+      )}
     </div>
+  );
+}
+
+export default function AdminSettingsPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-center text-xs text-slate-500">Memuat Pengaturan...</div>}>
+      <AdminSettingsContent />
+    </Suspense>
   );
 }

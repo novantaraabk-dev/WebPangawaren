@@ -7,84 +7,89 @@ import { useMemoFirebase, useDoc, useFirestore } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { ArrowRight, BadgeCheck, Landmark, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { CardContourPattern } from './CardContourPattern';
+import { useVillageIdentity } from '@/lib/village-identity';
 
 export function AboutSection() {
   const firestore = useFirestore();
+  const { identity } = useVillageIdentity();
+
   const aboutRef = useMemoFirebase(() => {
     if (!firestore) return null;
     return doc(firestore, 'villageProfile', 'default');
   }, [firestore]);
 
-  const { data: aboutData } = useDoc<{ description?: string; imageUrl?: string }>(aboutRef);
-  const description = aboutData?.description || 'Desa Pangawaren merupakan wilayah yang berkembang dengan semangat gotong royong, pelayanan publik yang responsif, dan komitmen menjaga kesejahteraan masyarakat melalui tata kelola pemerintahan yang modern dan terbuka.';
-  const imageUrl = aboutData?.imageUrl || 'https://images.unsplash.com/photo-1494526585095-c41746248156?q=80&w=1200';
+  const { data: aboutData } = useDoc<{ description?: string; imageUrl?: string }>(aboutRef, {
+    suppressGlobalError: true,
+  });
+
+  const description =
+    aboutData?.description ||
+    `${identity.sebutanDesa} ${identity.namaDesa} merupakan wilayah yang berkembang dengan semangat gotong royong, pelayanan publik yang responsif, dan komitmen menjaga kesejahteraan masyarakat melalui tata kelola pemerintahan yang modern dan terbuka.`;
+  const imageUrl = aboutData?.imageUrl || '/images/hero-profil-layansari.webp';
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8 lg:py-28">
+    <section
+      id="tentang-desa"
+      className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24 scroll-mt-20"
+    >
       <div className="grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr]">
         <motion.div
-          initial={{ opacity: 0, x: -20 }}
+          initial={{ opacity: 0, x: -18 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.5 }}
-          whileHover={{ y: -6, scale: 1.01 }}
-          className="relative"
+          transition={{ duration: 0.4 }}
+          whileHover={{ y: -6 }}
+          className="relative group"
         >
-          <div className="absolute inset-0 -translate-y-4 rotate-2 rounded-[2.5rem] bg-gradient-to-br from-emerald-200/50 to-teal-200/50 blur-sm" />
-          <div className="relative overflow-hidden isolate rounded-[2.5rem] border border-slate-100 bg-white p-3 shadow-2xl shadow-emerald-500/10 transition-all duration-300">
-            <CardContourPattern opacity={0.15} className="text-emerald-600" />
-            <div className="relative z-10 overflow-hidden rounded-[2rem]">
+          <div className="absolute inset-0 -translate-y-4 rotate-2 rounded-[2.5rem] bg-[#B4D2EA]/45 transition-transform duration-500 group-hover:rotate-1" />
+          <div className="relative overflow-hidden rounded-[2.5rem] border border-[#0F2147]/15 bg-[#FCF9F4] p-3 shadow-[0_25px_70px_rgba(15,33,71,0.08)] group-hover:shadow-[0_30px_70px_rgba(15,33,71,0.14)] transition-all duration-500">
+            <div className="relative h-[380px] sm:h-[420px] w-full rounded-[2rem] overflow-hidden bg-[#EFE7DA]">
               <Image
                 src={imageUrl}
-                alt="Kantor Desa Pangawaren"
-                width={900}
-                height={700}
-                className="h-[420px] w-full object-cover transition-transform duration-700 hover:scale-105"
+                alt={`Kantor ${identity.sebutanDesa} ${identity.namaDesa}`}
+                fill
+                sizes="(max-width: 1024px) 100vw, 48vw"
+                className="object-cover transition-transform duration-700 group-hover:scale-105"
               />
             </div>
           </div>
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, x: 20 }}
+          initial={{ opacity: 0, x: 18 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: 0.4 }}
           className="space-y-6"
         >
-          <div>
-            <div className="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 text-emerald-700 px-4 py-1.5 rounded-full mb-3 shadow-xs">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[11px] font-black uppercase tracking-widest">Profil & Sejarah Wilayah</span>
-            </div>
-
-            <h2 className="text-3xl sm:text-5xl font-black text-slate-900 font-display italic tracking-tight leading-tight">
-              Mengenal Lebih Dekat <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 not-italic">Desa Pangawaren</span>
-            </h2>
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#1E40AF]/20 bg-[#E4EFF8] px-4 py-2 text-xs font-black uppercase tracking-[0.24em] text-[#1E40AF]">
+            <Landmark className="h-4 w-4" />
+            Tentang Desa
           </div>
-
-          <div className="space-y-4 text-base md:text-lg leading-relaxed text-slate-600 font-medium">
+          <h2 className="text-3xl font-black tracking-tight text-[#0F2147] sm:text-4xl font-display">
+            Tentang {identity.sebutanDesa} {identity.namaDesa}
+          </h2>
+          <div className="space-y-4 text-base sm:text-lg leading-8 text-[#3B5075]">
             <p>{description}</p>
             <p>
-              Melalui portal digital modern, masyarakat dapat mengakses pelayanan publik secara langsung, memahami transparansi informasi wilayah, dan berpartisipasi aktif dalam pembangunan desa.
+              Melalui portal yang modern, masyarakat dapat mengakses pelayanan, memahami informasi publik, dan berpartisipasi dalam pembangunan desa secara lebih mudah.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <div className="flex items-center gap-2 rounded-full border border-emerald-100 bg-white px-4 py-2 text-xs font-black uppercase tracking-wider text-slate-700 shadow-xs">
-              <BadgeCheck className="h-4 w-4 text-emerald-600" />
-              Layanan Resmi Desa
+            <div className="flex items-center gap-2 rounded-full border border-[#0F2147]/12 bg-[#FCF9F4] px-4 py-2 text-sm font-semibold text-[#0F2147]">
+              <BadgeCheck className="h-4 w-4 text-[#1E40AF]" />
+              Layanan resmi desa
             </div>
-            <div className="flex items-center gap-2 rounded-full border border-amber-100 bg-white px-4 py-2 text-xs font-black uppercase tracking-wider text-slate-700 shadow-xs">
-              <Sparkles className="h-4 w-4 text-amber-500" />
-              Digital & Transparan
+            <div className="flex items-center gap-2 rounded-full border border-[#0F2147]/12 bg-[#FCF9F4] px-4 py-2 text-sm font-semibold text-[#0F2147]">
+              <Sparkles className="h-4 w-4 text-[#1E40AF]" />
+              Digital dan modern
             </div>
           </div>
-          <div>
+          <div className="pt-2">
             <Link href="/profil-desa/" aria-label="Lihat profil desa lengkap">
-              <Button className="h-12 rounded-full bg-gradient-to-r from-emerald-700 to-teal-700 px-7 text-xs font-black uppercase tracking-wider text-white transition-all duration-300 hover:scale-105 shadow-xl shadow-emerald-700/20">
-                Profil Desa Selengkapnya
-                <ArrowRight className="h-4 w-4 ml-1" />
+              <Button className="h-11 rounded-full bg-[#1E40AF] px-7 font-bold text-[#F6EFE4] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#0F2147] shadow-[0_12px_28px_-8px_rgba(30,64,175,0.4)] gap-2">
+                Selengkapnya
+                <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
           </div>

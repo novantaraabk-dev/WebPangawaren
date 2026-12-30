@@ -32,11 +32,40 @@ export function formatDbDateToForm(dateStr: string | undefined): string {
       return `${dd}-${mm}-${yyyy}`;
     }
   }
-  
-  // Jika sudah format DD-MM-YYYY (pake strip), return apa adanya
-  if (clean.includes('-')) {
-    return clean;
-  }
 
   return clean;
+}
+
+export function formatDateToDDMMYYYY(dateStr?: string | null, nik?: string): string {
+  if (!dateStr && !nik) return '-';
+  const str = String(dateStr || '').trim();
+
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(str)) {
+    return str;
+  }
+
+  const yyyyMmDd = formatDbDateToForm(str);
+  if (yyyyMmDd && /^\d{4}-\d{2}-\d{2}$/.test(yyyyMmDd)) {
+    const [y, m, d] = yyyyMmDd.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  if (nik && nik.length === 16) {
+    const clean = nik.replace(/\D/g, '');
+    if (clean.length === 16) {
+      const dayRaw = parseInt(clean.substring(6, 8), 10);
+      const month = parseInt(clean.substring(8, 10), 10);
+      const yearShort = parseInt(clean.substring(10, 12), 10);
+      if (!isNaN(dayRaw) && !isNaN(month) && !isNaN(yearShort)) {
+        const day = dayRaw > 40 ? dayRaw - 40 : dayRaw;
+        const currentYearShort = new Date().getFullYear() % 100;
+        const year = yearShort > (currentYearShort + 2) ? 1900 + yearShort : 2000 + yearShort;
+        if (day >= 1 && day <= 31 && month >= 1 && month <= 12) {
+          return `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
+        }
+      }
+    }
+  }
+
+  return str || '-';
 }

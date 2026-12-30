@@ -1,4 +1,5 @@
 'use client';
+import { phoneValidationSchema, validatePhoneForSubmission } from './form-helpers';
 
 import { useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -67,7 +68,7 @@ function GoogleFileUploader({ label, onFileSelect, fieldName, isRequired, disabl
         <div className="relative">
           <Input type="file" onChange={handleFileChange} disabled={disabled || !!fileName} className="pr-10" accept="image/jpeg,image/png,application/pdf" />
           <div className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4">
-            {fileName ? <FileCheck className="text-green-600" /> : <Paperclip className="text-muted-foreground" />}
+            {fileName ? <FileCheck className="text-emerald-600" /> : <Paperclip className="text-muted-foreground" />}
           </div>
         </div>
       </FormControl>
@@ -84,6 +85,7 @@ const formSchema = z.object({
   birthPlace: z.string().min(1, 'Tempat lahir wajib diisi.'),
   birthDate: z.string().min(1, 'Tanggal lahir wajib diisi.'),
   job: z.string().min(1, 'Pekerjaan wajib diisi.'),
+  phone: phoneValidationSchema,
   purpose: z.string().min(1, 'Keperluan wajib diisi.'),
   address: z.string().min(1, 'Alamat wajib diisi.'),
 });
@@ -107,6 +109,7 @@ export function PengantarUmumForm({ isAdmin = false }: { isAdmin?: boolean }) {
       birthPlace: '',
       birthDate: '',
       job: '',
+      phone: '',
       purpose: '',
       address: '',
     },
@@ -126,7 +129,8 @@ export function PengantarUmumForm({ isAdmin = false }: { isAdmin?: boolean }) {
             form.setValue('birthPlace', resident.placeOfBirth);
             form.setValue('birthDate', formatDbDateToForm(resident.dateOfBirth));
             form.setValue('job', resident.occupation);
-            const fullAddress = `${resident.address}, RT ${resident.rt} RW ${resident.rw}, ${resident.kelurahan}Kec. Karangpucung, Kab. Cilacap`.toUpperCase();
+            if ((resident as any).telepon) form.setValue('phone', (resident as any).telepon);
+            const fullAddress = `${resident.address}, RT ${resident.rt} RW ${resident.rw}, ${resident.kelurahan}, Kec. Karangpucung, Kab. Cilacap`.toUpperCase();
             form.setValue('address', fullAddress);
             toast({ title: "Data Ditemukan" });
           }
@@ -150,6 +154,10 @@ export function PengantarUmumForm({ isAdmin = false }: { isAdmin?: boolean }) {
     if (!firestore) return;
 
     if (!isAdmin) {
+      if (!validatePhoneForSubmission(values.phone, isAdmin)) {
+        form.setError('phone', { message: 'Nomor HP / WhatsApp wajib diisi (minimal 9 digit).' });
+        return;
+      }
       if (!filesToUpload.some(f => f.fieldName === 'ktp')) {
         toast({ title: "Berkas Belum Lengkap", description: "Mohon unggah foto KTP Anda.", variant: "destructive" });
         return;
@@ -177,7 +185,20 @@ export function PengantarUmumForm({ isAdmin = false }: { isAdmin?: boolean }) {
         requesterName: values.name,
         nik: values.nik,
         letterType: 'Surat Pengantar Umum',
-        formData: values,
+        masterSuratId: 'prm-03',
+        urlSurat: 'sistem-surat-keterangan-pengantar',
+        kodeSurat: '400.7.22.1',
+        formData: {
+          ...values,
+          masterSuratId: 'prm-03',
+          urlSurat: 'sistem-surat-keterangan-pengantar',
+          kodeSurat: '400.7.22.1',
+          keperluan: values.purpose,
+          form_keperluan: values.purpose,
+          phone: values.phone,
+          telepon: values.phone,
+          form_telepon: values.phone,
+        },
         filesToUpload: filesPayload,
       });
 
@@ -232,6 +253,13 @@ export function PengantarUmumForm({ isAdmin = false }: { isAdmin?: boolean }) {
             </div>
             <FormField control={form.control} name="job" render={({ field }) => (
               <FormItem><FormLabel>Pekerjaan</FormLabel><FormControl><Input {...field} disabled={isSubmitting} /></FormControl><FormMessage /></FormItem>
+            )} />
+            <FormField control={form.control} name="phone" render={({ field }) => (
+              <FormItem>
+                <FormLabel className="font-bold">Nomor HP / WhatsApp {isAdmin ? <span className="text-slate-400 font-normal text-xs">(Opsional)</span> : <span className="text-red-500">*</span>}</FormLabel>
+                <FormControl><Input placeholder={isAdmin ? "Opsional untuk pengajuan admin" : "Contoh: 081234567890"} {...field} disabled={isSubmitting} /></FormControl>
+                <FormMessage />
+              </FormItem>
             )} />
             <FormField control={form.control} name="purpose" render={({ field }) => (
               <FormItem className="md:col-span-2">

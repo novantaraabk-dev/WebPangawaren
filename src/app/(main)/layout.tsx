@@ -31,6 +31,7 @@ import { useFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useVillageIdentity } from '@/lib/village-identity';
 
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard Utama' },
@@ -45,13 +46,13 @@ const navItems = [
 
 function MobileHeader() {
   const { toggleSidebar, openMobile } = useSidebar();
-  
+
   return (
-    <header className="md:hidden sticky top-0 z-40 w-full h-16 bg-primary flex items-center justify-between px-6 shadow-md text-white border-b border-white/10">
+    <header className="md:hidden sticky top-0 z-40 w-full h-16 bg-[#070b10] flex items-center justify-between px-6 shadow-md text-white border-b border-white/10 font-sans">
       <Logo />
-      <Button 
-        variant="ghost" 
-        size="icon" 
+      <Button
+        variant="ghost"
+        size="icon"
         onClick={toggleSidebar}
         className="text-white hover:bg-white/10"
       >
@@ -64,6 +65,7 @@ function MobileHeader() {
 export default function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { auth, user } = useFirebase();
+  const { identity } = useVillageIdentity();
 
   const handleLogout = async () => {
     if (auth) await signOut(auth);
@@ -71,7 +73,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
 
   return (
     <SidebarProvider>
-      <Sidebar className="border-r border-white/10 bg-primary">
+      <Sidebar className="border-r border-white/10 bg-[#070b10] font-sans">
         <SidebarHeader className="p-8">
           <Logo />
         </SidebarHeader>
@@ -81,7 +83,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
           </div>
           <SidebarMenu className="gap-3">
             <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Halaman Depan" className="rounded-2xl h-12 transition-all hover:bg-white/5">
+              <SidebarMenuButton asChild tooltip="Halaman Depan" className="rounded-2xl h-12 transition-all hover:bg-white/5 text-white/80">
                 <Link href="/" className="flex items-center gap-3">
                   <Home className="text-white/40" />
                   <span className="font-bold">Beranda Publik</span>
@@ -91,14 +93,14 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
 
             {navItems.map((item) => (
               <SidebarMenuItem key={item.href}>
-                <SidebarMenuButton 
-                  asChild 
-                  isActive={pathname === item.href} 
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname === item.href}
                   tooltip={item.label}
-                  className="rounded-2xl h-12 transition-all data-[active=true]:bg-secondary data-[active=true]:text-primary-foreground"
+                  className="rounded-2xl h-12 transition-all text-white/80 hover:bg-white/5 data-[active=true]:bg-[#d4e157] data-[active=true]:text-slate-950 font-bold"
                 >
                   <Link href={item.href} className="flex items-center gap-3">
-                    <item.icon className={pathname === item.href ? 'text-primary-foreground' : 'text-white/40'} />
+                    <item.icon className={pathname === item.href ? 'text-slate-950' : 'text-white/40'} />
                     <span className="font-bold">{item.label}</span>
                   </Link>
                 </SidebarMenuButton>
@@ -108,20 +110,20 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
         </SidebarContent>
         <SidebarFooter className="p-8">
           <div className="bg-white/5 rounded-3xl p-5 border border-white/10 space-y-4">
-            <p className="text-[9px] text-white/40 font-black text-center uppercase tracking-widest leading-relaxed">
-              Pelayanan Mandiri Digital Pangawaren
+            <p className="text-[9px] text-white/40 font-bold text-center uppercase tracking-widest leading-relaxed">
+              Pelayanan Mandiri Digital {identity.namaDesa}
             </p>
             {user ? (
-              <Button 
+              <Button
                 onClick={handleLogout}
-                className="w-full justify-center bg-secondary text-primary-foreground rounded-2xl hover:bg-yellow-600 transition-all font-black shadow-lg shadow-secondary/20 uppercase tracking-widest"
+                className="w-full justify-center bg-[#d4e157] text-slate-950 rounded-2xl hover:bg-[#c2cf38] transition-all font-bold shadow-xs uppercase tracking-widest text-xs"
               >
                 KELUAR
               </Button>
             ) : (
-              <Button 
+              <Button
                 asChild
-                className="w-full justify-center bg-secondary text-primary-foreground rounded-2xl hover:bg-yellow-600 transition-all font-black shadow-lg shadow-secondary/20 uppercase tracking-widest"
+                className="w-full justify-center bg-[#d4e157] text-slate-950 rounded-2xl hover:bg-[#c2cf38] transition-all font-bold shadow-xs uppercase tracking-widest text-xs"
               >
                 <Link href="/portal">MASUK</Link>
               </Button>
@@ -129,7 +131,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
           </div>
         </SidebarFooter>
       </Sidebar>
-      <SidebarInset className="bg-background flex flex-col min-h-screen">
+      <SidebarInset className="bg-[#FAF8F5] flex flex-col min-h-screen font-sans">
         <MobileHeader />
         <main className="max-w-[1400px] mx-auto w-full p-4 md:p-12 flex-1">
           {children}

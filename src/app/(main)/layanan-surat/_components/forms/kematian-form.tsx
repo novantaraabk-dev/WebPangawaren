@@ -1,11 +1,12 @@
 'use client';
+import { phoneValidationSchema, validatePhoneForSubmission } from './form-helpers';
 
 import { useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { format } from 'date-fns';
-import { CalendarIcon, Loader2, User, Users, Skull, FileText, UploadCloud, FileCheck, Paperclip } from 'lucide-react';
+import { CalendarIcon, Loader2, User, Users, Skull, FileText, UploadCloud, FileCheck } from 'lucide-react';
 
 import { cn, formatDbDateToForm } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -28,7 +29,6 @@ import { useFirebase } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { getResidentByNik } from '@/lib/residents';
 
-// --- Helper Functions ---
 const convertFileToBase64 = (file: File): Promise<string> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -62,46 +62,43 @@ function GoogleFileUploader({ label, onFileSelect, fieldName, isRequired, disabl
   };
 
   return (
-    <FormItem className="flex flex-col">
-      <FormLabel className={cn("text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2", isRequired && "after:content-['*'] after:ml-0.5 after:text-red-500")}>
+    <div className="flex flex-col">
+      <label className={cn("text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2", isRequired && "after:content-['*'] after:ml-0.5 after:text-red-500")}>
         {label}
-      </FormLabel>
-      <FormControl>
-        <div className={cn(
-          "relative group border-2 border-dashed rounded-2xl p-4 transition-all hover:border-primary/50 bg-slate-50/50",
-          fileName && "border-emerald-200 bg-emerald-50/30",
-          disabled && "opacity-50 cursor-not-allowed"
-        )}>
-          <input
-            type="file"
-            onChange={handleFileChange}
-            disabled={disabled || !!fileName}
-            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed z-10"
-            accept="image/jpeg,image/png,application/pdf"
-          />
-          <div className="flex flex-col items-center justify-center text-center gap-2 py-2">
-            {fileName ? (
-              <>
-                <div className="p-2 bg-white rounded-full shadow-sm">
-                  <FileCheck className="h-6 w-6 text-emerald-600 animate-in zoom-in" />
-                </div>
-                <p className="text-[10px] font-black text-emerald-700 line-clamp-1 uppercase px-2 tracking-tight">{fileName}</p>
-              </>
-            ) : (
-              <>
-                <div className="p-2 bg-white rounded-full shadow-sm">
-                  <UploadCloud className="h-6 w-6 text-slate-400 group-hover:text-primary transition-colors" />
-                </div>
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] group-hover:text-slate-600 transition-colors">
-                  Pilih Berkas
-                </p>
-              </>
-            )}
-          </div>
+      </label>
+      <div className={cn(
+        "relative group border-2 border-dashed rounded-2xl p-4 transition-all hover:border-primary/50 bg-slate-50/50",
+        fileName && "border-emerald-200 bg-emerald-50/30",
+        disabled && "opacity-50 cursor-not-allowed"
+      )}>
+        <input
+          type="file"
+          onChange={handleFileChange}
+          disabled={disabled}
+          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed z-10"
+          accept="image/jpeg,image/png,application/pdf"
+        />
+        <div className="flex flex-col items-center justify-center text-center gap-2 py-2">
+          {fileName ? (
+            <>
+              <div className="p-2 bg-white rounded-full shadow-sm">
+                <FileCheck className="h-6 w-6 text-emerald-600 animate-in zoom-in" />
+              </div>
+              <p className="text-[10px] font-black text-emerald-700 line-clamp-1 uppercase px-2 tracking-tight">{fileName}</p>
+            </>
+          ) : (
+            <>
+              <div className="p-2 bg-white rounded-full shadow-sm">
+                <UploadCloud className="h-6 w-6 text-slate-400 group-hover:text-primary transition-colors" />
+              </div>
+              <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] group-hover:text-slate-600 transition-colors">
+                Pilih Berkas
+              </p>
+            </>
+          )}
         </div>
-      </FormControl>
-      <FormMessage />
-    </FormItem>
+      </div>
+    </div>
   );
 }
 
@@ -154,6 +151,7 @@ const formSchema = z.object({
   reporterBirthDate: z.string().min(1, 'Tanggal lahir pelapor wajib diisi.'),
   reporterGender: z.string().min(1, 'Jenis kelamin pelapor wajib diisi.'),
   reporterJob: z.string().min(1, 'Pekerjaan pelapor wajib diisi.'),
+  phone: phoneValidationSchema,
   reporterAddress: z.string().min(1, 'Alamat pelapor wajib diisi.'),
 
   witness1Nik: z.string().length(16, 'NIK saksi 1 harus 16 digit.'),
@@ -169,6 +167,7 @@ const formSchema = z.object({
   witness2BirthDate: z.string().min(1, 'Tanggal lahir saksi 2 wajib diisi.'),
   witness2Job: z.string().min(1, 'Pekerjaan saksi 2 wajib diisi.'),
   witness2Address: z.string().min(1, 'Alamat saksi 2 wajib diisi.'),
+  purpose: z.string().min(1, 'Keperluan pengajuan surat wajib diisi.'),
 });
 
 export function KematianForm({ isAdmin = false }: { isAdmin?: boolean }) {
@@ -218,6 +217,7 @@ export function KematianForm({ isAdmin = false }: { isAdmin?: boolean }) {
       reporterBirthDate: '',
       reporterGender: '',
       reporterJob: '',
+      phone: '',
       reporterAddress: '',
       witness1Nik: '',
       witness1Name: '',
@@ -231,6 +231,7 @@ export function KematianForm({ isAdmin = false }: { isAdmin?: boolean }) {
       witness2BirthDate: '',
       witness2Job: '',
       witness2Address: '',
+      purpose: 'Pengurusan Akta Kematian dan Pembaruan Kartu Keluarga di Disdukcapil',
     },
   });
 
@@ -242,7 +243,7 @@ export function KematianForm({ isAdmin = false }: { isAdmin?: boolean }) {
   const watchWitness2Nik = form.watch('witness2Nik');
 
   const handleFileSelect = (file: File, fieldName: string) => {
-    setFilesToUpload(prev => [...prev, { file, fieldName }]);
+    setFilesToUpload(prev => [...prev.filter(f => f.fieldName !== fieldName), { file, fieldName }]);
   };
 
   const calculateAge = (birthDateStr: string) => {
@@ -293,6 +294,8 @@ export function KematianForm({ isAdmin = false }: { isAdmin?: boolean }) {
           if (prefix === '') {
             form.setValue('religion', resident.religion);
             form.setValue('age', calculateAge(resident.dateOfBirth));
+            if (resident.noKk) form.setValue('kkNumber', resident.noKk);
+          } else if (resident.noKk && !form.getValues('kkNumber')) {
             form.setValue('kkNumber', resident.noKk);
           }
 
@@ -300,8 +303,12 @@ export function KematianForm({ isAdmin = false }: { isAdmin?: boolean }) {
           form.setValue(jobField as any, resident.occupation);
 
           const addressField = prefix === '' ? 'address' : `${prefix}Address`;
-          const fullAddress = `${resident.address}, RT ${resident.rt} RW ${resident.rw}, ${resident.kelurahan}Kec. Karangpucung, Kab. Cilacap`.toUpperCase();
+          const fullAddress = `${resident.address}, RT ${resident.rt} RW ${resident.rw}, ${resident.kelurahan}, Kec. Karangpucung, Kab. Cilacap`.toUpperCase();
           form.setValue(addressField as any, fullAddress);
+
+          if (prefix === 'reporter' && (resident as any).telepon) {
+            form.setValue('phone', (resident as any).telepon);
+          }
 
           toast({ title: `Data Ditemukan`, description: `Data identitas telah diisi otomatis.` });
         }
@@ -321,8 +328,8 @@ export function KematianForm({ isAdmin = false }: { isAdmin?: boolean }) {
   useEffect(() => { handleAutoFill(watchWitness2Nik, 'witness2'); }, [watchWitness2Nik, firestore]);
 
   const generateTicketNumber = () => {
-    return Math.random().toString().substring(2, 8);
-  }
+    return `BLS-${Date.now().toString().slice(-6)}`;
+  };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!firestore) return;
@@ -353,7 +360,25 @@ export function KematianForm({ isAdmin = false }: { isAdmin?: boolean }) {
         requesterName: values.reporterName,
         nik: values.nik,
         letterType: 'Surat Keterangan Kematian',
-        formData: values,
+        purpose: values.purpose,
+        formData: {
+          ...values,
+          name: values.name,
+          fullName: values.name,
+          nama_jenazah: values.name,
+          nik_jenazah: values.nik,
+          placeOfBirth: values.placeOfBirth,
+          birthDate: values.birthDate,
+          gender: values.gender,
+          religion: values.religion,
+          occupation: values.occupation,
+          address: values.address,
+          reporterName: values.reporterName,
+          reporterNik: values.reporterNik,
+          phone: values.phone,
+          telepon: values.phone,
+          form_telepon: values.phone,
+        },
         filesToUpload: filesPayload,
       });
 
@@ -481,7 +506,7 @@ export function KematianForm({ isAdmin = false }: { isAdmin?: boolean }) {
           )} />
         </FormSection>
 
-        <FormSection title="Pelapor" icon={User}>
+        <FormSection title="Pelapor & Keperluan" icon={User}>
           <FormField control={form.control} name="reporterNik" render={({ field }) => (
             <FormItem className="md:col-span-2"><FormLabel className="font-bold">NIK Pelapor</FormLabel><FormControl><div className="relative"><Input placeholder="3301xxxxxxxxxxxx" {...field} disabled={isSubmitting} maxLength={16} className="h-12 rounded-xl" />{searchingNik === 'reporter' && <Loader2 className="absolute right-4 top-3 h-6 w-6 animate-spin text-primary" />}</div></FormControl><FormMessage /></FormItem>
           )} />
@@ -502,8 +527,22 @@ export function KematianForm({ isAdmin = false }: { isAdmin?: boolean }) {
           <FormField control={form.control} name="reporterJob" render={({ field }) => (
             <FormItem><FormLabel>Pekerjaan</FormLabel><FormControl><Input {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl><FormMessage /></FormItem>
           )} />
+          <FormField control={form.control} name="phone" render={({ field }) => (
+            <FormItem>
+              <FormLabel className="font-bold">Nomor HP / WhatsApp Pelapor <span className="text-red-500">*</span></FormLabel>
+              <FormControl><Input placeholder={isAdmin ? "Opsional untuk pengajuan admin" : "Contoh: 081234567890"} {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
           <FormField control={form.control} name="reporterAddress" render={({ field }) => (
             <FormItem className="md:col-span-2"><FormLabel>Alamat Pelapor</FormLabel><FormControl><Textarea {...field} disabled={isSubmitting} className="uppercase rounded-2xl" /></FormControl><FormMessage /></FormItem>
+          )} />
+          <FormField control={form.control} name="purpose" render={({ field }) => (
+            <FormItem className="md:col-span-2">
+              <FormLabel className="font-bold text-primary">Keperluan Pengajuan Surat *</FormLabel>
+              <FormControl><Textarea placeholder="Contoh: Pengurusan Akta Kematian, Klaim Asuransi / Taspen / BPJS, atau Pembaruan KK" {...field} disabled={isSubmitting} className="rounded-2xl" /></FormControl>
+              <FormMessage />
+            </FormItem>
           )} />
         </FormSection>
 

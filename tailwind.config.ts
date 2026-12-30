@@ -11,8 +11,11 @@ export default {
     extend: {
       fontFamily: {
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
-        display: ['var(--font-display)', 'serif'],
-        code: ['monospace'],
+        display: ['var(--font-display)', 'Georgia', 'serif'],
+        condensed: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        hero: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-mono)', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        code: ['var(--font-mono)', 'monospace'],
       },
       colors: {
         background: 'hsl(var(--background))',

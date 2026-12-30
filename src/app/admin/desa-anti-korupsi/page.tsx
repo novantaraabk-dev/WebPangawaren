@@ -5,25 +5,25 @@ import { useFirestore } from '@/firebase';
 import { doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { antiKorupsiData, AntiKorupsiItem } from '@/lib/desa-anti-korupsi-data';
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { 
-  ShieldCheck, 
-  UploadCloud, 
-  FileText, 
-  Image as ImageIcon, 
-  Trash2, 
-  Loader2, 
+import {
+  ShieldCheck,
+  UploadCloud,
+  FileText,
+  Image as ImageIcon,
+  Trash2,
+  Loader2,
   ExternalLink,
   CheckCircle2
 } from 'lucide-react';
@@ -156,7 +156,7 @@ export default function AdminDesaAntiKorupsi() {
     }
     const item = currentSubMenu.items.find(i => i.id === selectedItemId) || null;
     setCurrentItem(item);
-    
+
     if (item && firestore) {
       fetchItemData(item.id);
     }
@@ -341,7 +341,7 @@ export default function AdminDesaAntiKorupsi() {
   // Helper lists for multiple files view for selected sub-tahun
   const pdfList = useMemo(() => {
     if (!dbData) return [];
-    
+
     const results: Array<{ url: string; name: string; tahun: string }> = [];
 
     if (dbData.tahunData) {
@@ -373,7 +373,7 @@ export default function AdminDesaAntiKorupsi() {
 
   const imageList = useMemo(() => {
     if (!dbData) return [];
-    
+
     const results: Array<{ url: string; name: string; tahun: string }> = [];
 
     if (dbData.tahunData) {
@@ -949,30 +949,33 @@ export default function AdminDesaAntiKorupsi() {
   return (
     <div className="space-y-6">
       {/* Header Title */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-stone-200 pb-4 sm:pb-5">
         <div>
-          <h1 className="text-2xl font-black text-slate-850 uppercase tracking-wider flex items-center gap-2">
-            <ShieldCheck className="h-6 w-6 text-emerald-600" />
-            <span>Kelola Desa Anti Korupsi</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#070b10] text-[#d4e157] text-[10px] font-extrabold uppercase tracking-wider mb-1">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#d4e157]" />
+            Integritas & Akuntabilitas
+          </div>
+          <h1 className="text-xl sm:text-2xl font-condensed font-extrabold text-slate-900 uppercase tracking-tight flex items-center gap-2">
+            Kelola Desa Anti Korupsi
           </h1>
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mt-1">
+          <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">
             Sistem Unggah Dokumen Pilar Anti Korupsi Desa Pangawaren ke Google Drive
           </p>
         </div>
       </div>
 
       {/* Selectors Panel */}
-      <Card className="border border-slate-200 rounded-3xl overflow-hidden shadow-sm bg-white">
-        <CardHeader className="bg-slate-50/50 border-b border-slate-100 p-6">
-          <CardTitle className="text-slate-800 text-sm font-bold flex items-center gap-2">
-            <CheckCircle2 className="h-4.5 w-4.5 text-emerald-600" />
+      <Card className="border border-stone-200/90 rounded-[1.6rem] overflow-hidden shadow-sm bg-white">
+        <CardHeader className="bg-stone-50 border-b border-stone-200 p-4 sm:p-6">
+          <CardTitle className="text-slate-900 text-xs sm:text-sm font-condensed font-extrabold uppercase tracking-tight flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 text-[#070b10]" />
             <span>PILIH RINCIAN SUB MENU</span>
           </CardTitle>
-          <CardDescription className="text-xs">
+          <CardDescription className="text-xs font-medium text-slate-500">
             Gunakan filter bertingkat untuk memilih item dokumen yang akan diatur.
           </CardDescription>
         </CardHeader>
-        <CardContent className="p-6">
+        <CardContent className="p-4 sm:p-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
             {/* Pilar Selector */}
             <div className="space-y-2">
@@ -994,8 +997,8 @@ export default function AdminDesaAntiKorupsi() {
             {/* Sub Menu Selector */}
             <div className="space-y-2">
               <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Sub Menu</Label>
-              <Select 
-                value={selectedSubMenuId} 
+              <Select
+                value={selectedSubMenuId}
                 onValueChange={setSelectedSubMenuId}
                 disabled={!selectedPilarId}
               >
@@ -1015,8 +1018,8 @@ export default function AdminDesaAntiKorupsi() {
             {/* Item Selector */}
             <div className="space-y-2">
               <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Rincian Dokumen</Label>
-              <Select 
-                value={selectedItemId} 
+              <Select
+                value={selectedItemId}
                 onValueChange={setSelectedItemId}
                 disabled={!selectedSubMenuId}
               >
@@ -1037,7 +1040,7 @@ export default function AdminDesaAntiKorupsi() {
             <div className="space-y-2">
               <Label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Sub Tahun</Label>
               <Select value={selectedSubTahun} onValueChange={setSelectedSubTahun}>
-                <SelectTrigger className="rounded-xl h-11 border-slate-200 bg-emerald-50/50 border-emerald-300 font-bold text-xs text-emerald-900">
+                <SelectTrigger className="rounded-xl h-11 border-slate-200 bg-emerald-50/50 border-emerald-300 font-bold text-xs text-emerald-950">
                   <SelectValue placeholder="Pilih Tahun..." />
                 </SelectTrigger>
                 <SelectContent className="rounded-xl border-slate-200 bg-white">
@@ -1076,7 +1079,7 @@ export default function AdminDesaAntiKorupsi() {
                   </p>
                 )}
               </div>
-              
+
               {/* Target Folder ID Info Badge */}
               <div className="shrink-0">
                 {subFolderMappings[selectedItemId] ? (
@@ -1129,9 +1132,9 @@ export default function AdminDesaAntiKorupsi() {
                                 <p className="text-xs font-bold text-slate-750 truncate">
                                   {pdf.name || `Dokumen PDF ${idx + 1}`}
                                 </p>
-                                <a 
-                                  href={pdf.url} 
-                                  target="_blank" 
+                                <a
+                                  href={pdf.url}
+                                  target="_blank"
                                   rel="noopener noreferrer"
                                   className="text-[10px] text-emerald-600 font-bold hover:underline inline-flex items-center mt-0.5"
                                 >
@@ -1158,9 +1161,9 @@ export default function AdminDesaAntiKorupsi() {
                                 </SelectContent>
                               </Select>
 
-                              <Button 
-                                onClick={() => handleDeletePdfItem(pdf)} 
-                                variant="ghost" 
+                              <Button
+                                onClick={() => handleDeletePdfItem(pdf)}
+                                variant="ghost"
                                 size="icon"
                                 className="h-7 w-7 rounded-full text-red-500 hover:text-red-750 hover:bg-red-50 shrink-0"
                               >
@@ -1179,22 +1182,20 @@ export default function AdminDesaAntiKorupsi() {
                       <button
                         type="button"
                         onClick={() => setPdfInputMode('upload')}
-                        className={`h-8 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all ${
-                          pdfInputMode === 'upload'
-                            ? 'bg-white text-slate-800 shadow-sm'
-                            : 'text-slate-500 hover:text-slate-700'
-                        }`}
+                        className={`h-8 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all ${pdfInputMode === 'upload'
+                          ? 'bg-white text-slate-800 shadow-sm'
+                          : 'text-slate-500 hover:text-slate-700'
+                          }`}
                       >
                         Unggah Berkas
                       </button>
                       <button
                         type="button"
                         onClick={() => setPdfInputMode('link')}
-                        className={`h-8 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all ${
-                          pdfInputMode === 'link'
-                            ? 'bg-white text-slate-800 shadow-sm'
-                            : 'text-slate-500 hover:text-slate-700'
-                        }`}
+                        className={`h-8 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all ${pdfInputMode === 'link'
+                          ? 'bg-white text-slate-800 shadow-sm'
+                          : 'text-slate-500 hover:text-slate-700'
+                          }`}
                       >
                         Tautan Manual
                       </button>
@@ -1232,7 +1233,7 @@ export default function AdminDesaAntiKorupsi() {
                         <Button
                           onClick={handlePdfUpload}
                           disabled={!pdfFile || isPdfUploading}
-                          className="w-full h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wider"
+                          className="w-full h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wider shadow-sm"
                         >
                           {isPdfUploading ? (
                             <>
@@ -1280,10 +1281,10 @@ export default function AdminDesaAntiKorupsi() {
                             <>
                               <Loader2 className="h-3.5 w-3.5 animate-spin mr-1.5" />
                               Menyimpan...
-                          </>
-                        ) : (
-                          "Simpan Tautan PDF"
-                        )}
+                            </>
+                          ) : (
+                            "Simpan Tautan PDF"
+                          )}
                         </Button>
                       </div>
                     )}
@@ -1294,7 +1295,7 @@ export default function AdminDesaAntiKorupsi() {
                 <div className="border border-slate-150 rounded-2xl p-5 space-y-4">
                   <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                     <h3 className="text-xs font-black uppercase text-slate-700 tracking-wider flex items-center gap-1.5">
-                      <ImageIcon className="h-4 w-4 text-blue-500" />
+                      <ImageIcon className="h-4 w-4 text-emerald-600" />
                       <span>Dokumentasi Gambar (Google Drive)</span>
                     </h3>
                     <Badge variant={imageList.length > 0 ? "default" : "secondary"} className={`text-[9px] uppercase font-bold px-2 ${imageList.length > 0 ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-100 border border-emerald-200" : ""}`}>
@@ -1308,15 +1309,14 @@ export default function AdminDesaAntiKorupsi() {
                       <div className="grid grid-cols-2 gap-3 max-h-60 overflow-y-auto pr-1">
                         {imageList.map((img, idx) => {
                           const fileId = extractFileIdFromUrl(img.url);
-                          const embedUrl = fileId ? `https://drive.google.com/thumbnail?id=${fileId}&sz=w600` : img.url;
+                          const embedUrl = fileId ? `https://lh3.googleusercontent.com/d/${fileId}` : img.url;
                           return (
                             <div key={idx} className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 relative overflow-hidden flex flex-col justify-between">
                               {embedUrl && (
                                 <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-slate-100 border border-slate-200/60 mb-2">
-                                  <img 
-                                    src={embedUrl} 
-                                    alt={`Dokumentasi ${idx + 1}`} 
-                                    referrerPolicy="no-referrer"
+                                  <img
+                                    src={embedUrl}
+                                    alt={`Dokumentasi ${idx + 1}`}
                                     className="h-full w-full object-contain"
                                   />
                                 </div>
@@ -1325,7 +1325,7 @@ export default function AdminDesaAntiKorupsi() {
                                 <span className="text-[9px] font-bold text-slate-700 truncate block">
                                   {img.name || `Foto ${idx + 1}`}
                                 </span>
-                                
+
                                 <div className="flex items-center justify-between gap-1.5 pt-1.5 border-t border-slate-200/60">
                                   <Select
                                     value={img.tahun || '2026'}
@@ -1343,9 +1343,9 @@ export default function AdminDesaAntiKorupsi() {
                                     </SelectContent>
                                   </Select>
 
-                                  <Button 
-                                    onClick={() => handleDeleteImageItem(img)} 
-                                    variant="ghost" 
+                                  <Button
+                                    onClick={() => handleDeleteImageItem(img)}
+                                    variant="ghost"
                                     size="icon"
                                     className="h-6 w-6 rounded-full text-red-500 hover:text-red-750 hover:bg-red-50 shrink-0"
                                   >
@@ -1366,22 +1366,20 @@ export default function AdminDesaAntiKorupsi() {
                       <button
                         type="button"
                         onClick={() => setImageInputMode('upload')}
-                        className={`h-8 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all ${
-                          imageInputMode === 'upload'
-                            ? 'bg-white text-slate-800 shadow-sm'
-                            : 'text-slate-500 hover:text-slate-700'
-                        }`}
+                        className={`h-8 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all ${imageInputMode === 'upload'
+                          ? 'bg-white text-slate-800 shadow-sm'
+                          : 'text-slate-500 hover:text-slate-700'
+                          }`}
                       >
                         Unggah Berkas
                       </button>
                       <button
                         type="button"
                         onClick={() => setImageInputMode('link')}
-                        className={`h-8 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all ${
-                          imageInputMode === 'link'
-                            ? 'bg-white text-slate-800 shadow-sm'
-                            : 'text-slate-500 hover:text-slate-700'
-                        }`}
+                        className={`h-8 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all ${imageInputMode === 'link'
+                          ? 'bg-white text-slate-800 shadow-sm'
+                          : 'text-slate-500 hover:text-slate-700'
+                          }`}
                       >
                         Tautan Manual
                       </button>
@@ -1422,7 +1420,7 @@ export default function AdminDesaAntiKorupsi() {
                         <Button
                           onClick={handleImageUpload}
                           disabled={!imageFile || isImageUploading}
-                          className="w-full h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wider"
+                          className="w-full h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black uppercase tracking-wider shadow-sm"
                         >
                           {isImageUploading ? (
                             <>

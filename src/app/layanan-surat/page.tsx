@@ -1,55 +1,140 @@
 'use client';
 
-import Link from 'next/link';
-import { Logo } from '@/components/logo';
-import { Button } from '@/components/ui/button';
-import { ArrowLeft, FileText } from 'lucide-react';
+import React, { Suspense, useEffect, useState } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
+import { FileText, Ticket } from 'lucide-react';
+import { Header } from '@/components/landing/Header';
+import { Footer } from '@/components/landing/Footer';
+import { SubpageAtmosphericBackdrop, SUBPAGE_GLASS_CARD_CLASS } from '@/components/shared/SubpageAtmosphericBackdrop';
+import { ValenPageMotion, ValenSubpageHero } from '@/components/landing/ValenPageShell';
 import { LetterService } from '@/app/(main)/layanan-surat/_components/letter-service';
 import { TrackTicket } from '@/app/(main)/layanan-surat/_components/track-ticket';
+import { cn } from '@/lib/utils';
+
+type LayananTab = 'layanan' | 'cek-tiket';
+
+function LayananSuratContent() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const tabParam = searchParams.get('tab');
+
+  const [activeTab, setActiveTab] = useState<LayananTab>(() =>
+    tabParam === 'cek-tiket' || tabParam === 'tiket' ? 'cek-tiket' : 'layanan'
+  );
+
+  useEffect(() => {
+    if (tabParam === 'cek-tiket' || tabParam === 'tiket') {
+      setActiveTab('cek-tiket');
+    } else if (tabParam === 'layanan') {
+      setActiveTab('layanan');
+    }
+  }, [tabParam]);
+
+  const handleTabChange = (nextTab: LayananTab) => {
+    setActiveTab(nextTab);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('tab', nextTab);
+      router.replace(url.pathname + url.search, { scroll: false });
+    }
+  };
+
+  return (
+    <div className="valen-subpage relative flex flex-col min-h-screen bg-[#F5EFE6] text-[#0F2147] overflow-x-clip font-sans">
+      <SubpageAtmosphericBackdrop image="/images/layanan/card_surat_mandiri.webp" />
+      <Header />
+
+      <main className={`relative z-10 flex-1 pt-24 sm:pt-32 pb-16 sm:pb-20 ${SUBPAGE_GLASS_CARD_CLASS}`}>
+        <ValenPageMotion className="mx-auto max-w-[1360px] px-3 sm:px-8 lg:px-12 w-full min-w-0">
+          <ValenSubpageHero
+            eyebrow="ADMINISTRASI DIGITAL DESA • GRATIS RP 0"
+            title="Layanan Surat Mandiri"
+            subtitle="Ajukan berbagai jenis surat keterangan resmi Desa Pangawaren secara daring 24 jam dan lacak progres penerbitannya secara transparan."
+          />
+
+          <div className="space-y-4 sm:space-y-6 w-full min-w-0">
+            {/* ── 2-Tab Sub-Menu Switcher (Sejajar Tepi Kiri Hero & Toolbar • Anti-Slop Equal Edges) ── */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div
+                role="tablist"
+                aria-label="Sub Menu Layanan Surat"
+                className="grid grid-cols-2 sm:inline-grid sm:grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-[#FCF9F4] border border-[#0F2147]/12 shadow-sm w-full sm:w-auto sm:min-w-[400px]"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'layanan'}
+                  data-state={activeTab === 'layanan' ? 'active' : 'inactive'}
+                  onClick={() => handleTabChange('layanan')}
+                  className={cn(
+                    'flex items-center justify-center gap-2 h-10 sm:h-11 px-3 sm:px-5 rounded-xl text-xs sm:text-sm font-condensed font-black uppercase tracking-wider transition-all cursor-pointer select-none active:scale-[0.98]',
+                    activeTab === 'layanan'
+                      ? 'bg-[#1E40AF] text-[#F6EFE4] shadow-md'
+                      : 'text-[#3B5075] hover:text-[#0F2147] hover:bg-[#E4EFF8]'
+                  )}
+                >
+                  <FileText
+                    className={cn(
+                      'h-4 w-4 shrink-0',
+                      activeTab === 'layanan' ? 'text-[#F6EFE4]' : 'text-[#1E40AF]'
+                    )}
+                  />
+                  <span className="truncate">Pilih Layanan Surat</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'cek-tiket'}
+                  data-state={activeTab === 'cek-tiket' ? 'active' : 'inactive'}
+                  onClick={() => handleTabChange('cek-tiket')}
+                  className={cn(
+                    'flex items-center justify-center gap-2 h-10 sm:h-11 px-3 sm:px-5 rounded-xl text-xs sm:text-sm font-condensed font-black uppercase tracking-wider transition-all cursor-pointer select-none active:scale-[0.98]',
+                    activeTab === 'cek-tiket'
+                      ? 'bg-[#1E40AF] text-[#F6EFE4] shadow-md'
+                      : 'text-[#3B5075] hover:text-[#0F2147] hover:bg-[#E4EFF8]'
+                  )}
+                >
+                  <Ticket
+                    className={cn(
+                      'h-4 w-4 shrink-0',
+                      activeTab === 'cek-tiket' ? 'text-[#F6EFE4]' : 'text-[#1E40AF]'
+                    )}
+                  />
+                  <span className="truncate">Cek Tiket</span>
+                </button>
+              </div>
+            </div>
+
+            {/* ── Konten Tab Aktif ── */}
+            {activeTab === 'layanan' ? (
+              <div className="animate-in fade-in duration-300">
+                <LetterService />
+              </div>
+            ) : (
+              <div className="animate-in fade-in duration-300">
+                <TrackTicket />
+              </div>
+            )}
+          </div>
+        </ValenPageMotion>
+      </main>
+
+      <Footer />
+    </div>
+  );
+}
 
 export default function LayananSuratPage() {
   return (
-    <div className="flex flex-col min-h-screen bg-slate-50 font-sans">
-      {/* TOP HEADER */}
-      <header className="sticky top-0 z-50 w-full border-b bg-white/95 backdrop-blur-md shadow-sm">
-        <div className="container mx-auto px-4 h-20 flex items-center justify-between">
-          <Logo />
-          <div className="flex items-center gap-3">
-             <Link href="/">
-                <Button variant="ghost" className="font-bold gap-2 text-primary hover:bg-slate-100 rounded-xl">
-                <ArrowLeft className="h-4 w-4" />
-                <span className="hidden sm:inline">Beranda</span>
-                </Button>
-            </Link>
-            <Link href="/pengaduan/">
-                <Button className="bg-secondary hover:bg-yellow-600 text-primary-foreground font-black px-6 rounded-xl shadow-lg shadow-secondary/20 h-10">Pengaduan Warga</Button>
-            </Link>
-          </div>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#F5EFE6] flex items-center justify-center">
+          <div className="h-9 w-9 rounded-full border-2 border-[#DFC9A8] border-t-transparent animate-spin" />
         </div>
-      </header>
-
-      <div className="flex-1 container mx-auto px-4 py-8 md:py-12">
-        {/* PAGE HEADER */}
-        <div className="mb-12 space-y-6">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center text-white shadow-xl shadow-primary/20">
-              <FileText className="h-8 w-8" />
-            </div>
-            <div>
-              <h1 className="text-3xl md:text-4xl font-black uppercase tracking-tight text-slate-900 font-display">
-                Layanan Surat
-              </h1>
-              <p className="text-sm text-slate-500 font-medium mt-1">
-                Ajukan berbagai jenis surat resmi desa melalui formulir online.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* CONTENT */}
-        <TrackTicket />
-        <LetterService />
-      </div>
-    </div>
+      }
+    >
+      <LayananSuratContent />
+    </Suspense>
   );
 }

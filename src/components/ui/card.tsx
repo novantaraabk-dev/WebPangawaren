@@ -9,24 +9,11 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "group relative overflow-hidden rounded-[1.5rem] border border-emerald-600/20 bg-card text-card-foreground shadow-sm transition-all duration-300 hover:border-emerald-500/40 hover:shadow-[0_20px_45px_rgba(16,185,129,0.04)]",
+      "group relative overflow-hidden rounded-[1.6rem] border border-white/80 dark:border-white/10 bg-gradient-to-br from-[#FAF8F5] via-[#ECE8E1] to-[#E5DFC5]/40 dark:from-[#0d141e] dark:via-[#0a1017] dark:to-[#070b10] dark:bg-[#0d141e] text-card-foreground shadow-[7px_7px_18px_rgba(165,155,140,0.32),-7px_-7px_18px_rgba(255,255,255,0.95)] dark:shadow-[7px_7px_20px_rgba(0,0,0,0.6),-5px_-5px_15px_rgba(255,255,255,0.02)] transition-all duration-300",
       className
     )}
     {...props}
   >
-    {/* Glowing Corner Accent */}
-    <div className="absolute -right-12 -top-12 h-28 w-28 rounded-full bg-emerald-500/5 blur-xl transition-all duration-500 group-hover:bg-emerald-500/10 group-hover:scale-125 pointer-events-none" />
-    
-    {/* Subtle Dot Grid pattern */}
-    <div className="absolute right-5 top-5 text-slate-200/50 transition-colors duration-300 group-hover:text-emerald-200/40 pointer-events-none">
-      <svg width="40" height="40" fill="none" viewBox="0 0 40 40">
-        <pattern id="card-ui-dots" x="0" y="0" width="8" height="8" patternUnits="userSpaceOnUse">
-          <circle cx="2" cy="2" r="1" fill="currentColor" />
-        </pattern>
-        <rect width="40" height="40" fill="url(#card-ui-dots)" />
-      </svg>
-    </div>
-
     <div className="relative z-10 w-full h-full flex flex-col">
       {children}
     </div>
@@ -40,7 +27,7 @@ const CardHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex flex-col space-y-1.5 p-6", className)}
+    className={cn("flex flex-col space-y-1.5 p-5 sm:p-6 border-b border-black/[0.04] dark:border-white/10 bg-white/30 dark:bg-white/5", className)}
     {...props}
   />
 ))
@@ -53,7 +40,7 @@ const CardTitle = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "text-2xl font-semibold leading-none tracking-tight",
+      "text-lg sm:text-2xl font-condensed font-bold uppercase leading-snug tracking-tight text-slate-900 dark:text-white",
       className
     )}
     {...props}
@@ -67,7 +54,7 @@ const CardDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("text-sm text-muted-foreground", className)}
+    className={cn("text-sm text-muted-foreground dark:text-slate-400", className)}
     {...props}
   />
 ))

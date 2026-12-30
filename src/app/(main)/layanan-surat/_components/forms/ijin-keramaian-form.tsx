@@ -1,10 +1,11 @@
 'use client';
+import { phoneValidationSchema, validatePhoneForSubmission } from './form-helpers';
 
 import { useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { Loader2, UploadCloud, FileCheck, User, Calendar, Paperclip } from 'lucide-react';
+import { Loader2, UploadCloud, FileCheck, User, Calendar } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -25,7 +26,6 @@ import { useToast } from '@/hooks/use-toast';
 import { getResidentByNik } from '@/lib/residents';
 import { cn, formatDbDateToForm } from '@/lib/utils';
 
-// --- Helper Functions ---
 const convertFileToBase64 = (file: File): Promise<string> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -59,46 +59,43 @@ function GoogleFileUploader({ label, onFileSelect, fieldName, isRequired, disabl
   };
 
   return (
-    <FormItem className="flex flex-col">
-      <FormLabel className={cn("text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2", isRequired && "after:content-['*'] after:ml-0.5 after:text-red-500")}>
+    <div className="flex flex-col">
+      <label className={cn("text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2", isRequired && "after:content-['*'] after:ml-0.5 after:text-red-500")}>
         {label}
-      </FormLabel>
-      <FormControl>
-        <div className={cn(
-          "relative group border-2 border-dashed rounded-2xl p-4 transition-all hover:border-primary/50 bg-slate-50/50",
-          fileName && "border-emerald-200 bg-emerald-50/30",
-          disabled && "opacity-50 cursor-not-allowed"
-        )}>
-          <input
-            type="file"
-            onChange={handleFileChange}
-            disabled={disabled || !!fileName}
-            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed z-10"
-            accept="image/jpeg,image/png,application/pdf"
-          />
-          <div className="flex flex-col items-center justify-center text-center gap-2 py-2">
-            {fileName ? (
-              <>
-                <div className="p-2 bg-white rounded-full shadow-sm">
-                  <FileCheck className="h-6 w-6 text-emerald-600 animate-in zoom-in" />
-                </div>
-                <p className="text-[10px] font-black text-emerald-700 line-clamp-1 uppercase px-2 tracking-tight">{fileName}</p>
-              </>
-            ) : (
-              <>
-                <div className="p-2 bg-white rounded-full shadow-sm">
-                  <UploadCloud className="h-6 w-6 text-slate-400 group-hover:text-primary transition-colors" />
-                </div>
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] group-hover:text-slate-600 transition-colors">
-                  Pilih Berkas
-                </p>
-              </>
-            )}
-          </div>
+      </label>
+      <div className={cn(
+        "relative group border-2 border-dashed rounded-2xl p-4 transition-all hover:border-primary/50 bg-slate-50/50",
+        fileName && "border-emerald-200 bg-emerald-50/30",
+        disabled && "opacity-50 cursor-not-allowed"
+      )}>
+        <input
+          type="file"
+          onChange={handleFileChange}
+          disabled={disabled}
+          className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed z-10"
+          accept="image/jpeg,image/png,application/pdf"
+        />
+        <div className="flex flex-col items-center justify-center text-center gap-2 py-2">
+          {fileName ? (
+            <>
+              <div className="p-2 bg-white rounded-full shadow-sm">
+                <FileCheck className="h-6 w-6 text-emerald-600 animate-in zoom-in" />
+              </div>
+              <p className="text-[10px] font-black text-emerald-700 line-clamp-1 uppercase px-2 tracking-tight">{fileName}</p>
+            </>
+          ) : (
+            <>
+              <div className="p-2 bg-white rounded-full shadow-sm">
+                <UploadCloud className="h-6 w-6 text-slate-400 group-hover:text-primary transition-colors" />
+              </div>
+              <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] group-hover:text-slate-600 transition-colors">
+                Pilih Berkas
+              </p>
+            </>
+          )}
         </div>
-      </FormControl>
-      <FormMessage />
-    </FormItem>
+      </div>
+    </div>
   );
 }
 
@@ -120,6 +117,7 @@ const formSchema = z.object({
   birthPlace: z.string().min(1, 'Tempat lahir wajib diisi.'),
   birthDate: z.string().min(1, 'Tanggal lahir wajib diisi.'),
   job: z.string().min(1, 'Pekerjaan wajib diisi.'),
+  phone: phoneValidationSchema,
   address: z.string().min(1, 'Alamat wajib diisi.'),
   eventDate: z.string().min(1, 'Tanggal acara wajib diisi.'),
   eventEndDate: z.string().min(1, 'Sampai dengan tanggal wajib diisi.'),
@@ -127,6 +125,7 @@ const formSchema = z.object({
   eventName: z.string().min(1, 'Nama acara wajib diisi.'),
   eventEntertainment: z.string().min(1, 'Hiburan wajib diisi.'),
   eventLocation: z.string().min(1, 'Tempat acara wajib diisi.'),
+  purpose: z.string().min(1, 'Keperluan pengajuan surat wajib diisi.'),
 });
 
 export function IjinKeramaianForm({ isAdmin = false }: { isAdmin?: boolean }) {
@@ -147,6 +146,7 @@ export function IjinKeramaianForm({ isAdmin = false }: { isAdmin?: boolean }) {
       birthPlace: '',
       birthDate: '',
       job: '',
+      phone: '',
       address: '',
       eventDate: '',
       eventEndDate: '',
@@ -154,6 +154,7 @@ export function IjinKeramaianForm({ isAdmin = false }: { isAdmin?: boolean }) {
       eventName: '',
       eventEntertainment: '',
       eventLocation: '',
+      purpose: 'Pengajuan rekomendasi izin keramaian ke Polsek / Kepolisian',
     },
   });
 
@@ -170,7 +171,8 @@ export function IjinKeramaianForm({ isAdmin = false }: { isAdmin?: boolean }) {
             form.setValue('birthPlace', resident.placeOfBirth);
             form.setValue('birthDate', formatDbDateToForm(resident.dateOfBirth));
             form.setValue('job', resident.occupation);
-            const fullAddress = `${resident.address}, RT ${resident.rt} RW ${resident.rw}, ${resident.kelurahan}Kec. Karangpucung, Kab. Cilacap`.toUpperCase();
+            if ((resident as any).telepon) form.setValue('phone', (resident as any).telepon);
+            const fullAddress = `${resident.address}, RT ${resident.rt} RW ${resident.rw}, ${resident.kelurahan}, Kec. Karangpucung, Kab. Cilacap`.toUpperCase();
             form.setValue('address', fullAddress);
             toast({ title: "Data Ditemukan" });
           }
@@ -183,17 +185,21 @@ export function IjinKeramaianForm({ isAdmin = false }: { isAdmin?: boolean }) {
   }, [nikValue, firestore, form, toast]);
 
   const handleFileSelect = (file: File, fieldName: string) => {
-    setFilesToUpload(prev => [...prev, { file, fieldName }]);
+    setFilesToUpload(prev => [...prev.filter(f => f.fieldName !== fieldName), { file, fieldName }]);
   };
 
   const generateTicketNumber = () => {
-    return Math.random().toString().substring(2, 8);
-  }
+    return `BLS-${Date.now().toString().slice(-6)}`;
+  };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!firestore) return;
 
     if (!isAdmin) {
+      if (!validatePhoneForSubmission(values.phone, isAdmin)) {
+        form.setError('phone', { message: 'Nomor HP / WhatsApp wajib diisi (minimal 9 digit).' });
+        return;
+      }
       if (!filesToUpload.some(f => f.fieldName === 'ktp')) {
         toast({ title: "Berkas Belum Lengkap", description: "Mohon unggah foto KTP Anda.", variant: "destructive" });
         return;
@@ -221,7 +227,38 @@ export function IjinKeramaianForm({ isAdmin = false }: { isAdmin?: boolean }) {
         requesterName: values.name,
         nik: values.nik,
         letterType: 'Surat Ijin Keramaian',
-        formData: values,
+        masterSuratId: 'prm-05',
+        urlSurat: 'sistem-surat-pengantar-izin-keramaian',
+        kodeSurat: '100.3.12',
+        purpose: values.purpose,
+        formData: {
+          ...values,
+          phone: values.phone,
+          telepon: values.phone,
+          form_telepon: values.phone,
+          // Field sinkronisasi cetak OpenSID & Dokumen Standar
+          eventDate: values.eventDate,
+          tanggal_acara: values.eventDate,
+          form_tanggal_acara: values.eventDate,
+          eventEndDate: values.eventEndDate,
+          sampai_tanggal: values.eventEndDate,
+          form_sampai_tanggal: values.eventEndDate,
+          guestCount: values.guestCount,
+          jumlah_undangan: values.guestCount,
+          form_jumlah_undangan: values.guestCount,
+          eventName: values.eventName,
+          acara: values.eventName,
+          form_acara: values.eventName,
+          eventEntertainment: values.eventEntertainment,
+          hiburan: values.eventEntertainment,
+          form_hiburan: values.eventEntertainment,
+          eventLocation: values.eventLocation,
+          tempat_acara: values.eventLocation,
+          form_tempat_acara: values.eventLocation,
+          tempat: values.eventLocation,
+          keperluan: values.purpose,
+          form_keperluan: values.purpose,
+        },
         filesToUpload: filesPayload,
       });
 
@@ -269,12 +306,19 @@ export function IjinKeramaianForm({ isAdmin = false }: { isAdmin?: boolean }) {
           <FormField control={form.control} name="job" render={({ field }) => (
             <FormItem><FormLabel>Pekerjaan</FormLabel><FormControl><Input placeholder="Contoh: Buruh Harian Lepas" {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl><FormMessage /></FormItem>
           )} />
+          <FormField control={form.control} name="phone" render={({ field }) => (
+            <FormItem>
+              <FormLabel className="font-bold">Nomor HP / WhatsApp {isAdmin ? <span className="text-slate-400 font-normal text-xs">(Opsional)</span> : <span className="text-red-500">*</span>}</FormLabel>
+              <FormControl><Input placeholder={isAdmin ? "Opsional untuk pengajuan admin" : "Contoh: 081234567890"} {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl>
+              <FormMessage />
+            </FormItem>
+          )} />
           <FormField control={form.control} name="address" render={({ field }) => (
             <FormItem className="md:col-span-2"><FormLabel>Alamat</FormLabel><FormControl><Textarea placeholder="Alamat lengkap sesuai KTP" {...field} disabled={isSubmitting} className="uppercase rounded-2xl" /></FormControl><FormDescription>Lengkap sesuai KTP</FormDescription><FormMessage /></FormItem>
           )} />
         </FormSection>
 
-        <FormSection title="Detail Acara" icon={<Calendar className="h-5 w-5 text-primary" />}>
+        <FormSection title="Detail Acara & Keperluan" icon={<Calendar className="h-5 w-5 text-primary" />}>
           <FormField control={form.control} name="eventDate" render={({ field }) => (
             <FormItem><FormLabel>Tanggal Acara</FormLabel><FormControl><Input placeholder="DD-MM-YYYY" {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl><FormMessage /></FormItem>
           )} />
@@ -291,7 +335,14 @@ export function IjinKeramaianForm({ isAdmin = false }: { isAdmin?: boolean }) {
             <FormItem><FormLabel>Hiburan</FormLabel><FormControl><Input placeholder="Contoh: Organ Tunggal" {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl><FormMessage /></FormItem>
           )} />
           <FormField control={form.control} name="eventLocation" render={({ field }) => (
-            <FormItem className="md:col-span-2"><FormLabel>Tempat</FormLabel><FormControl><Textarea placeholder="Lokasi lengkap acara" {...field} disabled={isSubmitting} className="rounded-2xl" /></FormControl><FormMessage /></FormItem>
+            <FormItem className="md:col-span-2"><FormLabel>Tempat Acara</FormLabel><FormControl><Textarea placeholder="Lokasi lengkap acara" {...field} disabled={isSubmitting} className="rounded-2xl" /></FormControl><FormMessage /></FormItem>
+          )} />
+          <FormField control={form.control} name="purpose" render={({ field }) => (
+            <FormItem className="md:col-span-2">
+              <FormLabel className="font-bold text-primary">Keperluan Pengajuan Surat *</FormLabel>
+              <FormControl><Textarea placeholder="Contoh: Permohonan pengantar izin keramaian ke Polsek Gempol" {...field} disabled={isSubmitting} className="rounded-2xl" /></FormControl>
+              <FormMessage />
+            </FormItem>
           )} />
         </FormSection>
 

@@ -12,8 +12,8 @@ export default function AdminRootPage() {
   }, [router]);
 
   return (
-    <div className="flex h-screen w-full items-center justify-center">
-      <Loader2 className="h-8 w-8 animate-spin" />
+    <div className="flex h-screen w-full items-center justify-center bg-[#070b10]">
+      <Loader2 className="h-8 w-8 animate-spin text-[#d4e157]" />
     </div>
   );
 }

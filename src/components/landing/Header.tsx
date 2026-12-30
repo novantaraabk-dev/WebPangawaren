@@ -1,271 +1,236 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Logo } from '@/components/logo';
-import { Menu, ArrowRight, ChevronDown } from 'lucide-react';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { User, MessageCircle, Search } from 'lucide-react';
+import { NightModeSwitch } from '@/components/ui/NightModeSwitch';
 import { cn } from '@/lib/utils';
-import { CardContourPattern } from './CardContourPattern';
+import { useVillageIdentity } from '@/lib/village-identity';
+import { NineDotLauncherButton, QuickGridMenu } from './QuickGridMenu';
+import { MobileFloatingTabBar } from './MobileFloatingTabBar';
+import { GlobalSearchModal } from './GlobalSearchModal';
 
-const primaryLinks = [
-  { href: '/pelayanan-desa/', label: 'Pelayanan Desa' },
-  { href: '/profil-desa/', label: 'Profil Desa' },
-  { href: '/statistik/', label: 'Statistik' },
-  { href: '/BeritaDesa/', label: 'Berita Desa' },
-];
-
-const moreLinks = [
-  { href: '/layanan-surat/', label: 'Layanan Surat' },
-  { href: '/tata-kelola-desa/', label: 'Tata Kelola Desa' },
-  { href: '/pengumuman/', label: 'Pengumuman' },
-  { href: '/pengaduan/', label: 'Pengaduan Warga' },
-  { href: '/nomor-penting/', label: 'Nomor Penting' },
-];
-
-const potensiSubLinks = [
-  { href: '/potensi-desa?tab=pariwisata-kebudayaan', label: 'Pariwisata & Kebudayaan' },
-  { href: '/potensi-desa?tab=umkm-industri', label: 'UMKM & Industri Kreatif' },
-  { href: '/potensi-desa?tab=bumdes', label: 'BUMDes Pangawaren' },
-  { href: '/potensi-desa?tab=pertanian-perkebunan', label: 'Pertanian & Perkebunan' },
-  { href: '/potensi-desa?tab=sda-lingkungan', label: 'Sumber Daya Alam & Lingkungan' }
+const TOP_INLINE_LINKS = [
+  { href: '/profil-desa/', match: '/profil-desa', label: 'PROFIL' },
+  { href: '/BeritaDesa/', match: '/BeritaDesa', label: 'WARTA' },
+  { href: '/pengaduan/', match: '/pengaduan', label: 'PENGADUAN' },
+  { href: '/pelayanan-desa/', match: '/pelayanan-desa', label: 'LAYANAN' },
+  { href: '/statistik/', match: '/statistik', label: 'STATISTIK' },
 ];
 
 export function Header() {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isScrollable, setIsScrollable] = useState(false);
-  const [mobilePotensiOpen, setMobilePotensiOpen] = useState(false);
+  const pathname = usePathname();
+  const [isPastHero, setIsPastHero] = useState(false);
+  const [quickGridOpen, setQuickGridOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const gridTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const { identity } = useVillageIdentity();
+
+  const isLanding = pathname === '/' || pathname === '';
 
   useEffect(() => {
-    const checkScrollable = () => {
-      try {
-        const scrollable = document.documentElement.scrollHeight > window.innerHeight;
-        setIsScrollable(scrollable);
-        return scrollable;
-      } catch (e) {
-        setIsScrollable(false);
-        return false;
+    setQuickGridOpen(false);
+    setSearchOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
       }
     };
-
-    const onScroll = () => {
-      const scrollableNow = checkScrollable();
-      setIsScrolled(window.scrollY > 16 || scrollableNow);
-    };
-
-    // Initial checks
-    const initialScrollable = checkScrollable();
-    setIsScrolled(window.scrollY > 16 || initialScrollable);
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', () => {
-      const s = checkScrollable();
-      setIsScrolled(window.scrollY > 16 || s);
-    });
-
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', () => {
-        const s = checkScrollable();
-        setIsScrolled(window.scrollY > 16 || s);
-      });
-    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  useEffect(() => {
+    if (!isLanding) {
+      setIsPastHero(true);
+      return;
+    }
+
+    const heroEl = document.querySelector<HTMLElement>(
+      'section[aria-label="Beranda Utama Desa Pangawaren"]'
+    );
+
+    if (heroEl && typeof IntersectionObserver !== 'undefined') {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (entry) {
+            setIsPastHero(!entry.isIntersecting);
+          }
+        },
+        {
+          rootMargin: '-84px 0px 0px 0px',
+          threshold: 0,
+        }
+      );
+      observer.observe(heroEl);
+      return () => observer.disconnect();
+    }
+
+    const onScroll = () => {
+      setIsPastHero(window.scrollY > window.innerHeight * 0.9);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [isLanding]);
+
+  const isTransparentHero = isLanding && !isPastHero;
+
   return (
-    <header
-      className={cn(
-        'fixed top-0 left-0 z-50 w-full border-b transition-all duration-300 overflow-hidden',
-        isScrolled
-          ? 'border-slate-200/80 bg-white/85 backdrop-blur-xl shadow-[0_8px_30px_rgba(15,23,42,0.06)]'
-          : 'border-transparent bg-transparent backdrop-blur-none'
-      )}
-    >
-      <CardContourPattern opacity={0.03} className={cn("transition-opacity", isScrolled ? "text-slate-900" : "text-white")} />
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8 relative z-10">
-        <Link href="/" className={cn('transition-colors', isScrolled ? 'text-slate-900' : 'text-white')} aria-label="Beranda Portal Portal Desa Pangawaren">
-          <Logo />
-        </Link>
+    <>
+      <header className="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 lg:px-10 pt-3 sm:pt-4 pointer-events-none">
+        <div
+          className={cn(
+            'mx-auto max-w-[1360px] h-14 sm:h-16 rounded-2xl px-2.5 sm:px-5 grid grid-cols-[1fr_auto_1fr] items-center gap-2 transition-all duration-500 pointer-events-auto',
+            isTransparentHero
+              ? 'bg-transparent border-transparent shadow-none'
+              : 'valen-glass-bar-scrolled'
+          )}
+        >
+          {/* Kolom Kiri: Peluncur Titik-9 + 5 Menu Utama */}
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <NineDotLauncherButton
+              open={quickGridOpen}
+              onToggle={() => setQuickGridOpen((prev) => !prev)}
+              triggerRef={gridTriggerRef}
+              variant="dark"
+            />
 
-        <nav className="hidden flex-1 items-center justify-center gap-4 xl:gap-6 md:flex">
-          {primaryLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={cn(
-                'group relative text-[10px] font-semibold uppercase tracking-[0.16em] transition-colors duration-300 whitespace-nowrap',
-                isScrolled ? 'text-slate-600 hover:text-emerald-700' : 'text-white/90 hover:text-white'
-              )}
+            <nav
+              aria-label="Navigasi Utama"
+              className="hidden lg:flex items-center gap-3.5 xl:gap-5 ml-1"
             >
-              <span>{link.label}</span>
-              <span className={cn(
-                'absolute bottom-[-0.4rem] left-0 h-0.5 w-full origin-left scale-x-0 rounded-full transition-transform duration-300 group-hover:scale-x-100',
-                isScrolled ? 'bg-emerald-600' : 'bg-white'
-              )} />
-            </Link>
-          ))}
+              {TOP_INLINE_LINKS.map((item) => {
+                const isActive = !isLanding && pathname.startsWith(item.match);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                      'valen-link-draw text-[11px] font-medium uppercase tracking-[0.14em] transition-colors whitespace-nowrap py-1',
+                      isActive
+                        ? 'text-[#DFC9A8] font-semibold'
+                        : 'text-[#F5EFE6]/90 hover:text-[#B4D2EA]',
+                      isTransparentHero && 'drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]'
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
 
-          {/* Dropdown "Potensi Desa" */}
-          <DropdownMenu>
-            <DropdownMenuTrigger className={cn(
-              'group relative flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.16em] transition-colors duration-300 whitespace-nowrap outline-none',
-              isScrolled ? 'text-slate-600 hover:text-emerald-700' : 'text-white/90 hover:text-white'
-            )}>
-              <span>Potensi Desa</span>
-              <ChevronDown className="h-3 w-3 transition-transform duration-200 group-data-[state=open]:rotate-180" />
-              <span className={cn(
-                'absolute bottom-[-0.4rem] left-0 h-0.5 w-full origin-left scale-x-0 rounded-full transition-transform duration-300 group-hover:scale-x-100',
-                isScrolled ? 'bg-emerald-600' : 'bg-white'
-              )} />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="center" className="mt-3 w-60 rounded-xl border border-slate-100 bg-white/95 backdrop-blur-xl p-2 shadow-xl shadow-slate-200/50">
-              {potensiSubLinks.map((link) => (
-                <DropdownMenuItem key={link.href} asChild className="rounded-lg px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-600 transition-colors hover:text-emerald-700 hover:bg-emerald-50 cursor-pointer">
-                  <Link href={link.href}>{link.label}</Link>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          {/* Desa Anti Korupsi Link */}
+          {/* Kolom Tengah: Brand Bertumpuk DESA PANGAWAREN */}
           <Link
-            href="/desa-anti-korupsi/"
+            href="/"
             className={cn(
-              'group relative text-[10px] font-semibold uppercase tracking-[0.16em] transition-colors duration-300 whitespace-nowrap',
-              isScrolled ? 'text-slate-600 hover:text-emerald-700' : 'text-white/90 hover:text-white'
+              'flex flex-col items-center justify-center text-center leading-none group shrink-0 px-1 sm:px-3',
+              isTransparentHero && 'drop-shadow-[0_1px_8px_rgba(0,0,0,0.45)]'
             )}
           >
-            <span>Desa Anti Korupsi</span>
-            <span className={cn(
-              'absolute bottom-[-0.4rem] left-0 h-0.5 w-full origin-left scale-x-0 rounded-full transition-transform duration-300 group-hover:scale-x-100',
-              isScrolled ? 'bg-emerald-600' : 'bg-white'
-            )} />
+            <span className="font-display text-[9.5px] sm:text-[11px] tracking-[0.26em] sm:tracking-[0.34em] uppercase text-[#DFC9A8] group-hover:text-[#B4D2EA] transition-colors whitespace-nowrap">
+              {identity.sebutanDesa || 'DESA'}
+            </span>
+            <span className="font-display text-[12px] sm:text-[14px] md:text-[15px] font-semibold tracking-[0.12em] sm:tracking-[0.2em] uppercase text-[#F5EFE6] mt-0.5 whitespace-nowrap">
+              {identity.namaDesa || 'PANGAWAREN'}
+            </span>
           </Link>
 
-          {/* Dropdown "Lainnya" */}
-          <DropdownMenu>
-            <DropdownMenuTrigger className={cn(
-              'group relative flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.16em] transition-colors duration-300 whitespace-nowrap outline-none',
-              isScrolled ? 'text-slate-600 hover:text-emerald-700' : 'text-white/90 hover:text-white'
-            )}>
-              <span>Lainnya</span>
-              <ChevronDown className="h-3 w-3 transition-transform duration-200 group-data-[state=open]:rotate-180" />
-              <span className={cn(
-                'absolute bottom-[-0.4rem] left-0 h-0.5 w-full origin-left scale-x-0 rounded-full transition-transform duration-300 group-hover:scale-x-100',
-                isScrolled ? 'bg-emerald-600' : 'bg-white'
-              )} />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="center" className="mt-3 w-52 rounded-xl border border-slate-100 bg-white/95 backdrop-blur-xl p-2 shadow-xl shadow-slate-200/50">
-              {moreLinks.map((link) => (
-                <DropdownMenuItem key={link.href} asChild className="rounded-lg px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-600 transition-colors hover:text-emerald-700 hover:bg-emerald-50 cursor-pointer">
-                  <Link href={link.href}>{link.label}</Link>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </nav>
+          {/* Kolom Kanan: Cari + Layanan Surat + Pengaduan + NightModeSwitch + Login Gateway */}
+          <div className="flex items-center justify-end gap-1.5 sm:gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Cari di Portal Desa (Ctrl+K)"
+              title="Cari Cepat (Ctrl+K)"
+              className={cn(
+                'flex items-center justify-center gap-1.5 transition-all duration-300 shrink-0 cursor-pointer',
+                isTransparentHero
+                  ? 'h-8 w-8 rounded-full text-[#F5EFE6]/90 hover:text-[#B4D2EA] drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]'
+                  : 'h-8 w-8 sm:h-9 sm:w-9 xl:w-auto xl:px-3 rounded-full xl:rounded-xl bg-white/[0.09] hover:bg-[#B4D2EA] border border-[#B4D2EA]/25 hover:border-[#B4D2EA] text-[#F5EFE6] hover:text-[#0F2147]'
+              )}
+            >
+              <Search className="h-4 w-4 shrink-0" />
+              {!isTransparentHero && (
+                <span className="hidden xl:inline text-[11px] font-medium">Cari</span>
+              )}
+              {!isTransparentHero && (
+                <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 rounded bg-black/25 text-[9px] font-mono opacity-85">
+                  Ctrl K
+                </kbd>
+              )}
+            </button>
 
-        <div className="hidden items-center gap-2 lg:flex">
-          <Link href="/login/" aria-label="Masuk area admin">
-            <Button variant="outline" size="sm" className={cn(
-              'h-8 rounded-full border px-3 text-[11px] font-semibold',
-              isScrolled
-                ? 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                : 'border-white/20 bg-white/10 text-white hover:bg-white/15'
-            )}>
-              Admin
-            </Button>
-          </Link>
-          <Link href="/layanan-surat/" aria-label="Ajukan layanan desa">
-            <Button className="h-8 rounded-full bg-emerald-700 px-3 text-[11px] font-semibold text-white shadow-[0_12px_30px_rgba(5,150,105,0.25)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-emerald-800">
-              Ajukan Layanan
-            </Button>
-          </Link>
+            <Link
+              href="/layanan-surat/"
+              className={cn(
+                'hidden md:inline-flex items-center justify-center transition-all duration-300 whitespace-nowrap',
+                isTransparentHero
+                  ? 'valen-link-draw py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-[#F5EFE6]/90 hover:text-[#B4D2EA] drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]'
+                  : pathname.startsWith('/layanan-surat')
+                    ? 'h-9 sm:h-10 px-4 sm:px-5 rounded-xl bg-[#B4D2EA] border border-[#B4D2EA] text-[#0F2147] text-xs font-semibold tracking-wide'
+                    : 'h-9 sm:h-10 px-4 sm:px-5 rounded-xl bg-white/[0.09] hover:bg-[#B4D2EA] border border-[#B4D2EA]/25 hover:border-[#B4D2EA] text-[#F5EFE6] hover:text-[#0F2147] text-xs font-medium tracking-wide'
+              )}
+            >
+              Layanan Surat
+            </Link>
+
+            <Link
+              href="/pengaduan/"
+              aria-label="Pengaduan & Kontak Warga"
+              title="Pengaduan & Aspirasi Warga"
+              data-light-btn={!isTransparentHero ? 'true' : undefined}
+              className={cn(
+                'flex items-center justify-center transition-all duration-300 shrink-0',
+                isTransparentHero
+                  ? 'h-8 w-8 rounded-full text-[#F5EFE6]/90 hover:text-[#B4D2EA] drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]'
+                  : 'h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-[#F5EFE6] text-[#0F2147] hover:bg-[#B4D2EA] shadow-sm'
+              )}
+            >
+              <MessageCircle className="h-4 w-4" />
+            </Link>
+
+            <div className="hidden sm:flex items-center">
+              <NightModeSwitch size="sm" />
+            </div>
+
+            <Link
+              href="/login/"
+              aria-label="Pilih Portal Masuk Sistem"
+              title="Login Portal Sistem"
+              data-light-btn={!isTransparentHero ? 'true' : undefined}
+              className={cn(
+                'flex items-center justify-center transition-all duration-300 shrink-0',
+                isTransparentHero
+                  ? 'h-8 w-8 rounded-full text-[#F5EFE6]/90 hover:text-[#B4D2EA] drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]'
+                  : 'h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-[#F5EFE6] text-[#0F2147] hover:bg-[#B4D2EA] shadow-sm'
+              )}
+            >
+              <User className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
+      </header>
 
-        <div className="lg:hidden">
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className={cn('rounded-full', isScrolled ? 'text-slate-700' : 'text-white')} aria-label="Buka menu navigasi">
-                <Menu className="h-5 w-5" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-[320px] border-l border-white/10 bg-slate-950/95 text-white">
-              <SheetHeader className="sr-only">
-                <SheetTitle>Menu navigasi</SheetTitle>
-                <SheetDescription>Menu cepat layanan desa</SheetDescription>
-              </SheetHeader>
-              <div className="mt-6 flex flex-col gap-6 h-[calc(100vh-80px)] overflow-y-auto pb-12 pr-2 no-scrollbar">
-                <Link href="/" className="inline-flex shrink-0">
-                  <Logo />
-                </Link>
-                <div className="space-y-3">
-                  {primaryLinks.map((link) => (
-                    <Link key={link.href} href={link.href} className="block rounded-2xl border border-white/10 px-4 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-white/80 transition-colors hover:bg-white/10 hover:text-white">
-                      {link.label}
-                    </Link>
-                  ))}
-                  
-                  {/* Collapsible Potensi Desa on Mobile */}
-                  <div className="rounded-2xl border border-white/10 overflow-hidden">
-                    <button
-                      onClick={() => setMobilePotensiOpen(!mobilePotensiOpen)}
-                      className="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-white/80 transition-colors hover:bg-white/10 hover:text-white"
-                    >
-                      <span>Potensi Desa</span>
-                      <ChevronDown className={cn("h-4 w-4 transition-transform duration-200", mobilePotensiOpen && "rotate-180")} />
-                    </button>
-                    {mobilePotensiOpen && (
-                      <div className="bg-white/5 border-t border-white/5 p-2 space-y-1">
-                        {potensiSubLinks.map((link) => (
-                          <Link
-                            key={link.href}
-                            href={link.href}
-                            className="block rounded-xl px-4 py-2 text-xs font-semibold uppercase tracking-[0.15em] text-white/60 hover:bg-white/10 hover:text-white transition-colors"
-                          >
-                            {link.label}
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+      {/* Panel 9-Dot 3D Quick Grid Menu */}
+      <QuickGridMenu
+        open={quickGridOpen}
+        onClose={() => setQuickGridOpen(false)}
+        triggerRef={gridTriggerRef}
+      />
 
-                  {/* Desa Anti Korupsi on Mobile */}
-                  <Link href="/desa-anti-korupsi/" className="block rounded-2xl border border-white/10 px-4 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-white/80 transition-colors hover:bg-white/10 hover:text-white">
-                    Desa Anti Korupsi
-                  </Link>
+      {/* Pencarian Global Portal Desa (Ctrl+K) */}
+      <GlobalSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
 
-                  {moreLinks.map((link) => (
-                    <Link key={link.href} href={link.href} className="block rounded-2xl border border-white/10 px-4 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-white/80 transition-colors hover:bg-white/10 hover:text-white">
-                      {link.label}
-                    </Link>
-                  ))}
-                </div>
-                <Link href="/layanan-surat/" className="shrink-0">
-                  <Button className="mt-2 h-12 w-full rounded-full bg-emerald-600 text-white">
-                    Ajukan Layanan
-                    <ArrowRight className="h-4 w-4" />
-                  </Button>
-                </Link>
-              </div>
-            </SheetContent>
-          </Sheet>
-        </div>
-      </div>
-    </header>
+      {/* Mobile Floating Bottom Tab Bar */}
+      <MobileFloatingTabBar />
+    </>
   );
 }

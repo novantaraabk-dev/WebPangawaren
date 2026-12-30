@@ -4,44 +4,86 @@
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
-    --foreground: 220 25% 15%;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --font-display: 'Fraunces', Georgia, Cambria, 'Times New Roman', serif;
+    --background: 200 23% 98%;
+    --foreground: 201 76% 10%;
 
     --card: 0 0% 100%;
-    --card-foreground: 220 25% 15%;
+    --card-foreground: 201 76% 10%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 220 25% 15%;
+    --popover-foreground: 201 76% 10%;
 
-    --primary: 152 64% 22%;
-    --primary-foreground: 0 0% 98%;
+    --primary: 193 82% 31%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 45 95% 54%;
-    --secondary-foreground: 152 64% 18%;
+    --secondary: 201 76% 10%;
+    --secondary-foreground: 0 0% 100%;
 
-    --muted: 214 20% 94%;
-    --muted-foreground: 215 16% 47%;
+    --muted: 197 37% 95%;
+    --muted-foreground: 215 19% 38%;
 
-    --accent: 152 40% 44%;
-    --accent-foreground: 0 0% 98%;
+    --accent: 194 46% 95%;
+    --accent-foreground: 193 82% 28%;
 
     --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 214 20% 88%;
-    --input: 214 20% 88%;
-    --ring: 152 64% 22%;
+    --border: 210 25% 89%;
+    --input: 210 25% 89%;
+    --ring: 193 82% 31%;
 
-    --radius: 1.25rem;
+    --radius: 1rem;
 
-    --sidebar-background: 152 64% 22%;
-    --sidebar-foreground: 210 40% 97%;
-    --sidebar-primary: 45 95% 54%;
-    --sidebar-primary-foreground: 152 64% 16%;
-    --sidebar-accent: 152 40% 24%;
-    --sidebar-accent-foreground: 45 95% 54%;
-    --sidebar-border: 152 40% 24%;
-    --sidebar-ring: 45 95% 54%;
+    --sidebar-background: 201 76% 10%;
+    --sidebar-foreground: 210 20% 98%;
+    --sidebar-primary: 192 91% 56%;
+    --sidebar-primary-foreground: 201 76% 10%;
+    --sidebar-accent: 200 65% 15%;
+    --sidebar-accent-foreground: 210 20% 98%;
+    --sidebar-border: 200 50% 18%;
+    --sidebar-ring: 192 91% 56%;
+  }
+
+  .dark {
+    --background: 213 39% 5%;
+    --foreground: 210 20% 98%;
+
+    --card: 208 42% 8%;
+    --card-foreground: 210 20% 98%;
+
+    --popover: 208 42% 8%;
+    --popover-foreground: 210 20% 98%;
+
+    --primary: 192 91% 56%;
+    --primary-foreground: 201 76% 10%;
+
+    --secondary: 193 82% 31%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 206 38% 13%;
+    --muted-foreground: 215 20% 65%;
+
+    --accent: 192 91% 56%;
+    --accent-foreground: 201 76% 10%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 208 32% 16%;
+    --input: 208 32% 16%;
+    --ring: 192 91% 56%;
+
+    --sidebar-background: 201 76% 8%;
+    --sidebar-foreground: 210 20% 98%;
+    --sidebar-primary: 192 91% 56%;
+    --sidebar-primary-foreground: 201 76% 10%;
+    --sidebar-accent: 201 55% 13%;
+    --sidebar-accent-foreground: 210 20% 98%;
+    --sidebar-border: 201 45% 15%;
+    --sidebar-ring: 192 91% 56%;
   }
 }
 
@@ -53,7 +95,7 @@
     @apply bg-background text-foreground antialiased font-sans;
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-display tracking-tight;
+    @apply tracking-tight;
   }
 }
 
@@ -61,22 +103,921 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Fullpage Screen-by-Screen Transitions (Landing Page) */
+html.snap-active,
+html.snap-active body {
+  /* fluid scroll */
+  scroll-behavior: smooth;
+}
+
+@media (min-width: 1024px) {
+  .snap-section {
+    scroll-margin-top: 5rem;
+    /* fluid */
+  }
+}
+
+@media (max-width: 1023px) {
+  .snap-section {
+    scroll-margin-top: 5rem;
+    /* fluid */
+  }
+}
+
 ::selection {
-  background: hsl(var(--primary));
-  color: white;
+  background: #0E7490;
+  color: #ffffff;
+}
+
+input, textarea {
+  caret-color: #0E7490;
+}
+
+.dark input, .dark textarea {
+  caret-color: #38bdf8;
+}
+
+:focus-visible {
+  outline: 2px solid #0E7490;
+  outline-offset: 2px;
+}
+
+.dark :focus-visible {
+  outline-color: #38bdf8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.teal-gradient {
+  background: linear-gradient(135deg, #0E7490 0%, #0284c7 100%);
+}
+
+.navy-gradient {
+  background: linear-gradient(180deg, #061E2B 0%, #082738 50%, #04151F 100%);
+}
+
+.emerald-gradient {
+  background: linear-gradient(135deg, #0E7490 0%, #08586e 100%);
 }
 
 .warm-gradient {
-  background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
+  background: linear-gradient(135deg, #38bdf8 0%, #22d3ee 100%);
 }
 
 .soft-shadow {
-  box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.03), 0 4px 6px -2px rgba(0, 0, 0, 0.01);
+  box-shadow: 0 12px 32px -4px rgba(6, 30, 43, 0.06), 0 4px 10px -2px rgba(6, 30, 43, 0.03);
 }
 
 .glass-card {
-  @apply border border-white/20 bg-white/80 backdrop-blur-md;
+  @apply rounded-2xl border border-slate-200/85 bg-white/95 backdrop-blur-xl shadow-sm;
 }
+
+.glass-card-dark {
+  @apply rounded-2xl border border-cyan-300/15 bg-[#061E2B]/90 backdrop-blur-xl text-white shadow-sm;
+}
+
+/* ========================================================
+   CORPORATE PRESENTATION DECK DESIGN SYSTEM (System-Wide)
+   Canvas base: #FFFFFF (Crisp Pure White) / #070b10 (Dark)
+   Primary Accent: #0E7490 (Ocean Teal)
+   Contrast Dark: #061E2B (Deep Marine Navy)
+   Soft Tinted Surface: #F3F7F9 & #EBF5F8 (Ice-Cyan)
+   ======================================================== */
+
+.neu-canvas {
+  background-color: #FFFFFF;
+}
+
+.neu-flat {
+  background: #F3F7F9;
+  box-shadow:
+    0 6px 20px rgba(6, 30, 43, 0.04),
+    0 1px 3px rgba(6, 30, 43, 0.02);
+  border: 1px solid rgba(203, 213, 225, 0.78);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.neu-convex {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F3F7F9 100%);
+  box-shadow:
+    0 8px 24px rgba(6, 30, 43, 0.05),
+    0 2px 6px rgba(6, 30, 43, 0.02),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(203, 213, 225, 0.82);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.neu-concave {
+  background: linear-gradient(180deg, #EBF5F8 0%, #F3F7F9 100%);
+  box-shadow:
+    inset 0 2px 5px rgba(6, 30, 43, 0.04),
+    0 4px 14px rgba(6, 30, 43, 0.03);
+  border: 1px solid rgba(186, 230, 253, 0.65);
+}
+
+.neu-inset {
+  background: #EBF5F8;
+  box-shadow:
+    inset 0 2px 5px rgba(6, 30, 43, 0.045),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(186, 230, 253, 0.72);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.neu-inset-deep {
+  background: #E3F0F5;
+  box-shadow:
+    inset 0 3px 7px rgba(6, 30, 43, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(14, 116, 144, 0.16);
+}
+
+.neu-inset:focus-within {
+  background: #FFFFFF;
+  box-shadow:
+    0 0 0 3px rgba(14, 116, 144, 0.16),
+    0 4px 12px rgba(6, 30, 43, 0.04);
+  border-color: rgba(14, 116, 144, 0.55);
+}
+
+.neu-btn {
+  background: #FFFFFF;
+  box-shadow:
+    0 4px 14px rgba(6, 30, 43, 0.05),
+    0 1px 2px rgba(6, 30, 43, 0.03);
+  border: 1px solid rgba(203, 213, 225, 0.9);
+  color: #061E2B;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.neu-btn:hover {
+  transform: translateY(-1.5px);
+  background: #EBF5F8;
+  border-color: rgba(14, 116, 144, 0.38);
+  color: #0E7490;
+  box-shadow:
+    0 8px 20px rgba(14, 116, 144, 0.12),
+    0 2px 6px rgba(6, 30, 43, 0.04);
+}
+
+.neu-btn:active {
+  transform: translateY(0.5px);
+  background: #E3F0F5;
+  box-shadow: inset 0 2px 4px rgba(6, 30, 43, 0.08);
+}
+
+.neu-btn-circle {
+  background: #FFFFFF;
+  box-shadow:
+    0 4px 12px rgba(6, 30, 43, 0.06),
+    0 1px 2px rgba(6, 30, 43, 0.03);
+  border: 1px solid rgba(203, 213, 225, 0.9);
+  color: #061E2B;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.neu-btn-circle:hover {
+  transform: translateY(-2px) scale(1.04);
+  background: #0E7490;
+  border-color: #0E7490;
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px rgba(14, 116, 144, 0.25);
+}
+
+.neu-btn-circle:active {
+  transform: translateY(0.5px) scale(0.96);
+}
+
+.neu-btn-primary {
+  background: linear-gradient(135deg, #0E7490 0%, #095C73 100%);
+  box-shadow:
+    0 10px 24px -4px rgba(14, 116, 144, 0.35),
+    0 2px 6px rgba(6, 30, 43, 0.08);
+  border: 1px solid rgba(103, 232, 249, 0.28);
+  color: #ffffff;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.neu-btn-primary:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #0884A6 0%, #061E2B 100%);
+  box-shadow:
+    0 14px 28px -4px rgba(14, 116, 144, 0.45),
+    0 4px 10px rgba(6, 30, 43, 0.12);
+}
+
+.neu-btn-primary:active {
+  transform: translateY(0.5px);
+}
+
+.neu-btn-dark {
+  background: linear-gradient(135deg, #061E2B 0%, #0A384D 100%);
+  box-shadow:
+    0 10px 24px -4px rgba(6, 30, 43, 0.28),
+    0 2px 6px rgba(6, 30, 43, 0.08);
+  border: 1px solid rgba(103, 232, 249, 0.2);
+  color: #ffffff;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.neu-btn-dark:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #0E7490 0%, #061E2B 100%);
+  box-shadow:
+    0 14px 28px -4px rgba(14, 116, 144, 0.38),
+    0 4px 10px rgba(6, 30, 43, 0.15);
+}
+
+.neu-btn-dark:active {
+  transform: translateY(0.5px);
+}
+
+.neu-pill {
+  background: #EBF5F8;
+  color: #0E7490;
+  border: 1px solid rgba(14, 116, 144, 0.18);
+  box-shadow: 0 1px 2px rgba(6, 30, 43, 0.03);
+}
+
+.neu-pill-elevated {
+  background: #FFFFFF;
+  color: #061E2B;
+  box-shadow:
+    0 4px 12px rgba(6, 30, 43, 0.06),
+    0 1px 2px rgba(6, 30, 43, 0.03);
+  border: 1px solid rgba(203, 213, 225, 0.85);
+}
+
+.neu-btn-gold {
+  background: linear-gradient(135deg, #0E7490 0%, #0284c7 100%);
+  box-shadow:
+    0 8px 20px rgba(14, 116, 144, 0.28),
+    0 2px 6px rgba(6, 30, 43, 0.06);
+  border: 1px solid rgba(125, 211, 252, 0.35);
+  color: #ffffff;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.neu-btn-gold:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #0284c7 0%, #061E2B 100%);
+  box-shadow:
+    0 12px 24px rgba(14, 116, 144, 0.38);
+}
+
+.neu-btn-gold:active {
+  transform: translateY(0.5px);
+}
+
+.neu-card-elevated {
+  background: #FFFFFF;
+  box-shadow:
+    0 16px 44px -8px rgba(6, 30, 43, 0.065),
+    0 4px 14px -2px rgba(6, 30, 43, 0.03);
+  border: 1px solid rgba(203, 213, 225, 0.82);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.neu-card-elevated-dark {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0E7490 0%, #084C61 52%, #061E2B 100%) !important;
+  box-shadow:
+    0 20px 48px -10px rgba(6, 30, 43, 0.32),
+    0 4px 14px rgba(6, 30, 43, 0.14) !important;
+  border: 1px solid rgba(103, 232, 249, 0.24) !important;
+  color: #ffffff !important;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.neu-card-elevated-dark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url('/images/layansari-palm-silhouette.webp');
+  background-repeat: no-repeat;
+  background-position: right bottom;
+  background-size: auto 95%;
+  opacity: 0.16;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.neu-card-elevated-dark:hover {
+  border-color: rgba(103, 232, 249, 0.45) !important;
+}
+
+/* Guard: Prevent accidental light background when neu-card-elevated is explicitly paired with dark classes */
+.neu-card-elevated:not([class*="dark:"])[class*="bg-slate-900"],
+.neu-card-elevated:not([class*="dark:"])[class*="bg-black"] {
+  background: linear-gradient(135deg, #0E7490 0%, #084C61 52%, #061E2B 100%) !important;
+  box-shadow:
+    0 20px 48px -10px rgba(6, 30, 43, 0.32) !important;
+  border-color: rgba(103, 232, 249, 0.24) !important;
+  color: #ffffff !important;
+}
+
+/* Ensure all text inside explicitly dark cards always has high-contrast bright text */
+.neu-card-elevated-dark,
+.neu-card-elevated-dark * {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.neu-card-elevated-dark .neu-inset {
+  background: rgba(6, 30, 43, 0.55) !important;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #f1f5f9 !important;
+}
+.neu-card-elevated-dark .neu-pill {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  color: #e0f2fe !important;
+}
+.neu-card-elevated-dark .text-slate-950:not([class*="bg-[#d4e157]"]):not([class*="bg-[#f4c430]"]):not([class*="bg-white"]):not([class*="bg-amber-"]):not([class*="bg-yellow-"]),
+.neu-card-elevated-dark .text-slate-900:not([class*="bg-[#d4e157]"]):not([class*="bg-[#f4c430]"]):not([class*="bg-white"]):not([class*="bg-amber-"]):not([class*="bg-yellow-"]) {
+  color: #ffffff !important;
+}
+.neu-card-elevated-dark .text-slate-800,
+.neu-card-elevated-dark .text-slate-700 {
+  color: #e2e8f0 !important;
+}
+.neu-card-elevated-dark .text-slate-600,
+.neu-card-elevated-dark .text-slate-500 {
+  color: #94a3b8 !important;
+}
+.neu-card-elevated-dark .text-emerald-800,
+.neu-card-elevated-dark .text-emerald-900,
+.neu-card-elevated-dark .text-emerald-950 {
+  color: #6ee7b7 !important;
+}
+.neu-card-elevated-dark .text-blue-800,
+.neu-card-elevated-dark .text-blue-900,
+.neu-card-elevated-dark .text-blue-950 {
+  color: #93c5fd !important;
+}
+.neu-card-elevated-dark .text-amber-800,
+.neu-card-elevated-dark .text-amber-900,
+.neu-card-elevated-dark .text-amber-950 {
+  color: #fcd34d !important;
+}
+.neu-card-elevated-dark .neu-inset {
+  background: #0d141e !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #f1f5f9 !important;
+}
+
+/* Ensure dark mode neu-card-elevated text contrast */
+html.dark .neu-card-elevated,
+.dark .neu-card-elevated {
+  color: #f8fafc !important;
+}
+html.dark .neu-card-elevated .text-slate-950,
+html.dark .neu-card-elevated .text-slate-900,
+.dark .neu-card-elevated .text-slate-950,
+.dark .neu-card-elevated .text-slate-900 {
+  color: #f8fafc !important;
+}
+html.dark .neu-card-elevated .text-slate-800,
+html.dark .neu-card-elevated .text-slate-700,
+.dark .neu-card-elevated .text-slate-800,
+.dark .neu-card-elevated .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+html.dark .neu-card-elevated .text-slate-600,
+html.dark .neu-card-elevated .text-slate-500,
+.dark .neu-card-elevated .text-slate-600,
+.dark .neu-card-elevated .text-slate-500 {
+  color: #94a3b8 !important;
+}
+html.dark .neu-card-elevated .text-emerald-800,
+html.dark .neu-card-elevated .text-emerald-900,
+html.dark .neu-card-elevated .text-emerald-950,
+.dark .neu-card-elevated .text-emerald-800,
+.dark .neu-card-elevated .text-emerald-900,
+.dark .neu-card-elevated .text-emerald-950 {
+  color: #6ee7b7 !important;
+}
+html.dark .neu-card-elevated .text-blue-800,
+html.dark .neu-card-elevated .text-blue-900,
+html.dark .neu-card-elevated .text-blue-950,
+.dark .neu-card-elevated .text-blue-800,
+.dark .neu-card-elevated .text-blue-900,
+.dark .neu-card-elevated .text-blue-950 {
+  color: #93c5fd !important;
+}
+html.dark .neu-card-elevated .text-amber-800,
+html.dark .neu-card-elevated .text-amber-900,
+html.dark .neu-card-elevated .text-amber-950,
+.dark .neu-card-elevated .text-amber-800,
+.dark .neu-card-elevated .text-amber-900,
+.dark .neu-card-elevated .text-amber-950 {
+  color: #fcd34d !important;
+}
+html.dark .neu-card-elevated .text-pink-700,
+html.dark .neu-card-elevated .text-pink-800,
+.dark .neu-card-elevated .text-pink-700,
+.dark .neu-card-elevated .text-pink-800 {
+  color: #f472b6 !important;
+}
+html.dark .neu-card-elevated .neu-inset,
+.dark .neu-card-elevated .neu-inset {
+  background: #0d141e !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #f1f5f9 !important;
+}
+html.dark .neu-card-elevated .neu-inset *,
+.dark .neu-card-elevated .neu-inset * {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+
+
+.neu-dashboard-card {
+  background: #FFFFFF;
+  box-shadow:
+    0 12px 34px -6px rgba(6, 30, 43, 0.06),
+    0 2px 8px rgba(6, 30, 43, 0.03);
+  border: 1px solid rgba(203, 213, 225, 0.82);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.neu-dashboard-card-dark {
+  background: linear-gradient(135deg, #0A384D 0%, #061E2B 100%);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(103, 232, 249, 0.18);
+}
+
+.neu-nav-item-active {
+  background: linear-gradient(135deg, #0E7490 0%, #0284c7 100%) !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 6px 18px rgba(14, 116, 144, 0.35) !important;
+}
+
+/* ========================================================
+   DARK / NIGHT MODE NEUMORPHIC OVERRIDES
+   ======================================================== */
+.dark .neu-canvas {
+  background-color: #070b10 !important;
+}
+
+.dark .neu-flat {
+  background: #0d141e !important;
+  box-shadow: 
+    6px 6px 16px rgba(0, 0, 0, 0.65),
+    -4px -4px 12px rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-convex {
+  background: linear-gradient(145deg, #131d2a, #0b1118) !important;
+  box-shadow: 
+    8px 8px 18px rgba(0, 0, 0, 0.65),
+    -5px -5px 14px rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-concave {
+  background: linear-gradient(145deg, #0b1118, #131d2a) !important;
+  box-shadow: 
+    inset 4px 4px 8px rgba(0, 0, 0, 0.7),
+    inset -3px -3px 6px rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-inset {
+  background: #070b10 !important;
+  box-shadow: 
+    inset 4px 4px 10px rgba(0, 0, 0, 0.8),
+    inset -3px -3px 8px rgba(255, 255, 255, 0.03) !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-pill {
+  background: #0d141e !important;
+  box-shadow: 
+    inset 2px 2px 5px rgba(0, 0, 0, 0.6),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-pill-elevated {
+  background: linear-gradient(145deg, #16202c, #0d141e) !important;
+  box-shadow: 
+    4px 4px 10px rgba(0, 0, 0, 0.5),
+    -3px -3px 8px rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-card-elevated {
+  background: linear-gradient(145deg, #131c27, #0a0f16) !important;
+  box-shadow: 
+    10px 10px 26px rgba(0, 0, 0, 0.7),
+    -6px -6px 18px rgba(255, 255, 255, 0.03) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-btn {
+  background: linear-gradient(145deg, #1e2633, #111722) !important;
+  box-shadow: 
+    5px 5px 12px rgba(0, 0, 0, 0.6),
+    -3px -3px 8px rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-btn:hover {
+  background: linear-gradient(145deg, #273142, #161e2c) !important;
+  box-shadow: 
+    7px 7px 16px rgba(0, 0, 0, 0.7),
+    -4px -4px 10px rgba(255, 255, 255, 0.07) !important;
+  color: #ffffff !important;
+}
+
+.dark .neu-btn-circle {
+  background: linear-gradient(145deg, #1e2633, #111722) !important;
+  box-shadow: 
+    5px 5px 12px rgba(0, 0, 0, 0.6),
+    -3px -3px 8px rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #cbd5e1 !important;
+}
+
+.dark .glass-card {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  background-color: rgba(13, 20, 30, 0.88) !important;
+  color: #f1f5f9 !important;
+}
+
+
+/* ========================================================
+   GLOBAL NEU-CANVAS ADAPTATION (Admin, Manajemen & Inner Pages)
+   ======================================================== */
+.neu-canvas .bg-white {
+  background-color: #FFFFFF !important;
+}
+.neu-canvas .bg-stone-50,
+.neu-canvas .bg-slate-50 {
+  background-color: #F3F7F9 !important;
+}
+.neu-canvas .border-stone-200,
+.neu-canvas .border-slate-200 {
+  border-color: rgba(203, 213, 225, 0.82) !important;
+}
+
+/* Inset inputs, textareas, selects inside neu-canvas */
+.neu-canvas input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+.neu-canvas textarea,
+.neu-canvas select {
+  background-color: #F3F7F9 !important;
+  box-shadow: inset 0 2px 4px rgba(6, 30, 43, 0.035) !important;
+  border: 1px solid rgba(203, 213, 225, 0.85) !important;
+  border-radius: 0.875rem !important;
+  color: #061E2B !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.neu-canvas input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):focus,
+.neu-canvas textarea:focus,
+.neu-canvas select:focus {
+  background-color: #FFFFFF !important;
+  box-shadow:
+    0 0 0 3px rgba(14, 116, 144, 0.16),
+    0 4px 12px rgba(6, 30, 43, 0.04) !important;
+  border-color: #0E7490 !important;
+  outline: none !important;
+}
+
+/* ========================================================
+   CORPORATE PRESENTATION FORM DESIGN SYSTEM & MOBILE REFINEMENT
+   ======================================================== */
+html:not(.dark) .neu-form-container {
+  color: #061E2B;
+}
+
+/* Inset inputs, textareas, selects (Light Mode) */
+html:not(.dark) .neu-form-container input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+html:not(.dark) .neu-form-container textarea,
+html:not(.dark) .neu-form-container select {
+  background-color: #F3F7F9 !important;
+  box-shadow: inset 0 2px 4px rgba(6, 30, 43, 0.035) !important;
+  border: 1px solid rgba(203, 213, 225, 0.88) !important;
+  color: #061E2B !important;
+  border-radius: 1rem !important;
+  padding-left: 0.875rem !important;
+  padding-right: 0.875rem !important;
+  font-size: 0.875rem !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+html:not(.dark) .neu-form-container input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):focus,
+html:not(.dark) .neu-form-container textarea:focus,
+html:not(.dark) .neu-form-container select:focus {
+  background-color: #FFFFFF !important;
+  box-shadow:
+    0 0 0 3px rgba(14, 116, 144, 0.16),
+    0 4px 12px rgba(6, 30, 43, 0.04) !important;
+  border-color: #0E7490 !important;
+  outline: none !important;
+}
+
+html:not(.dark) .neu-form-container input::placeholder,
+html:not(.dark) .neu-form-container textarea::placeholder {
+  color: #94a3b8 !important;
+  font-size: 0.8125rem !important;
+}
+
+/* Labels (Light Mode) */
+html:not(.dark) .neu-form-container label {
+  color: #061E2B !important;
+  font-size: 0.725rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  margin-bottom: 0.25rem !important;
+  display: inline-block !important;
+}
+
+@media (min-width: 640px) {
+  html:not(.dark) .neu-form-container label {
+    font-size: 0.775rem !important;
+  }
+}
+
+/* Form descriptions / helper text (Light Mode) */
+html:not(.dark) .neu-form-container .text-muted-foreground,
+html:not(.dark) .neu-form-container [data-description] {
+  color: #64748b !important;
+  font-size: 0.7rem !important;
+  line-height: 1.35 !important;
+}
+
+/* Submit button in form (Light Mode) */
+html:not(.dark) .neu-form-container button[type="submit"] {
+  background: linear-gradient(135deg, #0E7490 0%, #061E2B 100%) !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 12px 26px -4px rgba(14, 116, 144, 0.35),
+    0 2px 6px rgba(6, 30, 43, 0.08) !important;
+  border: 1px solid rgba(103, 232, 249, 0.25) !important;
+  border-radius: 1.15rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+html:not(.dark) .neu-form-container button[type="submit"]:hover {
+  background: linear-gradient(135deg, #0284c7 0%, #061E2B 100%) !important;
+  transform: translateY(-2px) !important;
+  box-shadow:
+    0 16px 32px -4px rgba(14, 116, 144, 0.45) !important;
+}
+
+html:not(.dark) .neu-form-container button[type="submit"]:active {
+  transform: translateY(0.5px) !important;
+}
+
+/* Mobile specific refinement */
+@media (max-width: 639px) {
+  .neu-form-container form {
+    gap: 1.25rem !important;
+  }
+}
+
+/* ========================================================
+   DARK / NIGHT MODE NEUMORPHIC FORM DESIGN OVERRIDES
+   ======================================================== */
+html.dark .neu-form-container,
+.dark .neu-form-container {
+  color: #f1f5f9;
+}
+
+/* Card Section Form */
+html.dark .neu-form-container .bg-white,
+.dark .neu-form-container .bg-white,
+html.dark .neu-form-container [class*="bg-white"],
+.dark .neu-form-container [class*="bg-white"],
+html.dark .neu-form-container div[class*="rounded-"][class*="border"],
+.dark .neu-form-container div[class*="rounded-"][class*="border"] {
+  background-color: #0d141e !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #f1f5f9 !important;
+}
+
+/* Garis pembatas section */
+html.dark .neu-form-container .border-b,
+.dark .neu-form-container .border-b,
+html.dark .neu-form-container div[class*="border-b"],
+.dark .neu-form-container div[class*="border-b"] {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Judul Section Form */
+html.dark .neu-form-container h2,
+.dark .neu-form-container h2,
+html.dark .neu-form-container h3,
+.dark .neu-form-container h3,
+html.dark .neu-form-container h4,
+.dark .neu-form-container h4 {
+  color: #ffffff !important;
+}
+
+/* Icon dalam section */
+html.dark .neu-form-container svg.text-primary,
+.dark .neu-form-container svg.text-primary,
+html.dark .neu-form-container .text-primary svg,
+.dark .neu-form-container .text-primary svg,
+html.dark .neu-form-container [class*="text-primary"] svg,
+.dark .neu-form-container [class*="text-primary"] svg {
+  color: #38bdf8 !important;
+}
+
+/* SEMUA Label Form */
+html.dark .neu-form-container label,
+.dark .neu-form-container label,
+html.dark .neu-form-container [data-slot="label"],
+.dark .neu-form-container [data-slot="label"],
+html.dark .neu-form-container .form-label,
+.dark .neu-form-container .form-label {
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+
+/* Label Aksen / Prioritas (misal: NIK, Keperluan) */
+html.dark .neu-form-container label[class*="text-primary"],
+.dark .neu-form-container label[class*="text-primary"],
+html.dark .neu-form-container label.text-primary,
+.dark .neu-form-container label.text-primary,
+html.dark .neu-form-container .text-primary > label,
+.dark .neu-form-container .text-primary > label {
+  color: #38bdf8 !important;
+}
+
+/* Label dengan varian teks slate/stone */
+html.dark .neu-form-container label[class*="text-slate-"],
+.dark .neu-form-container label[class*="text-slate-"],
+html.dark .neu-form-container label[class*="text-stone-"],
+.dark .neu-form-container label[class*="text-stone-"] {
+  color: #e2e8f0 !important;
+}
+
+/* Input, Textarea, dan Select */
+html.dark .neu-form-container input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+.dark .neu-form-container input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+html.dark .neu-form-container textarea,
+.dark .neu-form-container textarea,
+html.dark .neu-form-container select,
+.dark .neu-form-container select {
+  background-color: #080d14 !important;
+  box-shadow: 
+    inset 3px 3px 8px rgba(0, 0, 0, 0.85),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+
+/* Input Focus */
+html.dark .neu-form-container input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):focus,
+.dark .neu-form-container input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):focus,
+html.dark .neu-form-container textarea:focus,
+.dark .neu-form-container textarea:focus,
+html.dark .neu-form-container select:focus,
+.dark .neu-form-container select:focus {
+  box-shadow: 
+    inset 3px 3px 8px rgba(0, 0, 0, 0.85),
+    0 0 0 2px rgba(56, 189, 248, 0.4) !important;
+  border-color: #38bdf8 !important;
+  outline: none !important;
+}
+
+/* Placeholder */
+html.dark .neu-form-container input::placeholder,
+.dark .neu-form-container input::placeholder,
+html.dark .neu-form-container textarea::placeholder,
+.dark .neu-form-container textarea::placeholder {
+  color: #64748b !important;
+}
+
+/* Disabled Input */
+html.dark .neu-form-container input:disabled,
+.dark .neu-form-container input:disabled,
+html.dark .neu-form-container textarea:disabled,
+.dark .neu-form-container textarea:disabled,
+html.dark .neu-form-container select:disabled,
+.dark .neu-form-container select:disabled {
+  background-color: #05080c !important;
+  color: #94a3b8 !important;
+  opacity: 0.75 !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* Helper / Description Text */
+html.dark .neu-form-container .text-muted-foreground,
+.dark .neu-form-container .text-muted-foreground,
+html.dark .neu-form-container [data-description],
+.dark .neu-form-container [data-description],
+html.dark .neu-form-container p[class*="text-muted"],
+.dark .neu-form-container p[class*="text-muted"] {
+  color: #94a3b8 !important;
+}
+
+/* Area Unggah Berkas (Uploader) */
+html.dark .neu-form-container [class*="border-dashed"],
+.dark .neu-form-container [class*="border-dashed"] {
+  background-color: rgba(255, 255, 255, 0.02) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+html.dark .neu-form-container [class*="border-dashed"]:hover,
+.dark .neu-form-container [class*="border-dashed"]:hover {
+  border-color: rgba(56, 189, 248, 0.45) !important;
+}
+
+html.dark .neu-form-container [class*="border-dashed"] .bg-white,
+.dark .neu-form-container [class*="border-dashed"] .bg-white {
+  background-color: #080d14 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+html.dark .neu-form-container [class*="border-dashed"] svg,
+.dark .neu-form-container [class*="border-dashed"] svg {
+  color: #38bdf8 !important;
+}
+
+html.dark .neu-form-container [class*="border-dashed"] p,
+.dark .neu-form-container [class*="border-dashed"] p {
+  color: #cbd5e1 !important;
+}
+
+/* Tombol Submit */
+html.dark .neu-form-container button[type="submit"],
+.dark .neu-form-container button[type="submit"] {
+  background: linear-gradient(135deg, #0E7490, #061E2B) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(103, 232, 249, 0.35) !important;
+  box-shadow: 
+    0 10px 24px rgba(0, 0, 0, 0.7) !important;
+}
+
+html.dark .neu-form-container button[type="submit"]:hover,
+.dark .neu-form-container button[type="submit"]:hover {
+  background: linear-gradient(135deg, #0284c7, #0E7490) !important;
+  border-color: #38bdf8 !important;
+  color: #ffffff !important;
+  box-shadow: 
+    0 12px 28px rgba(0, 0, 0, 0.8),
+    0 0 16px rgba(56, 189, 248, 0.25) !important;
+}
+
+/* Mobile Navigation Sheet Close Button */
+[data-radix-portal] button:has(svg.lucide-x) {
+  background: #F3F7F9 !important;
+  box-shadow: 0 4px 12px rgba(6, 30, 43, 0.06) !important;
+  border: 1px solid rgba(203, 213, 225, 0.9) !important;
+  color: #061E2B !important;
+  border-radius: 9999px !important;
+  width: 2.25rem !important;
+  height: 2.25rem !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  top: 1rem !important;
+  right: 1rem !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  opacity: 1 !important;
+}
+
+[data-radix-portal] button:has(svg.lucide-x):hover {
+  transform: scale(1.08) !important;
+  background: #0E7490 !important;
+  border-color: #0E7490 !important;
+  color: #ffffff !important;
+}
+
+[data-radix-portal] button:has(svg.lucide-x):active {
+  transform: scale(0.95) !important;
+}
+
 
 
 @keyframes marquee {
@@ -115,27 +1056,14 @@ html {
 
 @supports (scrollbar-width: none) {
   .no-scrollbar {
-    scrollbar-width: none;
+    scrollbar-width: none;  /* Firefox */
   }
 }
 
-/* ============================================================
-   CUSTOM SCROLLBAR - Minimalist thin line, no native OS box
-   Works on Windows Chrome/Edge/Firefox
-   ============================================================ */
-
-/* Global: thin pill-line thumb, transparent/invisible track */
+/* Custom Thin Line Scrollbar (Ganti box scrollbar default menjadi garis tipis elegan) */
 ::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
-}
-
-::-webkit-scrollbar-track,
-::-webkit-scrollbar-track-piece,
-::-webkit-scrollbar-corner {
-  background: transparent;
-  border: none;
-  box-shadow: none;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-button {
@@ -144,41 +1072,3475 @@ html {
   height: 0;
 }
 
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.25);
   border-radius: 9999px;
-  border: none;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.6);
+  background: rgba(255, 255, 255, 0.5);
 }
 
-/* W3C Standard Scrollbar (Firefox, Chrome 121+, Edge 121+, Safari 17.4+) */
+/* Scrollbar untuk area terang / halaman utama */
+main::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.4);
+}
+
+main::-webkit-scrollbar-thumb:hover,
+body::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.6);
+}
+
+/* Support Firefox / modern standard thin scrollbar */
 @supports (scrollbar-width: thin) {
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
   }
 }
 
-/* Sidebar (bg-primary/dark-green) - hide native scrollbar completely (use no-scrollbar class) */
-[data-sidebar="content"],
-[data-sidebar="sidebar"] {
-  -ms-overflow-style: none;
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   Hero Section â€” Premium Micro-Animations
+   Seamless 8â€“10s loop, natural motion, no layout shift
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+/* Camera push-in: very slow 2â€“3% zoom (infinite alternate) */
+.hero-camera-push {
+  animation: heroZoomIn 10s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes heroZoomIn {
+  from { transform: scale(1); }
+  to   { transform: scale(1.03); }
+}
+
+/* Cloud drift (two speed variants) */
+.hero-cloud-drift {
+  animation: heroCloudDrift 22s ease-in-out infinite;
+  will-change: transform;
+}
+.hero-cloud-drift-reverse {
+  animation: heroCloudDrift 30s ease-in-out infinite reverse;
+  will-change: transform;
+}
+@keyframes heroCloudDrift {
+  0%, 100% { transform: translateX(0); }
+  50%      { transform: translateX(35px); }
+}
+
+/* Floating cards â€” 3 variants with staggered timing */
+.hero-float-a {
+  animation: heroFloatA 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+.hero-float-b {
+  animation: heroFloatB 5s ease-in-out infinite;
+  will-change: transform;
+}
+.hero-float-c {
+  animation: heroFloatC 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+.hero-float-d {
+  animation: heroFloatD 4.6s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes heroFloatA {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+@keyframes heroFloatB {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-7px); }
+}
+@keyframes heroFloatC {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-13px); }
+}
+@keyframes heroFloatD {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+/* Button light-sweep */
+.hero-btn-sweep {
+  position: relative;
+  overflow: hidden;
+}
+.hero-btn-sweep::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 65%
+  );
+  transform: translateX(-100%);
+  animation: heroSweep 8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes heroSweep {
+  0%, 70% { transform: translateX(-100%); }
+  100%    { transform: translateX(250%); }
+}
+
+/* â”€â”€ Hero Mascot Character â€” smooth natural breathing & floating animation â”€â”€ */
+.hero-mascot-anim {
+  animation: heroMascotFloat 6.5s ease-in-out infinite;
+  will-change: transform, filter;
+  transform-origin: bottom center;
+}
+
+@keyframes heroMascotFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+    filter: drop-shadow(0 20px 35px rgba(0, 0, 0, 0.18));
+  }
+  35% {
+    transform: translateY(-9px) rotate(0.45deg) scale(1.008);
+    filter: drop-shadow(0 30px 48px rgba(0, 0, 0, 0.22));
+  }
+  70% {
+    transform: translateY(-4px) rotate(-0.35deg) scale(1.004);
+    filter: drop-shadow(0 24px 38px rgba(0, 0, 0, 0.19));
+  }
+}
+
+/* Tablet screen gentle glow pulse (Warm Amber) */
+.hero-tablet-shine {
+  position: absolute;
+  top: 36%;
+  left: 54%;
+  width: 130px;
+  height: 85px;
+  border-radius: 16px;
+  background: radial-gradient(circle, rgba(229, 161, 37, 0.4) 0%, rgba(194, 94, 52, 0.15) 45%, transparent 70%);
+  filter: blur(12px);
+  pointer-events: none;
+  animation: tabletScreenPulse 3.5s ease-in-out infinite;
+}
+
+@keyframes tabletScreenPulse {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.08);
+  }
+}
+
+/* ========================================================
+   HIDE SCROLLBAR UTILITIES (Keep scrolling functional)
+   ======================================================== */
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar,
+[data-sidebar="content"]::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.no-scrollbar,
+.scrollbar-none,
+[data-sidebar="content"] {
+  -ms-overflow-style: none !important; /* IE and Edge */
 }
 
 @supports (scrollbar-width: none) {
-  [data-sidebar="content"],
-  [data-sidebar="sidebar"] {
-    scrollbar-width: none;
+  .no-scrollbar,
+  .scrollbar-none,
+  [data-sidebar="content"] {
+    scrollbar-width: none !important;
   }
 }
 
-[data-sidebar="content"]::-webkit-scrollbar,
-[data-sidebar="sidebar"]::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
+/* ========================================================
+   GLOBAL NIGHT MODE / DARK THEME SYSTEM OVERRIDES
+   ======================================================== */
+.dark,
+.dark body {
+  background-color: #070b10 !important;
+  color: #f1f5f9 !important;
 }
+
+/* Background canvas / beige override across all sections */
+.dark section,
+.dark main,
+.dark .neu-canvas {
+  background-color: #070b10 !important;
+}
+
+/* Headings in Dark Mode */
+.dark h1,
+.dark h2,
+.dark h3,
+.dark h4,
+.dark h5,
+.dark h6 {
+  color: #ffffff !important;
+}
+
+/* Dark text turned crisp light in Dark Mode */
+.dark .text-slate-950,
+.dark .text-slate-900,
+.dark .text-slate-800,
+.dark .text-stone-900,
+.dark .text-stone-800 {
+  color: #f8fafc !important;
+}
+
+.dark .text-slate-700,
+.dark .text-slate-600,
+.dark .text-stone-700,
+.dark .text-stone-600 {
+  color: #cbd5e1 !important;
+}
+
+.dark .text-slate-500,
+.dark .text-slate-400,
+.dark .text-stone-500,
+.dark .text-stone-400 {
+  color: #94a3b8 !important;
+}
+
+/* Dark emerald & green accents adapted for dark mode */
+.dark .text-emerald-950,
+.dark .text-emerald-900,
+.dark .text-emerald-800,
+.dark .text-emerald-700 {
+  color: #a7f3d0 !important;
+}
+
+/* Green olive accents turned lime neon in dark mode */
+.dark [class*="text-[#4c5b08]"],
+.dark [class*="text-[#506008]"],
+.dark [class*="text-[#384405]"] {
+  color: #d4e157 !important;
+}
+
+.dark [class*="border-[#4c5b08]"],
+.dark [class*="border-[#506008]"] {
+  border-color: #d4e157 !important;
+}
+
+/* Yellow / Amber Callouts in Dark Mode */
+.dark [class*="bg-amber-50"],
+.dark [class*="bg-yellow-50"] {
+  background-color: rgba(245, 158, 11, 0.12) !important;
+  border-color: rgba(245, 158, 11, 0.25) !important;
+}
+
+.dark [class*="text-amber-900"],
+.dark [class*="text-amber-800"] {
+  color: #fde68a !important;
+}
+
+/* Lime Highlight Pills & Quotes in Dark Mode */
+.dark [class*="bg-[#d4e157]/15"],
+.dark [class*="bg-[#d4e157]/20"],
+.dark [class*="bg-[#d4e157]/10"] {
+  background-color: rgba(212, 225, 87, 0.12) !important;
+}
+
+/* Prose Rich Text in Dark Mode */
+.dark .prose {
+  color: #cbd5e1 !important;
+}
+.dark .prose p,
+.dark .prose li,
+.dark .prose span {
+  color: #cbd5e1 !important;
+}
+.dark .prose strong,
+.dark .prose b,
+.dark .prose h1,
+.dark .prose h2,
+.dark .prose h3,
+.dark .prose h4 {
+  color: #ffffff !important;
+}
+
+/* Borders in Dark Mode */
+.dark [class*="border-stone-300"],
+.dark [class*="border-stone-200"],
+.dark [class*="border-slate-300"],
+.dark [class*="border-slate-200"],
+.dark [class*="border-slate-100"] {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Convert solid white & light cards to sleek dark slate in Dark Mode */
+.dark .bg-white {
+  background-color: #0d141e !important;
+  background-image: none !important;
+}
+
+.dark .bg-stone-50,
+.dark .bg-slate-50 {
+  background-color: #080d14 !important;
+  background-image: none !important;
+}
+
+.dark [class*="bg-stone-50/"],
+.dark [class*="bg-slate-50/"] {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+}
+
+/* Recessed Image Wells & Backgrounds */
+.dark .bg-slate-200,
+.dark .bg-slate-100,
+.dark .bg-stone-200,
+.dark .bg-stone-100 {
+  background-color: #111827 !important;
+}
+
+/* Neumorphic Cards & Components in Dark Mode */
+.dark .neu-inset {
+  background: #05080c !important;
+  box-shadow: 
+    inset 4px 4px 10px rgba(0, 0, 0, 0.85),
+    inset -3px -3px 8px rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+.dark .neu-flat {
+  background: #0d141e !important;
+  box-shadow: 
+    6px 6px 16px rgba(0, 0, 0, 0.7),
+    -4px -4px 12px rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-convex {
+  background: linear-gradient(145deg, #131d2a, #0b1118) !important;
+  box-shadow: 
+    8px 8px 18px rgba(0, 0, 0, 0.7),
+    -5px -5px 14px rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-card-elevated {
+  background: linear-gradient(145deg, #131c27, #0a0f16) !important;
+  box-shadow: 
+    10px 10px 26px rgba(0, 0, 0, 0.75),
+    -6px -6px 18px rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-pill {
+  background: #0d141e !important;
+  box-shadow: 
+    inset 2px 2px 5px rgba(0, 0, 0, 0.6),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #d4e157 !important;
+}
+
+.dark .neu-btn {
+  background: linear-gradient(145deg, #1e2633, #111722) !important;
+  box-shadow: 
+    5px 5px 12px rgba(0, 0, 0, 0.6),
+    -3px -3px 8px rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-btn:hover {
+  background: linear-gradient(145deg, #273142, #161e2c) !important;
+  box-shadow: 
+    7px 7px 16px rgba(0, 0, 0, 0.7),
+    -4px -4px 10px rgba(255, 255, 255, 0.07) !important;
+  color: #ffffff !important;
+}
+
+.dark .glass-card {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  background-color: rgba(13, 20, 30, 0.88) !important;
+  color: #f1f5f9 !important;
+}
+
+/* Smooth transition when toggling */
+html,
+body,
+section {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* ========================================================
+   PANEL MANAJEMEN & ADMIN DARK MODE SYSTEM OVERRIDES
+   ======================================================== */
+
+/* 1. Main Canvas & Background Kanvas Panel */
+.dark .neu-canvas,
+.dark [class*="bg-[#ECE8E1]"],
+.dark .bg-\[\#ECE8E1\] {
+  background-color: #070b10 !important;
+  background-image: none !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* 2. Kartu Dashboard Manajemen & Admin (neu-dashboard-card) */
+.dark .neu-dashboard-card,
+html.dark .neu-dashboard-card {
+  background: linear-gradient(145deg, #0e1520, #080d14) !important;
+  box-shadow: 
+    8px 8px 22px rgba(0, 0, 0, 0.75),
+    -4px -4px 14px rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark .neu-dashboard-card:hover,
+html.dark .neu-dashboard-card:hover {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* Bayangan Neumorphic Terang di-override ke bayangan gelap lembut */
+.dark [class*="#c8c4be"] {
+  box-shadow: 
+    5px 5px 15px rgba(0, 0, 0, 0.7),
+    -3px -3px 10px rgba(255, 255, 255, 0.02) !important;
+}
+
+/* 3. Card Elements & Headers */
+.dark [data-slot="card"],
+.dark .card,
+.dark [class*="rounded-3xl"][class*="border"],
+.dark [class*="rounded-\[2.5rem\]"][class*="border"],
+.dark [class*="rounded-\[24px\]"][class*="border"],
+.dark [class*="rounded-\[22px\]"][class*="border"] {
+  background-color: #0d141e !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #f1f5f9 !important;
+}
+
+.dark [data-slot="card-header"],
+.dark [data-slot="card-footer"] {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.dark [data-slot="card-title"] {
+  color: #ffffff !important;
+}
+
+.dark [data-slot="card-description"] {
+  color: #94a3b8 !important;
+}
+
+/* 4. Tabs Navigasi Manajemen / Admin */
+.dark [role="tablist"],
+.dark [data-slot="tabs-list"],
+.dark .tabs-list {
+  background-color: #0b1118 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: inset 2px 2px 6px rgba(0, 0, 0, 0.8) !important;
+}
+
+.dark [role="tab"],
+.dark [data-slot="tabs-trigger"],
+.dark .tabs-trigger {
+  color: #94a3b8 !important;
+}
+
+.dark [role="tab"]:hover,
+.dark [data-slot="tabs-trigger"]:hover {
+  color: #ffffff !important;
+}
+
+.dark [role="tab"][data-state="active"],
+.dark [data-slot="tabs-trigger"][data-state="active"],
+.dark [data-state="active"][class*="data-[state=active]:bg-[#ECE8E1]"] {
+  background-color: #121c28 !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  box-shadow: 
+    4px 4px 12px rgba(0, 0, 0, 0.65),
+    -2px -2px 8px rgba(255, 255, 255, 0.04) !important;
+}
+
+/* 5. Tabel Data Manajemen & Admin */
+.dark table {
+  color: #cbd5e1 !important;
+}
+
+.dark thead,
+.dark thead tr,
+.dark th,
+.dark [data-slot="table-head"] {
+  background-color: #0b1118 !important;
+  color: #94a3b8 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.dark tbody tr,
+.dark [data-slot="table-row"] {
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+.dark tbody tr:hover,
+.dark [data-slot="table-row"]:hover {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+}
+
+.dark td,
+.dark [data-slot="table-cell"] {
+  color: #e2e8f0 !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+.dark td .text-slate-900,
+.dark td .text-slate-800,
+.dark td .text-slate-700 {
+  color: #ffffff !important;
+}
+
+.dark td .text-slate-600,
+.dark td .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+/* 6. Form Inputs & Selects di Seluruh Panel */
+.dark input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.dark textarea,
+.dark select,
+.dark [data-slot="input"],
+.dark [data-slot="textarea"],
+.dark [data-slot="select-trigger"] {
+  background-color: #080d14 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+  box-shadow: inset 2px 2px 6px rgba(0, 0, 0, 0.8) !important;
+}
+
+.dark input:focus,
+.dark textarea:focus,
+.dark select:focus,
+.dark [data-slot="input"]:focus,
+.dark [data-slot="select-trigger"]:focus {
+  border-color: #d4e157 !important;
+  box-shadow: 
+    inset 2px 2px 6px rgba(0, 0, 0, 0.8),
+    0 0 0 2px rgba(212, 225, 87, 0.35) !important;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #64748b !important;
+}
+
+.dark label,
+.dark [data-slot="label"] {
+  color: #f1f5f9 !important;
+}
+
+/* 7. Dialog, Modal, & Alert Dialog */
+.dark [role="dialog"],
+.dark [data-slot="dialog-content"],
+.dark [data-slot="alert-dialog-content"] {
+  background-color: #0d141e !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #f1f5f9 !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9) !important;
+}
+
+.dark [data-slot="dialog-title"],
+.dark [data-slot="alert-dialog-title"] {
+  color: #ffffff !important;
+}
+
+.dark [data-slot="dialog-description"],
+.dark [data-slot="alert-dialog-description"] {
+  color: #94a3b8 !important;
+}
+
+/* 8. Dropdown Menu, Popovers, & Select Options */
+.dark [data-slot="dropdown-menu-content"],
+.dark [data-slot="popover-content"],
+.dark [data-slot="select-content"] {
+  background-color: #0d141e !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #f1f5f9 !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.85) !important;
+}
+
+.dark [data-slot="dropdown-menu-item"]:hover,
+.dark [data-slot="select-item"]:hover,
+.dark [data-slot="dropdown-menu-item"]:focus,
+.dark [data-slot="select-item"]:focus {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+}
+
+.dark [data-slot="dropdown-menu-separator"] {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* 9. Tombol Aksi Panel & Kartu Neumorphic (Manajemen & Absensi) */
+.dark button[class*="ECE8E1"],
+.dark a[class*="ECE8E1"],
+.dark div[class*="ECE8E1"] {
+  background: #0d141e !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 
+    4px 4px 12px rgba(0, 0, 0, 0.6),
+    -2px -2px 8px rgba(255, 255, 255, 0.03) !important;
+}
+
+.dark button[class*="ECE8E1"]:hover,
+.dark a[class*="ECE8E1"]:hover {
+  background: linear-gradient(145deg, #1e2a3b, #101822) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.dark div[class*="c8c4be"],
+.dark input[class*="c8c4be"] {
+  background: #070b10 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+  box-shadow: 
+    inset 2px 2px 6px rgba(0, 0, 0, 0.8),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.03) !important;
+}
+
+/* 9b. Absensi Table & Card Dark Mode Overrides */
+.dark table thead tr {
+  background-color: #070b10 !important;
+}
+.dark table tbody tr {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+.dark table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+}
+.dark table td {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #cbd5e1 !important;
+}
+.dark table td .text-slate-900 {
+  color: #ffffff !important;
+}
+.dark table td .text-slate-500,
+.dark table td .text-slate-600 {
+  color: #94a3b8 !important;
+}
+
+/* 10. Inset Elements & Icon Wells */
+.dark .neu-inset,
+.dark [class*="neu-inset"] {
+  background: #05080c !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 
+    inset 3px 3px 8px rgba(0, 0, 0, 0.85),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.03) !important;
+  color: #38bdf8 !important;
+}
+
+.dark .neu-inset svg {
+  color: #38bdf8 !important;
+}
+
+/* 11. Badges & Status Pills */
+.dark .neu-pill-elevated {
+  background: linear-gradient(145deg, #16202c, #0d141e) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #f1f5f9 !important;
+}
+
+/* 12. Border Dividers across Pages */
+.dark .divide-slate-200,
+.dark .divide-slate-100,
+.dark .divide-stone-200,
+.dark .divide-stone-100,
+.dark [class*="divide-black"] {
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* 13. Skeleton Loaders in Dark Mode */
+.dark [data-slot="skeleton"],
+.dark .animate-pulse {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+
+/* ========================================================
+   SYSTEM-WIDE CORPORATE PRESENTATION DECK HARMONIZATION
+   Unifies all inner public pages, admin panels, manajemen panels,
+   modals, tabs, cards, buttons & motion transitions
+   ======================================================== */
+
+/* 1. Convert legacy warm porcelain (#ECE8E1 / #FAF8F5) in Light Mode to Crisp Pure White / Soft Ice-Cyan */
+html:not(.dark) .bg-\[\#ECE8E1\],
+html:not(.dark) main[class*="bg-[#ECE8E1]"],
+html:not(.dark) section[class*="bg-[#ECE8E1]"],
+html:not(.dark) div.min-h-screen[class*="bg-[#ECE8E1]"] {
+  background-color: #FFFFFF !important;
+}
+
+html:not(.dark) div:not(.min-h-screen)[class*="bg-[#ECE8E1]"],
+html:not(.dark) [class*="bg-[#FAF8F5]"] {
+  background-color: #F3F7F9 !important;
+}
+
+html:not(.dark) button[class*="bg-[#ECE8E1]"],
+html:not(.dark) a[class*="bg-[#ECE8E1]"] {
+  background-color: #FFFFFF !important;
+  border: 1px solid rgba(203, 213, 225, 0.88) !important;
+  color: #061E2B !important;
+  box-shadow: 0 4px 14px rgba(6, 30, 43, 0.05) !important;
+}
+
+html:not(.dark) button[class*="bg-[#ECE8E1]"]:hover,
+html:not(.dark) a[class*="bg-[#ECE8E1]"]:hover {
+  background-color: #EBF5F8 !important;
+  border-color: rgba(14, 116, 144, 0.35) !important;
+  color: #0E7490 !important;
+}
+
+/* 2. Harmonize legacy warm clay neumorphic shadows (#c8c4be) to crisp architectural slate-ocean shadows */
+html:not(.dark) [class*="#c8c4be"] {
+  box-shadow:
+    0 10px 28px -6px rgba(6, 30, 43, 0.065),
+    0 2px 6px rgba(6, 30, 43, 0.03) !important;
+  border-color: rgba(203, 213, 225, 0.82) !important;
+}
+
+html:not(.dark) [class*="inset_"][class*="#c8c4be"] {
+  background-color: #EBF5F8 !important;
+  box-shadow: inset 0 2px 4px rgba(6, 30, 43, 0.045) !important;
+  border-color: rgba(186, 230, 253, 0.72) !important;
+}
+
+/* 3. Harmonize legacy lime (#d4e157 / #4c5b08) accents to Ocean Teal (#0E7490) & Luminous Cyan (#38bdf8) */
+html:not(.dark) [class*="text-[#d4e157]"],
+html:not(.dark) [class*="text-[#4c5b08]"],
+html:not(.dark) [class*="text-[#506008]"],
+html:not(.dark) [class*="text-[#384405]"] {
+  color: #0E7490 !important;
+}
+
+/* Inside dark cards / dark banners in light mode, keep accent luminous ice-cyan */
+.neu-card-elevated-dark [class*="text-[#d4e157]"],
+[class*="bg-slate-900"] [class*="text-[#d4e157]"],
+[class*="bg-[#070b10]"] [class*="text-[#d4e157]"],
+[class*="bg-[#061E2B]"] [class*="text-[#d4e157]"],
+.dark [class*="text-[#d4e157]"] {
+  color: #38bdf8 !important;
+}
+
+[class*="bg-[#d4e157]"] {
+  background-color: #0E7490 !important;
+  color: #ffffff !important;
+}
+
+[class*="bg-[#d4e157]/" ] {
+  background-color: rgba(14, 116, 144, 0.14) !important;
+}
+
+[class*="border-[#d4e157]"] {
+  border-color: rgba(14, 116, 144, 0.45) !important;
+}
+
+.dark [class*="border-[#d4e157]"] {
+  border-color: rgba(56, 189, 248, 0.45) !important;
+}
+
+/* 4. Harmonize Tabs across Public Inner Pages, Admin, and Manajemen */
+html:not(.dark) [role="tablist"] {
+  background-color: #EBF5F8 !important;
+  border: 1px solid rgba(186, 230, 253, 0.75) !important;
+  box-shadow: inset 0 2px 4px rgba(6, 30, 43, 0.04) !important;
+}
+
+html:not(.dark) [role="tab"][data-state="active"] {
+  background-color: #FFFFFF !important;
+  color: #061E2B !important;
+  border-color: rgba(14, 116, 144, 0.25) !important;
+  box-shadow: 0 4px 14px rgba(6, 30, 43, 0.08) !important;
+}
+
+/* 5. Smooth Page & Tab Transition Motion (Matching Landing Page Exponential Ease-Out) */
+@keyframes presentationSheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+[role="tabpanel"][data-state="active"],
+main > div > section {
+  animation: presentationSheetIn 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 6. WCAG AA Color Contrast Enforcement (Guarantees >= 4.5:1 contrast ratio on Light & Ice-Cyan surfaces) */
+html:not(.dark) .text-slate-500 {
+  color: #475569 !important;
+}
+
+html:not(.dark) [class*="bg-[#EBF5F8]"][class*="text-[#0E7490]"],
+html:not(.dark) [class*="bg-[#EBF5F8]"] [class*="text-[#0E7490]"] {
+  color: #08586E !important;
+}
+
+/* ============================================================================
+   7. ARCHITECTURAL DARK LUXURY EDITORIAL SYSTEM (.landing-luxe)
+   3-Layer Design Tokens (Primitive -> Semantic -> Component) scoped strictly
+   to the Landing Page so /admin/* and /manajemen/* remain untouched.
+   ============================================================================ */
+.landing-luxe {
+  /* Primitive */
+  --luxe-obsidian: #111211;
+  --luxe-obsidian-deep: #0b0c0b;
+  --luxe-graphite: #1b1c1b;
+  --luxe-graphite-soft: #242524;
+  --luxe-stone-mid: #868681;
+  --luxe-stone-light: #dfdfd9;
+  --luxe-alabaster: #f2f2ee;
+  --luxe-sand: #b09582;
+  --luxe-sand-hover: #c1a693;
+  --luxe-amber-glow: rgba(217, 155, 102, 0.22);
+
+  /* Semantic */
+  --luxe-text-on-dark: #ffffff;
+  --luxe-text-muted-dark: #9c9d97;
+  --luxe-text-on-light: #141514;
+  --luxe-text-muted-light: #5c5d58;
+  --luxe-border-dark: rgba(255, 255, 255, 0.09);
+  --luxe-border-light: rgba(20, 21, 20, 0.09);
+
+  background-color: var(--luxe-obsidian-deep);
+  color: var(--luxe-text-on-dark);
+}
+
+/* Concentric warm sand arcs matching the reference accent bento card */
+.luxe-sand-card {
+  background-color: var(--luxe-sand);
+  background-image:
+    radial-gradient(circle at 82% 88%, rgba(255, 255, 255, 0.16) 0 26%, transparent 26.5%),
+    radial-gradient(circle at 82% 88%, rgba(255, 255, 255, 0.09) 0 48%, transparent 48.5%),
+    radial-gradient(circle at 82% 88%, rgba(255, 255, 255, 0.05) 0 70%, transparent 70.5%);
+}
+
+/* Monumental Hero Display Text with subtle bottom depth fade */
+.luxe-hero-wordmark {
+  background: linear-gradient(180deg, #ffffff 30%, rgba(255, 255, 255, 0.88) 72%, rgba(255, 255, 255, 0.16) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Floating Glass Bar matching reference top bar */
+.luxe-glass-bar {
+  background: rgba(22, 23, 22, 0.52);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.luxe-glass-bar-scrolled {
+  background: rgba(17, 18, 17, 0.84);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.65);
+}
+
+/* ============================================================================
+   8. CLEAN MODERN CRISP LIGHT EDITORIAL SYSTEM (.landing-wander)
+   Terinspirasi referensi WANDER.ph: Pure White + Soft Mist #F1F2F6 +
+   Deep Midnight Navy #1D293F + Muted Steel Slate #8E9BB0 + Natural Village Photos
+   ============================================================================ */
+.landing-wander {
+  --wander-bg: #ffffff;
+  --wander-mist: #f1f2f6;
+  --wander-navy: #1d293f;
+  --wander-navy-hover: #2a3b59;
+  --wander-slate: #8e9bb0;
+  --wander-slate-dark: #7d8ba3;
+  --wander-ink: #182235;
+  --wander-muted: #5a6577;
+  --wander-border: #e5e8ef;
+
+  background-color: var(--wander-bg);
+  color: var(--wander-ink);
+}
+
+/* ============================================================================
+   9. DUAL-MODE ROYAL BLUE · WARM BEIGE · POWDER BLUE EDITORIAL SYSTEM
+   Mengadaptasi arsitektur penuh WebGintungreja Fix (.landing-valen & .valen-subpage)
+   ke palet 3 warna resmi Desa Pangawaren:
+   - Warm Beige  : #F5EFE6 (kanvas light), #FCF9F4 (kartu), #EFE7DA (sunken/alt),
+                   #DFC9A8 / #EFE0C8 (aksen hangat di atas gelap)
+   - Royal Blue  : #0F2147 (deep navy), #162C5B / #1B3468 (mid navy),
+                   #3B5075 (ink sekunder light), #1E40AF (aksen utama light)
+   - Powder Blue : #E4EFF8 (tint lembut light), #B4D2EA / #7FB3E3 (aksen dark),
+                   #D2E4F4 / #B4D2EA (ink sekunder dark)
+   ============================================================================ */
+html:has(.landing-valen),
+html:has(.landing-valen) body,
+html:has(.valen-subpage),
+html:has(.valen-subpage) body {
+  background-color: #f5efe6 !important;
+  color: #0f2147;
+  color-scheme: light;
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow-x: clip !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+html.dark:has(.landing-valen),
+html.dark:has(.landing-valen) body,
+html.dark:has(.valen-subpage),
+html.dark:has(.valen-subpage) body {
+  background-color: #0f2147 !important;
+  color: #f5efe6;
+  color-scheme: dark;
+}
+
+html:has(.landing-valen)::-webkit-scrollbar,
+html:has(.landing-valen) body::-webkit-scrollbar,
+html:has(.valen-subpage)::-webkit-scrollbar,
+html:has(.valen-subpage) body::-webkit-scrollbar {
+  width: 0px !important;
+  height: 0px !important;
+  display: none !important;
+}
+
+.landing-valen {
+  --wb-canvas: #f5efe6;
+  --wb-sand: #efe7da;
+  --wb-card: #fcf9f4;
+  --wb-accent: #dfc9a8;
+  --wb-accent-soft: #efe0c8;
+  --rb-deep: #0f2147;
+  --rb-surface: #162c5b;
+  --rb-mid: #1b3468;
+  --rb-primary: #1e40af;
+  --rb-primary-hover: #0f2147;
+  --rb-muted: #3b5075;
+  --pb-mist: #e4eff8;
+  --pb-soft: #b4d2ea;
+  --pb-sky: #7fb3e3;
+  --pb-muted: #d2e4f4;
+
+  --valen-forest-deep: #0f2147;
+  --valen-forest: #162c5b;
+  --valen-forest-mid: #1b3468;
+  --valen-royal-cta: #1e40af;
+  --valen-surface: rgba(255, 255, 255, 0.04);
+  --valen-border: rgba(180, 210, 234, 0.18);
+  --valen-brass: #dfc9a8;
+  --valen-brass-soft: rgba(180, 210, 234, 0.22);
+  --valen-ivory: #f5efe6;
+  --valen-muted: #d2e4f4;
+
+  background-color: #f5efe6;
+  color: #0f2147;
+}
+
+html.dark .landing-valen {
+  background-color: #0f2147;
+  color: #f5efe6;
+}
+
+/* Giant Warm Beige & Powder Blue Metallic Wordmark in Royal Blue Footer */
+.valen-gold-wordmark {
+  background: radial-gradient(
+    ellipse 50% 95% at 50% 85%,
+    #fcf9f4 0%,
+    #dfc9a8 36%,
+    #b4d2ea 70%,
+    rgba(180, 210, 234, 0.24) 100%
+  ) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+
+/* Cursor-tracking radial spotlight on cards (0 React re-renders) */
+.valen-spotlight-card {
+  position: relative;
+  overflow: hidden;
+  --spot-x: 50%;
+  --spot-y: 50%;
+}
+
+.valen-spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  background: radial-gradient(
+    420px circle at var(--spot-x) var(--spot-y),
+    rgba(30, 64, 175, 0.09),
+    transparent 65%
+  );
+  z-index: 0;
+}
+
+html.dark .valen-spotlight-card::before {
+  background: radial-gradient(
+    420px circle at var(--spot-x) var(--spot-y),
+    rgba(180, 210, 234, 0.14),
+    transparent 65%
+  );
+}
+
+.valen-spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* Tactile underline draw left-to-right for editorial links */
+.valen-link-draw {
+  position: relative;
+}
+
+.valen-link-draw::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background-color: #1e40af;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.dark .valen-link-draw::after {
+  background-color: #b4d2ea;
+}
+
+.valen-link-draw:hover::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Floating Architectural Glass Navbar Bar (Royal Navy + Powder Blue hairline) */
+.valen-glass-bar {
+  background: rgba(15, 33, 71, 0.58);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(180, 210, 234, 0.20);
+}
+
+.valen-glass-bar-scrolled {
+  background: rgba(15, 33, 71, 0.90);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(180, 210, 234, 0.26);
+  box-shadow: 0 20px 50px -20px rgba(4, 10, 26, 0.72);
+}
+
+/* Smooth Editorial Marquee (60fps GPU translate3d) */
+@keyframes valen-marquee {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.valen-marquee-track {
+  animation: valen-marquee 34s linear infinite;
+  will-change: transform;
+}
+
+@keyframes valen-marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+.valen-marquee-track-right {
+  animation: valen-marquee-right 38s linear infinite;
+  will-change: transform;
+}
+
+/* ============================================================================
+   10. UNIFIED DUAL-MODE SUBPAGE SYSTEM (.valen-subpage)
+   Default Light Mode: Warm Beige (#F5EFE6), Card (#FCF9F4), Alt (#EFE7DA),
+                       Royal Blue Ink (#0F2147 / #3B5075), CTA (#1E40AF),
+                       Powder Blue Tint (#E4EFF8)
+   Dark Mode (.dark) : Deep Royal Navy (#0F2147), Card (#162C5B),
+                       Warm Beige Ink (#F5EFE6), Powder Blue Accent (#B4D2EA)
+   ============================================================================ */
+.valen-subpage {
+  --background: 36 44% 93%;
+  --foreground: 221 65% 17%;
+  --card: 38 50% 97%;
+  --card-foreground: 221 65% 17%;
+  --popover: 38 50% 97%;
+  --popover-foreground: 221 65% 17%;
+  --primary: 224 71% 40%;
+  --primary-foreground: 36 44% 93%;
+  --secondary: 207 58% 93%;
+  --secondary-foreground: 221 65% 17%;
+  --muted: 37 33% 90%;
+  --muted-foreground: 218 33% 35%;
+  --accent: 207 58% 93%;
+  --accent-foreground: 221 65% 17%;
+  --border: 221 30% 82%;
+  --input: 221 26% 80%;
+  --ring: 224 71% 40%;
+
+  background-color: #f5efe6 !important;
+  color: #0f2147 !important;
+  color-scheme: light;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+html.dark .valen-subpage {
+  --background: 221 65% 17%;
+  --foreground: 36 44% 93%;
+  --card: 221 61% 22%;
+  --card-foreground: 36 44% 93%;
+  --popover: 221 61% 20%;
+  --popover-foreground: 36 44% 93%;
+  --primary: 207 56% 81%;
+  --primary-foreground: 221 65% 17%;
+  --secondary: 220 57% 25%;
+  --secondary-foreground: 36 44% 93%;
+  --muted: 221 48% 23%;
+  --muted-foreground: 208 55% 89%;
+  --accent: 207 56% 81%;
+  --accent-foreground: 221 65% 17%;
+  --border: 207 40% 35%;
+  --input: 207 40% 32%;
+  --ring: 207 56% 81%;
+
+  background-color: #0f2147 !important;
+  color: #f5efe6 !important;
+  color-scheme: dark;
+}
+
+/* Dark mode subpage legacy card overrides */
+html.dark .valen-subpage :is(
+  .bg-white,
+  .bg-white\/95,
+  .bg-white\/90,
+  .bg-white\/85,
+  .bg-white\/80,
+  .bg-white\/70,
+  .bg-slate-50,
+  .bg-slate-50\/80,
+  .bg-slate-50\/70,
+  .bg-stone-50,
+  .bg-stone-100,
+  .bg-\[\#FFFFFF\],
+  .bg-\[\#ffffff\],
+  .bg-\[\#FCF9F4\],
+  .bg-\[\#F5EFE6\],
+  .bg-\[\#EFE7DA\],
+  .bg-\[\#ECE8E1\],
+  .bg-\[\#FAF8F5\],
+  .bg-\[\#F2EAE0\],
+  .bg-\[\#F4F8FA\],
+  .bg-\[\#EEF5F8\],
+  .bg-\[\#F3F7F9\],
+  .bg-\[\#EBF5F8\],
+  .bg-\[\#f8f6f2\],
+  .neu-card-elevated,
+  .neu-card
+):not(button):not(a):not([data-light-btn="true"]):not([aria-hidden="true"]):not(.pointer-events-none) {
+  background-color: rgba(22, 44, 91, 0.88) !important;
+  background-image: none !important;
+  border-color: rgba(180, 210, 234, 0.18) !important;
+  box-shadow: 0 18px 42px -20px rgba(4, 10, 26, 0.62) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+html.dark .valen-subpage :is(
+  .neu-inset,
+  .bg-slate-100,
+  .bg-slate-100\/80,
+  .bg-slate-200,
+  .bg-slate-200\/80,
+  .bg-stone-200,
+  .bg-stone-200\/80,
+  .bg-gray-50,
+  .bg-gray-100,
+  .bg-emerald-50,
+  .bg-emerald-100,
+  .bg-teal-50,
+  .bg-teal-100,
+  .bg-sky-50,
+  .bg-sky-100,
+  .bg-blue-50,
+  .bg-blue-100,
+  .bg-indigo-50,
+  .bg-indigo-100,
+  .bg-cyan-50,
+  .bg-cyan-100,
+  .bg-amber-50,
+  .bg-amber-100,
+  .bg-\[\#E4EFF8\]
+):not(button):not(a):not([aria-hidden="true"]):not(.pointer-events-none) {
+  background-color: rgba(27, 52, 104, 0.68) !important;
+  background-image: none !important;
+  border-color: rgba(180, 210, 234, 0.18) !important;
+  box-shadow: none !important;
+}
+
+html.dark .valen-subpage :is(.bg-\[\#0B1C2D\], .bg-slate-900, .bg-slate-800, .bg-\[\#0B192C\], .bg-\[\#102442\], .bg-\[\#132642\], .bg-\[\#162C4E\], .bg-\[\#0E1612\], .bg-\[\#121D18\], .bg-\[\#14201B\]) {
+  background-color: #162c5b !important;
+  border-color: rgba(180, 210, 234, 0.18) !important;
+}
+
+html.dark .valen-subpage :is(.neu-pill, .neu-pill-elevated, .neu-convex, .neu-btn-circle) {
+  background-color: rgba(180, 210, 234, 0.14) !important;
+  background-image: none !important;
+  border: 1px solid rgba(180, 210, 234, 0.35) !important;
+  color: #dfc9a8 !important;
+  box-shadow: none !important;
+}
+
+html.dark .valen-subpage :is(.neu-btn, .neu-btn-dark, .neu-btn-primary) {
+  background-color: rgba(180, 210, 234, 0.12) !important;
+  background-image: none !important;
+  border: 1px solid rgba(180, 210, 234, 0.28) !important;
+  color: #f5efe6 !important;
+  box-shadow: none !important;
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+html.dark .valen-subpage :is(.neu-btn-primary, .neu-btn-dark, .neu-btn):hover {
+  background-color: #b4d2ea !important;
+  border-color: #b4d2ea !important;
+  color: #0f2147 !important;
+  transform: translateY(-1px);
+}
+
+html.dark .valen-subpage :is(
+  .text-slate-950,
+  .text-slate-900,
+  .text-slate-800,
+  .text-gray-900,
+  .text-gray-800,
+  .text-stone-900,
+  .text-stone-800,
+  .text-stone-700,
+  .text-\[\#0F2147\],
+  .text-\[\#0B192C\],
+  .text-\[\#04151F\],
+  .text-\[\#0f172a\],
+  .text-\[\#061E2B\]
+):not(.bg-\[\#F5EFE6\]):not(.bg-\[\#F6EFE4\]):not(.bg-\[\#FCF9F4\]):not(.bg-\[\#FAF6EE\]):not(.bg-\[\#DFC9A8\]):not(.bg-\[\#EFE0C8\]):not(.bg-\[\#B4D2EA\]):not(.bg-\[\#E4EFF8\]):not(.bg-\[\#d4e157\]):not(.bg-white):not([data-light-btn="true"]) {
+  color: #f5efe6 !important;
+}
+
+html.dark .valen-subpage :is(
+  .text-slate-700,
+  .text-slate-600,
+  .text-slate-500,
+  .text-gray-700,
+  .text-gray-600,
+  .text-gray-500,
+  .text-stone-600,
+  .text-stone-500,
+  .text-\[\#3B5075\],
+  .text-\[\#A6B3A8\],
+  .text-\[\#A8B8CE\]
+) {
+  color: #d2e4f4 !important;
+}
+
+html.dark .valen-subpage :is(
+  .text-\[\#1E40AF\],
+  .text-\[\#C9A45C\],
+  .text-\[\#D4B574\],
+  .text-\[\#d4e157\],
+  .text-cyan-400,
+  .text-cyan-500,
+  .text-cyan-600,
+  .text-cyan-700,
+  .text-teal-600,
+  .text-teal-700,
+  .text-emerald-600,
+  .text-emerald-700,
+  .text-blue-600,
+  .text-blue-700,
+  .text-sky-700,
+  .text-sky-800
+) {
+  color: #b4d2ea !important;
+}
+
+html.dark .valen-subpage :is(
+  .border-slate-200,
+  .border-slate-200\/80,
+  .border-slate-100,
+  .border-stone-200,
+  .border-stone-300,
+  .border-gray-200,
+  .border-\[\#0F2147\]\/10,
+  .border-\[\#0F2147\]\/12,
+  .border-\[\#0F2147\]\/15,
+  .border-\[\#C9A45C\],
+  .border-\[\#C9A45C\]\/20,
+  .border-\[\#C9A45C\]\/30
+) {
+  border-color: rgba(180, 210, 234, 0.18) !important;
+}
+
+html.dark .valen-subpage [role="tablist"] {
+  background-color: rgba(15, 33, 71, 0.90) !important;
+  border: 1px solid rgba(180, 210, 234, 0.22) !important;
+}
+
+html.dark .valen-subpage [role="tab"]:not([data-state="active"]):not([aria-selected="true"]) {
+  background-color: transparent !important;
+  color: #d2e4f4 !important;
+}
+
+html.dark .valen-subpage [role="tab"]:not([data-state="active"]):not([aria-selected="true"]):hover {
+  background-color: rgba(180, 210, 234, 0.10) !important;
+  color: #f5efe6 !important;
+}
+
+html.dark .valen-subpage [role="tab"][data-state="active"],
+html.dark .valen-subpage [role="tab"][aria-selected="true"] {
+  background-color: #b4d2ea !important;
+  color: #0f2147 !important;
+  border-color: #b4d2ea !important;
+}
+
+html.dark .valen-subpage [role="tab"][data-state="active"] *,
+html.dark .valen-subpage [role="tab"][aria-selected="true"] * {
+  color: #0f2147 !important;
+}
+
+html.dark .valen-subpage :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select) {
+  background-color: rgba(15, 33, 71, 0.88) !important;
+  border-color: rgba(180, 210, 234, 0.26) !important;
+  color: #f5efe6 !important;
+}
+
+html.dark .valen-subpage :is(input, textarea)::placeholder {
+  color: rgba(210, 228, 244, 0.62) !important;
+}
+
+html.dark .valen-subpage .recharts-cartesian-axis-tick-value,
+html.dark .valen-subpage .recharts-legend-item-text {
+  fill: #d2e4f4 !important;
+  color: #d2e4f4 !important;
+}
+
+html.dark .valen-subpage .recharts-cartesian-grid line {
+  stroke: rgba(180, 210, 234, 0.12) !important;
+}
+
+/* Mobile UX Safeguards untuk seluruh Halaman Publik (.valen-subpage) */
+.valen-subpage .overflow-x-auto {
+  overscroll-behavior-x: contain;
+}
+
+@media (max-width: 639px) {
+  .valen-subpage main {
+    padding-top: 5.25rem !important;
+    padding-bottom: 3rem !important;
+  }
+
+  .valen-subpage .recharts-responsive-container {
+    min-width: 0 !important;
+  }
+}
+
+.valen-subpage main [class*="rounded-2xl"],
+.valen-subpage main [class*="rounded-3xl"],
+.valen-subpage main [class*="rounded-[2"] {
+  transition: border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.valen-subpage .font-hero {
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* ============================================================================
+   10B. LIGHT MODE (DEFAULT) — WARM BEIGE · ROYAL BLUE · POWDER BLUE (WCAG AA/AAA)
+   Mirrors WebGintungreja Fix's dual-mode architecture across Landing + Subpages
+   ============================================================================ */
+
+html:not(.dark):has(.landing-valen),
+html:not(.dark):has(.landing-valen) body,
+html:not(.dark):has(.valen-subpage),
+html:not(.dark):has(.valen-subpage) body {
+  background-color: #f5efe6 !important;
+  color: #0f2147 !important;
+  color-scheme: light !important;
+}
+
+html:not(.dark) .landing-valen,
+html:not(.dark) .valen-subpage {
+  --background: 36 44% 93%;
+  --foreground: 221 65% 17%;
+  --card: 38 50% 97%;
+  --card-foreground: 221 65% 17%;
+  --muted: 37 33% 90%;
+  --muted-foreground: 218 33% 35%;
+  --border: 221 30% 82%;
+  --primary: 224 71% 40%;
+  --primary-foreground: 36 44% 93%;
+
+  background-color: #f5efe6 !important;
+  color: #0f2147 !important;
+}
+
+/* Alternating Warm Beige (#F5EFE6) & Soft Sand (#EFE7DA) landing sections in Light Mode */
+html:not(.dark) .landing-valen main > section:not([aria-label*="Beranda Utama"]):where(:not(#video-profil-desa)):not([data-dark-surface="true"]),
+html:not(.dark) .landing-valen main > div > section:not([aria-label*="Beranda Utama"]):where(:not(#video-profil-desa)):not([data-dark-surface="true"]) {
+  background-color: #f5efe6 !important;
+  color: #0f2147 !important;
+  border-color: rgba(15, 33, 71, 0.10) !important;
+}
+
+html:not(.dark) .landing-valen main > div:nth-of-type(even) > section:not([aria-label*="Beranda Utama"]):where(:not(#video-profil-desa)):not([data-dark-surface="true"]) {
+  background-color: #efe7da !important;
+}
+
+/* Light Mode cards inside landing & subpages: Crisp Warm Cream (#FCF9F4) + Royal Navy hairline */
+html:not(.dark) :where(
+  .landing-valen main > section:not([aria-label*="Beranda Utama"]):where(:not(#video-profil-desa)):not([data-dark-surface="true"]),
+  .landing-valen main > div > section:not([aria-label*="Beranda Utama"]):where(:not(#video-profil-desa)):not([data-dark-surface="true"]),
+  .valen-subpage main
+) :where(
+  .valen-spotlight-card,
+  .bg-\[\#132642\],
+  .bg-\[\#132642\]\/80,
+  .bg-\[\#132642\]\/90,
+  .bg-\[\#132642\]\/75,
+  .bg-\[\#162C4E\],
+  .bg-\[\#162C5B\],
+  .bg-\[\#162C5B\]\/80,
+  .bg-\[\#162C5B\]\/85,
+  .bg-\[\#162C5B\]\/90,
+  .bg-\[\#1B3468\],
+  .bg-\[\#121D18\],
+  .bg-\[\#14201B\],
+  .bg-white\/\[0\.03\],
+  .bg-white\/\[0\.04\],
+  .bg-white,
+  .bg-white\/95,
+  .bg-white\/90,
+  .bg-white\/85,
+  .bg-white\/80,
+  .bg-white\/70,
+  .bg-\[\#FCF9F4\],
+  .neu-card-elevated,
+  .neu-card
+):where(:not([data-dark-surface="true"]):not([data-valen-dark="true"]):not(.neu-card-elevated-dark):not([data-stats-card="navy"]):not([data-sambutan-panel="navy"]):not([class*="bg-gradient-to-"]):not(.inset-0):not(.pointer-events-none)) {
+  background-color: #fcf9f4 !important;
+  border-color: rgba(15, 33, 71, 0.12) !important;
+  box-shadow:
+    0 12px 28px -10px rgba(15, 33, 71, 0.08),
+    0 2px 6px -1px rgba(15, 33, 71, 0.04) !important;
+}
+
+/* Sunken / Filter / Inset surfaces inside Light Mode pages */
+html:not(.dark) :where(
+  .landing-valen main > section:not([aria-label*="Beranda Utama"]):where(:not(#video-profil-desa)):not([data-dark-surface="true"]),
+  .landing-valen main > div > section:not([aria-label*="Beranda Utama"]):where(:not(#video-profil-desa)):not([data-dark-surface="true"]),
+  .valen-subpage main
+) :where(
+  .bg-white\/\[0\.05\],
+  .bg-white\/\[0\.06\],
+  .bg-white\/\[0\.08\],
+  .neu-inset,
+  .bg-\[\#EFE7DA\],
+  .bg-\[\#F2EAE0\],
+  .bg-\[\#F4EDE2\],
+  .bg-\[\#F4F8FA\],
+  .bg-\[\#EEF5F8\],
+  .bg-\[\#F3F7F9\],
+  .bg-\[\#EBF5F8\],
+  .bg-\[\#FAF8F5\],
+  .bg-\[\#F8FAFC\],
+  .bg-\[\#F8FAFB\],
+  .bg-slate-50,
+  .bg-slate-50\/70,
+  .bg-slate-50\/80,
+  .bg-slate-100,
+  .bg-stone-50,
+  .bg-stone-100
+):where(:not([data-dark-surface="true"]):not([data-valen-dark="true"]):not([data-stats-card="navy"])) {
+  background-color: #efe7da !important;
+  border-color: rgba(15, 33, 71, 0.12) !important;
+  color: #0f2147 !important;
+  box-shadow: none !important;
+}
+
+/* Neutral & Elevated Pills / Buttons in Light Mode subpages */
+html:not(.dark) .valen-subpage :where(.neu-pill, .neu-pill-elevated, .neu-convex, .neu-btn-circle) {
+  background-color: #e4eff8 !important;
+  border-color: rgba(30, 64, 175, 0.24) !important;
+  color: #1e40af !important;
+  box-shadow: none !important;
+}
+
+html:not(.dark) .valen-subpage :where(.neu-btn, .neu-btn-dark, .neu-btn-primary) {
+  background-color: #0f2147 !important;
+  border-color: #0f2147 !important;
+  color: #f5efe6 !important;
+}
+
+html:not(.dark) .valen-subpage :where(.neu-btn, .neu-btn-dark, .neu-btn-primary):hover {
+  background-color: #1e40af !important;
+  border-color: #1e40af !important;
+  color: #fcf9f4 !important;
+}
+
+/* Primary Royal Blue Ink (#0F2147) on Light Mode pages */
+html:not(.dark) :where(
+  .landing-valen main > section:not([aria-label*="Beranda Utama"]):where(:not(#video-profil-desa)):not([data-dark-surface="true"]),
+  .landing-valen main > div > section:not([aria-label*="Beranda Utama"]):where(:not(#video-profil-desa)):not([data-dark-surface="true"]),
+  .valen-subpage
+) :where(
+  .text-slate-950,
+  .text-slate-900,
+  .text-slate-800,
+  .text-gray-900,
+  .text-gray-800,
+  .text-stone-900,
+  .text-stone-800,
+  .text-stone-700,
+  .text-\[\#0F2147\],
+  .text-\[\#0B192C\],
+  .text-\[\#04151F\],
+  .text-\[\#0f172a\],
+  .text-\[\#F4F1EA\],
+  .text-\[\#F5EFE6\],
+  .text-\[\#F6EFE4\],
+  .text-\[\#FAF6EE\],
+  .text-\[\#FAF6EE\]\/90,
+  .text-\[\#FAF6EE\]\/85,
+  .text-\[\#FAF6EE\]\/80,
+  .text-\[\#E5EAE6\],
+  .text-\[\#D7E3DB\],
+  .text-\[\#E5E2DC\],
+  .text-white
+) {
+  color: #0f2147 !important;
+}
+
+/* Secondary Slate-Royal Ink (#3B5075) on Light Mode pages */
+html:not(.dark) :where(
+  .landing-valen main > section:not([aria-label*="Beranda Utama"]):where(:not(#video-profil-desa)):not([data-dark-surface="true"]),
+  .landing-valen main > div > section:not([aria-label*="Beranda Utama"]):where(:not(#video-profil-desa)):not([data-dark-surface="true"]),
+  .valen-subpage
+) :where(
+  .text-slate-700,
+  .text-slate-600,
+  .text-slate-500,
+  .text-slate-400,
+  .text-stone-600,
+  .text-stone-500,
+  .text-gray-600,
+  .text-gray-500,
+  .text-\[\#3B5075\],
+  .text-\[\#A6B3A8\],
+  .text-\[\#A8B8CE\],
+  .text-\[\#CBD5E1\],
+  .text-\[\#D2E4F4\],
+  .text-\[\#B4D2EA\],
+  .text-slate-300
+) {
+  color: #3b5075 !important;
+}
+
+/* Remap legacy accent text classes to Classic Royal Blue (#1E40AF) on Light Mode */
+html:not(.dark) :where(
+  .landing-valen main > section:not([aria-label*="Beranda Utama"]):where(:not(#video-profil-desa)):not([data-dark-surface="true"]),
+  .landing-valen main > div > section:not([aria-label*="Beranda Utama"]):where(:not(#video-profil-desa)):not([data-dark-surface="true"]),
+  .valen-subpage main
+) :where(
+  .text-\[\#1E40AF\],
+  .text-\[\#C9A45C\],
+  .text-\[\#D4B574\],
+  .text-\[\#DFC9A8\],
+  .text-\[\#EFE0C8\],
+  .text-\[\#0E7490\],
+  .text-\[\#d4e157\],
+  .text-blue-900,
+  .text-blue-800,
+  .text-blue-700,
+  .text-sky-300,
+  .text-sky-200
+) {
+  color: #1e40af !important;
+}
+
+/* Semantic status text on Light Mode */
+html:not(.dark) :where(.landing-valen, .valen-subpage) main :where(.text-amber-900, .text-amber-800, .text-amber-700, .text-amber-600, .text-amber-300, .text-amber-200, .text-orange-800, .text-orange-700, .text-\[\#F4D89C\]) {
+  color: #92400e !important;
+}
+html:not(.dark) :where(.landing-valen, .valen-subpage) main :where(.text-rose-900, .text-rose-800, .text-rose-700, .text-rose-300, .text-rose-200) {
+  color: #9f1239 !important;
+}
+html:not(.dark) :where(.landing-valen, .valen-subpage) main :where(.text-emerald-950, .text-emerald-900, .text-emerald-800, .text-emerald-700, .text-emerald-300, .text-emerald-200, .text-teal-900, .text-teal-800, .text-teal-700, .text-\[\#6EB293\]) {
+  color: #0f5132 !important;
+}
+
+/* Powder Blue tinted badges on Light Mode */
+html:not(.dark) :where(.landing-valen, .valen-subpage) :where(
+  .bg-\[\#1E40AF\]\/10,
+  .bg-\[\#1E40AF\]\/15,
+  .bg-\[\#1E40AF\]\/20,
+  .bg-\[\#B4D2EA\]\/20,
+  .bg-\[\#B4D2EA\]\/30,
+  .bg-\[\#C9A45C\]\/10,
+  .bg-\[\#C9A45C\]\/15,
+  .bg-\[\#C9A45C\]\/20,
+  .bg-\[\#E4EFF8\]
+) {
+  background-color: #e4eff8 !important;
+  color: #1e40af !important;
+  border-color: rgba(30, 64, 175, 0.28) !important;
+}
+
+/* Solid Royal Blue CTA Buttons on Light Mode */
+html:not(.dark) :where(.landing-valen, .valen-subpage) :where(.bg-\[\#1E40AF\], .bg-\[\#C9A45C\]) {
+  background-color: #1e40af !important;
+  color: #f5efe6 !important;
+}
+html:not(.dark) :where(.landing-valen, .valen-subpage) :where(.bg-\[\#1E40AF\], .bg-\[\#C9A45C\]):hover {
+  background-color: #0f2147 !important;
+  color: #f5efe6 !important;
+}
+html:not(.dark) :where(.landing-valen, .valen-subpage) :where(.bg-\[\#1E40AF\], .bg-\[\#C9A45C\]) :where(span, svg, p) {
+  color: #f5efe6 !important;
+}
+
+/* WhatsApp Green buttons on Light Mode (/nomor-penting) */
+html:not(.dark) .valen-subpage :where(.bg-emerald-500\/15, .bg-emerald-500\/20, .bg-emerald-600\/20) {
+  background-color: #0f5132 !important;
+  color: #ffffff !important;
+  border-color: #0f5132 !important;
+}
+html:not(.dark) .valen-subpage :where(.bg-emerald-500\/15, .bg-emerald-500\/20, .bg-emerald-600\/20) :where(span, svg) {
+  color: #ffffff !important;
+}
+
+/* Recharts labels & legends on Light Mode */
+html:not(.dark) :where(.landing-valen, .valen-subpage) .recharts-cartesian-axis-tick-value,
+html:not(.dark) :where(.landing-valen, .valen-subpage) .recharts-cartesian-axis-tick-value tspan,
+html:not(.dark) :where(.landing-valen, .valen-subpage) .recharts-legend-item-text {
+  fill: #3b5075 !important;
+  color: #3b5075 !important;
+}
+
+/* Hairline Borders in Light Mode */
+html:not(.dark) :where(
+  .landing-valen main > section:not([aria-label*="Beranda Utama"]):where(:not(#video-profil-desa)):not([data-dark-surface="true"]),
+  .landing-valen main > div > section:not([aria-label*="Beranda Utama"]):where(:not(#video-profil-desa)):not([data-dark-surface="true"]),
+  .valen-subpage main
+) :where(.border-white\/10, .border-white\/12, .border-white\/15, .border-white\/\[0\.08\], .border-\[\#C9A45C\], .border-\[\#C9A45C\]\/20, .border-\[\#C9A45C\]\/30) {
+  border-color: rgba(15, 33, 71, 0.14) !important;
+}
+
+/* Light Mode Tablist, Tabs & Form Controls inside .valen-subpage main */
+html:not(.dark) body .valen-subpage main [role="tablist"] {
+  background-color: #e4eff8 !important;
+  border: 1px solid rgba(15, 33, 71, 0.14) !important;
+  box-shadow: 0 4px 14px -6px rgba(15, 33, 71, 0.10) !important;
+}
+html:not(.dark) body .valen-subpage main [role="tab"]:not([data-state="active"]):not([aria-selected="true"]),
+html:not(.dark) body .valen-subpage main [role="tab"]:not([data-state="active"]):not([aria-selected="true"]) * {
+  background-color: transparent !important;
+  color: #0f2147 !important;
+}
+html:not(.dark) body .valen-subpage main [role="tab"]:not([data-state="active"]):not([aria-selected="true"]):hover {
+  background-color: rgba(30, 64, 175, 0.08) !important;
+  color: #0f2147 !important;
+}
+html:not(.dark) body .valen-subpage main [role="tab"][data-state="active"],
+html:not(.dark) body .valen-subpage main [role="tab"][aria-selected="true"] {
+  background-color: #1e40af !important;
+  color: #f5efe6 !important;
+  border-color: #1e40af !important;
+  box-shadow: 0 6px 16px -6px rgba(30, 64, 175, 0.42) !important;
+}
+html:not(.dark) body .valen-subpage main [role="tab"][data-state="active"] *,
+html:not(.dark) body .valen-subpage main [role="tab"][aria-selected="true"] * {
+  color: #f5efe6 !important;
+}
+
+html:not(.dark) body .valen-subpage main :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select) {
+  background-color: #fcf9f4 !important;
+  border-color: rgba(15, 33, 71, 0.20) !important;
+  color: #0f2147 !important;
+}
+html:not(.dark) body .valen-subpage main :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select):focus {
+  border-color: #1e40af !important;
+}
+html:not(.dark) body .valen-subpage main :is(input, textarea)::placeholder {
+  color: rgba(59, 80, 117, 0.72) !important;
+}
+html:not(.dark) body .valen-subpage main button[role="combobox"] {
+  background-color: #fcf9f4 !important;
+  color: #0f2147 !important;
+  border-color: rgba(15, 33, 71, 0.22) !important;
+}
+html:not(.dark) body .valen-subpage main button[role="combobox"] :is(span, svg) {
+  color: #0f2147 !important;
+}
+
+/* Protect inline-colored SDGs number badges */
+html:not(.dark) body .valen-subpage main span[style*="background-color"].text-white,
+html:not(.dark) body .valen-subpage main span[style*="background-color"] {
+  color: #ffffff !important;
+}
+
+/* Keep Dark Royal Navy Structural Bands solid Royal Navy (#0F2147) above fixed backdrops */
+#footer-desa,
+.landing-valen footer,
+.valen-subpage footer,
+.landing-valen #video-profil-desa,
+.landing-valen section[aria-label*="Beranda Utama"] {
+  background-color: #0f2147 !important;
+  color: #f5efe6 !important;
+}
+html body #footer-desa,
+html body .landing-valen footer,
+html body .valen-subpage footer {
+  position: relative;
+  z-index: 20;
+  isolation: isolate;
+  background-color: #0f2147 !important;
+  background-image: none !important;
+  color: #f5efe6 !important;
+}
+html body #footer-desa [data-footer-card="true"],
+html body .landing-valen footer [data-footer-card="true"],
+html body .valen-subpage footer [data-footer-card="true"] {
+  background-color: #162c5b !important;
+  background-image: none !important;
+  border-color: rgba(180, 210, 234, 0.25) !important;
+  color: #f5efe6 !important;
+}
+
+/* ============================================================================
+   COLLISION-FREE 4-LAYER CONTRAST ARCHITECTURE (LANDING + PUBLIC SUBPAGES)
+   Order matters:
+     Layer A: Dark containers & inner dark-glass preservation (Light Mode)
+     Layer B: Solid dark buttons / badges / icon boxes (Light Mode)
+     Layer C: Solid light surfaces (cards/boxes/buttons/pills/badges) (Light + Dark)
+              — MUST sit AFTER Layer A & B so light boxes inside dark containers
+              always keep crisp Royal Navy (#0F2147) ink!
+     Layer D: Interactive overrides (hover-to-dark, sliding-pill active, photo
+              overlay, solid Royal Blue CTA in dark cards, Dark Mode accents)
+   ============================================================================ */
+
+/* --- LAYER A: Dark Containers & Inner Dark-Glass Preservation (Light Mode) --- */
+
+/* Re-skin legacy cyan .neu-card-elevated-dark to Royal Navy palette inside public pages */
+:is(.landing-valen, .valen-subpage) .neu-card-elevated-dark {
+  background: linear-gradient(135deg, #0f2147 0%, #162c5b 55%, #1e40af 100%) !important;
+  border-color: rgba(180, 210, 234, 0.24) !important;
+  color: #f5efe6 !important;
+}
+
+/* Ensure explicit dark containers never get flipped to #FCF9F4
+   (NEVER apply solid background-color to gradient photo overlays, .inset-0, or .pointer-events-none!) */
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(
+  [data-dark-surface="true"],
+  [data-valen-dark="true"],
+  .neu-card-elevated-dark
+):not([class*="bg-gradient-to-"]):not(.inset-0):not(.pointer-events-none),
+html:not(.dark) body :is(.landing-valen, .valen-subpage) main :is(
+  [data-dark-surface="true"],
+  [data-valen-dark="true"],
+  .neu-card-elevated-dark
+):not([class*="bg-gradient-to-"]):not(.inset-0):not(.pointer-events-none) {
+  background-color: #0f2147 !important;
+  color: #f5efe6 !important;
+}
+html:not(.dark) body .landing-valen main section[data-dark-surface="true"],
+html:not(.dark) body .landing-valen main > div > section[data-dark-surface="true"] {
+  background-color: #0f2147 !important;
+}
+
+/* Semi-transparent dark Royal Navy boxes & badges (e.g., /tata-kelola-desa, /statistik, /umkm) */
+html:not(.dark) body :is(.landing-valen, .valen-subpage) main :not(section):is(
+  .bg-\[\#0F2147\]\/60,
+  .bg-\[\#0F2147\]\/65,
+  .bg-\[\#0F2147\]\/70,
+  .bg-\[\#0F2147\]\/75,
+  .bg-\[\#0F2147\]\/80,
+  .bg-\[\#0F2147\]\/85,
+  .bg-\[\#0F2147\]\/90,
+  .bg-\[\#0F2147\]\/95,
+  .bg-\[\#0B192C\]\/75,
+  .bg-\[\#0B192C\]\/80,
+  .bg-\[\#0B192C\]\/90,
+  .bg-\[\#0B1A14\]\/65,
+  .bg-\[\#061E2B\]\/90,
+  .bg-slate-950\/80,
+  .bg-black\/60,
+  .bg-black\/70
+),
+html:not(.dark) body #umkm-desa :is(.bg-\[\#0F2147\]\/75, .bg-\[\#0F2147\]\/80, .bg-\[\#0F2147\]\/90) {
+  background-color: rgba(15, 33, 71, 0.90) !important;
+  color: #f5efe6 !important;
+  border-color: rgba(180, 210, 234, 0.24) !important;
+}
+
+/* CRITICAL INNER DARK-GLASS FIX:
+   Prevent semi-transparent glass cards/insets INSIDE any dark container from being
+   overwritten to Warm Cream (#FCF9F4) or Soft Sand (#EFE7DA) while text stays #F5EFE6! */
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(
+  [data-dark-surface="true"],
+  [data-valen-dark="true"],
+  .neu-card-elevated-dark,
+  main :not(section).bg-\[\#0F2147\],
+  main :not(section).bg-\[\#0B192C\],
+  main :not(section).bg-\[\#061E2B\],
+  main :not(section).bg-\[\#0E1612\],
+  main :not(section).bg-\[\#102442\],
+  main :not(section).bg-slate-900,
+  main :not(section).bg-slate-950,
+  main :not(section)[class*="from-[#0F2147]"],
+  main :not(section)[class*="from-[#0B192C]"],
+  footer,
+  #footer-desa,
+  #video-profil-desa,
+  section[aria-label*="Beranda Utama"]
+) :is(
+  .bg-white\/\[0\.02\],
+  .bg-white\/\[0\.03\],
+  .bg-white\/\[0\.04\],
+  .bg-white\/\[0\.05\],
+  .bg-white\/\[0\.06\],
+  .bg-white\/\[0\.07\],
+  .bg-white\/\[0\.08\],
+  .bg-white\/5,
+  .bg-white\/10,
+  .bg-\[\#0B1A14\]\/65,
+  .bg-\[\#132642\],
+  .bg-\[\#132642\]\/80,
+  .bg-\[\#132642\]\/90,
+  .bg-\[\#162C4E\],
+  .bg-\[\#162C5B\],
+  .bg-\[\#162C5B\]\/80,
+  .bg-\[\#162C5B\]\/85,
+  .bg-\[\#162C5B\]\/90,
+  .bg-\[\#1B3468\],
+  .neu-inset,
+  .valen-spotlight-card
+):not(.inset-0):not(.pointer-events-none):not([class*="bg-gradient-to-"]):not([data-footer-card="true"]) {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(180, 210, 234, 0.18) !important;
+  box-shadow: none !important;
+  color: #f5efe6 !important;
+}
+
+/* Darker navy glass sub-panels explicitly using /55../90 or #162C5B inside dark sections */
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(
+  [data-dark-surface="true"],
+  [data-valen-dark="true"],
+  .neu-card-elevated-dark,
+  main :not(section)[class*="from-[#0F2147]"]
+) :is(
+  .bg-\[\#0F2147\]\/55,
+  .bg-\[\#0F2147\]\/70,
+  .bg-\[\#0F2147\]\/72,
+  .bg-\[\#0F2147\]\/78,
+  .bg-\[\#0F2147\]\/80,
+  .bg-\[\#0F2147\]\/85,
+  .bg-\[\#0F2147\]\/90,
+  .bg-\[\#162C5B\],
+  .bg-\[\#162C5B\]\/80,
+  .bg-\[\#F5EFE6\]\/16
+) {
+  background-color: rgba(15, 33, 71, 0.84) !important;
+  border-color: rgba(180, 210, 234, 0.25) !important;
+}
+
+/* Eyebrow pills & .neu-pill inside dark containers keep dark translucent pill styling */
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(
+  [data-dark-surface="true"],
+  [data-valen-dark="true"],
+  .neu-card-elevated-dark,
+  main :not(section)[class*="from-[#0F2147]"],
+  main :not(section)[class*="from-[#0B192C]"],
+  footer,
+  #footer-desa,
+  #video-profil-desa,
+  section[aria-label*="Beranda Utama"]
+) :is(
+  .neu-pill,
+  .neu-pill-elevated,
+  .bg-\[\#1E40AF\]\/10,
+  .bg-\[\#1E40AF\]\/15,
+  .bg-\[\#1E40AF\]\/20,
+  .bg-\[\#B4D2EA\]\/15,
+  .bg-\[\#B4D2EA\]\/20,
+  .bg-\[\#DFC9A8\]\/15,
+  .bg-\[\#DFC9A8\]\/20
+) {
+  background-color: rgba(180, 210, 234, 0.16) !important;
+  border-color: rgba(180, 210, 234, 0.36) !important;
+  color: #dfc9a8 !important;
+}
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(
+  [data-dark-surface="true"],
+  [data-valen-dark="true"],
+  .neu-card-elevated-dark,
+  main :not(section)[class*="from-[#0F2147]"],
+  main :not(section)[class*="from-[#0B192C]"],
+  footer,
+  #footer-desa,
+  #video-profil-desa,
+  section[aria-label*="Beranda Utama"]
+) :is(
+  .neu-pill,
+  .neu-pill-elevated,
+  .bg-\[\#1E40AF\]\/10,
+  .bg-\[\#1E40AF\]\/15,
+  .bg-\[\#1E40AF\]\/20,
+  .bg-\[\#B4D2EA\]\/15,
+  .bg-\[\#B4D2EA\]\/20,
+  .bg-\[\#DFC9A8\]\/15,
+  .bg-\[\#DFC9A8\]\/20
+) :is(span, svg) {
+  color: #dfc9a8 !important;
+}
+
+/* Base & semantic text colors inside ALL dark containers */
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(
+  [data-dark-surface="true"],
+  [data-valen-dark="true"],
+  .neu-card-elevated-dark,
+  main :not(section).bg-\[\#0F2147\],
+  main :not(section).bg-\[\#0B192C\],
+  main :not(section).bg-\[\#061E2B\],
+  main :not(section).bg-\[\#0E1612\],
+  main :not(section).bg-\[\#102442\],
+  main :not(section).bg-slate-900,
+  main :not(section).bg-slate-950,
+  main :not(section)[class*="from-[#0F2147]"],
+  main :not(section)[class*="from-[#0B192C]"],
+  main :not(section).bg-\[\#0F2147\]\/60,
+  main :not(section).bg-\[\#0F2147\]\/65,
+  main :not(section).bg-\[\#0F2147\]\/70,
+  main :not(section).bg-\[\#0F2147\]\/75,
+  main :not(section).bg-\[\#0F2147\]\/80,
+  main :not(section).bg-\[\#0F2147\]\/85,
+  main :not(section).bg-\[\#0F2147\]\/90,
+  main :not(section).bg-\[\#0F2147\]\/95,
+  main :not(section).bg-\[\#0B192C\]\/75,
+  main :not(section).bg-\[\#0B192C\]\/80,
+  main :not(section).bg-\[\#0B192C\]\/90,
+  main :not(section).bg-\[\#0B1A14\]\/65,
+  main :not(section).bg-\[\#061E2B\]\/90,
+  main :not(section).bg-slate-950\/80,
+  main :not(section).bg-black\/60,
+  main :not(section).bg-black\/70,
+  main .bg-gradient-to-t,
+  footer,
+  #footer-desa,
+  #video-profil-desa,
+  section[aria-label*="Beranda Utama"],
+  header
+) :is(
+  h1, h2, h3, h4, h5, h6, p, span, a, li, div, strong, td, th, blockquote, svg,
+  .text-white, .text-\[\#F5EFE6\], .text-\[\#F6EFE4\], .text-\[\#FAF6EE\], .text-\[\#F4F1EA\], .text-\[\#E5EAE6\]
+) {
+  color: #f5efe6 !important;
+}
+
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(
+  [data-dark-surface="true"],
+  [data-valen-dark="true"],
+  .neu-card-elevated-dark,
+  main :not(section).bg-\[\#0F2147\],
+  main :not(section).bg-\[\#0B192C\],
+  main :not(section).bg-\[\#061E2B\],
+  main :not(section).bg-\[\#102442\],
+  main :not(section).bg-slate-900,
+  main :not(section).bg-slate-950,
+  main :not(section)[class*="from-[#0F2147]"],
+  main :not(section)[class*="from-[#0B192C]"],
+  main :not(section).bg-\[\#0F2147\]\/70,
+  main :not(section).bg-\[\#0F2147\]\/75,
+  main :not(section).bg-\[\#0F2147\]\/80,
+  main :not(section).bg-\[\#0F2147\]\/85,
+  main :not(section).bg-\[\#0F2147\]\/90,
+  main .bg-gradient-to-t,
+  footer,
+  #footer-desa,
+  #video-profil-desa,
+  section[aria-label*="Beranda Utama"],
+  header
+) :is(
+  .text-\[\#D2E4F4\], .text-\[\#B4D2EA\], .text-\[\#A8B8CE\], .text-\[\#CBD5E1\],
+  .text-slate-200, .text-slate-300, .text-slate-400, .text-stone-200, .text-stone-300
+) {
+  color: #d2e4f4 !important;
+}
+
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(
+  [data-dark-surface="true"],
+  [data-valen-dark="true"],
+  .neu-card-elevated-dark,
+  main :not(section).bg-\[\#0F2147\],
+  main :not(section).bg-\[\#0B192C\],
+  main :not(section).bg-\[\#061E2B\],
+  main :not(section).bg-slate-900,
+  main :not(section).bg-slate-950,
+  main :not(section)[class*="from-[#0F2147]"],
+  main :not(section)[class*="from-[#0B192C]"],
+  main :not(section).bg-\[\#0F2147\]\/70,
+  main :not(section).bg-\[\#0F2147\]\/75,
+  main :not(section).bg-\[\#0F2147\]\/80,
+  main :not(section).bg-\[\#0F2147\]\/85,
+  main :not(section).bg-\[\#0F2147\]\/90,
+  footer,
+  #footer-desa,
+  #video-profil-desa,
+  section[aria-label*="Beranda Utama"],
+  header
+) :is(
+  .text-\[\#DFC9A8\], .text-\[\#F4D89C\], .text-\[\#EFE0C8\],
+  .text-amber-200, .text-amber-300, .text-\[\#d4e157\]
+) {
+  color: #dfc9a8 !important;
+}
+
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(
+  [data-dark-surface="true"],
+  [data-valen-dark="true"],
+  .neu-card-elevated-dark,
+  main :not(section).bg-\[\#0F2147\],
+  main :not(section).bg-\[\#0B192C\],
+  main :not(section).bg-\[\#061E2B\],
+  main :not(section).bg-slate-900,
+  main :not(section).bg-slate-950,
+  main :not(section)[class*="from-[#0F2147]"],
+  main :not(section)[class*="from-[#0B192C]"],
+  footer,
+  #footer-desa,
+  #video-profil-desa,
+  section[aria-label*="Beranda Utama"],
+  header
+) :is(
+  [data-accent="royal"], [data-accent="orange"], [data-accent="royal"] svg, [data-accent="orange"] svg,
+  .text-\[\#7FB3E3\], .text-\[\#1E40AF\], .text-sky-200, .text-sky-300, .text-cyan-200, .text-cyan-300
+) {
+  color: #b4d2ea !important;
+}
+
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(
+  [data-dark-surface="true"],
+  [data-valen-dark="true"],
+  .neu-card-elevated-dark,
+  main :not(section).bg-\[\#0F2147\],
+  main :not(section)[class*="from-[#0F2147]"],
+  main :not(section)[class*="from-[#0B192C]"]
+) :is(.text-emerald-200, .text-emerald-300, .text-emerald-400) {
+  color: #6ee7b7 !important;
+}
+
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(
+  [data-dark-surface="true"],
+  [data-valen-dark="true"],
+  .neu-card-elevated-dark,
+  main :not(section).bg-\[\#0F2147\],
+  main :not(section)[class*="from-[#0F2147]"],
+  main :not(section)[class*="from-[#0B192C]"]
+) :is(.text-rose-200, .text-rose-300) {
+  color: #fda4af !important;
+}
+
+/* Dark table headers/footers/bodies keep bright Powder Blue/Warm Beige/Rose/Emerald highlights */
+html:not(.dark) body .valen-subpage main :is(thead, tfoot, tbody.bg-\[\#0F2147\]\/75, .bg-slate-900) :is(.text-sky-300, .text-sky-200) {
+  color: #b4d2ea !important;
+}
+html:not(.dark) body .valen-subpage main :is(thead, tfoot, tbody.bg-\[\#0F2147\]\/75, .bg-slate-900) :is(.text-rose-300, .text-rose-200) {
+  color: #fda4af !important;
+}
+html:not(.dark) body .valen-subpage main :is(thead, tfoot, tbody.bg-\[\#0F2147\]\/75, .bg-slate-900) :is(.text-emerald-300, .text-emerald-200) {
+  color: #6ee7b7 !important;
+}
+html:not(.dark) body .valen-subpage main :is(thead, tfoot, tbody.bg-\[\#0F2147\]\/75, .bg-slate-900) :is(.text-amber-300, .text-amber-200, .text-\[\#DFC9A8\], .text-\[\#F4D89C\], .text-\[\#d4e157\]) {
+  color: #dfc9a8 !important;
+}
+
+/* Sambutan Desa Bento Executive Split Card */
+html:not(.dark) body #sambutan-desa [data-sambutan-panel="navy"] {
+  background-color: #0f2147 !important;
+  color: #f5efe6 !important;
+}
+html:not(.dark) body #sambutan-desa [data-sambutan-panel="navy"] :is(h3, p, span, div) {
+  color: #f5efe6 !important;
+}
+html:not(.dark) body #sambutan-desa [data-sambutan-panel="navy"] :is(.text-\[\#D2E4F4\], .text-\[\#B4D2EA\], .text-\[\#CBD5E1\], .text-\[\#A8B8CE\]) {
+  color: #d2e4f4 !important;
+}
+html:not(.dark) body #sambutan-desa [data-sambutan-panel="navy"] :is([data-accent="royal"], [data-accent="orange"], [data-accent="royal"] svg, .text-\[\#DFC9A8\], .text-\[\#7FB3E3\]) {
+  color: #dfc9a8 !important;
+}
+html body #sambutan-desa [data-sambutan-badge="code"] {
+  background-color: rgba(245, 239, 230, 0.12);
+  border: 1px solid rgba(180, 210, 234, 0.32);
+  color: #f5efe6;
+}
+html:not(.dark) body #sambutan-desa [data-sambutan-panel="cream"] {
+  background-color: #fcf9f4 !important;
+  color: #0f2147 !important;
+}
+html:not(.dark) body #sambutan-desa [data-sambutan-cta="primary"] {
+  background-color: #0f2147 !important;
+  color: #f5efe6 !important;
+  border-color: #0f2147 !important;
+}
+html:not(.dark) body #sambutan-desa [data-sambutan-cta="primary"] * {
+  color: #f5efe6 !important;
+}
+html:not(.dark) body #sambutan-desa [data-sambutan-cta="primary"]:hover {
+  background-color: #1e40af !important;
+  border-color: #1e40af !important;
+  color: #fcf9f4 !important;
+}
+html:not(.dark) body #sambutan-desa [data-sambutan-cta="primary"]:hover * {
+  color: #fcf9f4 !important;
+}
+html:not(.dark) body #sambutan-desa [data-sambutan-cta="secondary"] {
+  background-color: #f5efe6 !important;
+  color: #0f2147 !important;
+  border: 1.5px solid rgba(15, 33, 71, 0.28) !important;
+}
+html:not(.dark) body #sambutan-desa [data-sambutan-cta="secondary"] * {
+  color: #0f2147 !important;
+}
+html:not(.dark) body #sambutan-desa [data-sambutan-cta="secondary"]:hover {
+  border-color: #1e40af !important;
+  color: #1e40af !important;
+  background-color: #e4eff8 !important;
+}
+html:not(.dark) body #sambutan-desa [data-sambutan-cta="secondary"]:hover * {
+  color: #1e40af !important;
+}
+
+/* Statistik Desa Navy Chart Cards */
+html:not(.dark) body #statistik-desa .valen-spotlight-card[data-stats-card="navy"],
+html:not(.dark) body #statistik-desa [data-stats-card="navy"] {
+  background-color: #0f2147 !important;
+  border-color: rgba(180, 210, 234, 0.20) !important;
+  color: #f5efe6 !important;
+}
+html:not(.dark) body #statistik-desa [data-stats-card="navy"] :is(h4, .text-\[\#F5EFE6\], .text-\[\#FAF6EE\]) {
+  color: #f5efe6 !important;
+}
+html:not(.dark) body #statistik-desa [data-stats-card="navy"] [data-stats-well="true"] {
+  background-color: #162c5b !important;
+  border-color: rgba(180, 210, 234, 0.18) !important;
+}
+html:not(.dark) body #statistik-desa [data-stats-card="navy"] [data-stats-row="true"] {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(180, 210, 234, 0.14) !important;
+}
+html:not(.dark) body #statistik-desa [data-stats-card="navy"] :is([data-stats-icon="royal"], [data-stats-icon="orange"], [data-stats-pill="royal"], [data-stats-pill="orange"]) {
+  background-color: rgba(180, 210, 234, 0.16) !important;
+  border-color: rgba(180, 210, 234, 0.42) !important;
+  color: #b4d2ea !important;
+}
+html:not(.dark) body #statistik-desa [data-stats-card="navy"] :is([data-stats-icon="royal"] svg, [data-stats-icon="orange"] svg, [data-stats-pill="royal"] span, [data-stats-pill="orange"] span) {
+  color: #b4d2ea !important;
+}
+html:not(.dark) body #statistik-desa [data-stats-card="navy"] [data-stats-pill="neutral"] {
+  background-color: rgba(245, 239, 230, 0.12) !important;
+  border-color: rgba(245, 239, 230, 0.26) !important;
+  color: #d2e4f4 !important;
+}
+html:not(.dark) body #statistik-desa [data-stats-card="navy"] :is([data-accent="royal"], [data-accent="orange"], [data-accent="royal"] svg, [data-accent="orange"] svg) {
+  color: #dfc9a8 !important;
+}
+html:not(.dark) body #statistik-desa [data-stats-card="navy"] [data-accent="sage"] {
+  color: #b4d2ea !important;
+}
+html:not(.dark) body #statistik-desa [data-stats-card="navy"] [data-accent="muted"] {
+  color: #d2e4f4 !important;
+}
+html:not(.dark) body #statistik-desa [data-stats-card="navy"] .recharts-cartesian-axis-tick-value,
+html:not(.dark) body #statistik-desa [data-stats-card="navy"] .recharts-cartesian-axis-tick-value tspan,
+html:not(.dark) body #statistik-desa [data-stats-card="navy"] .recharts-text,
+html:not(.dark) body #statistik-desa [data-stats-card="navy"] .recharts-text tspan {
+  fill: #d2e4f4 !important;
+}
+html:not(.dark) body #statistik-desa [data-stats-card="navy"] .recharts-label-list text,
+html:not(.dark) body #statistik-desa [data-stats-card="navy"] .recharts-label {
+  fill: #f5efe6 !important;
+}
+
+/* Agenda section safeguards */
+html:not(.dark) body #agenda-desa-section .valen-spotlight-card :is(h2, h3, h4, button:not(.bg-gradient-to-br) span, a):not([data-valen-dark="true"] *) {
+  color: #0f2147 !important;
+}
+html:not(.dark) body #agenda-desa-section .valen-spotlight-card :is(.text-\[\#1E40AF\], a.text-\[\#1E40AF\]):not([data-valen-dark="true"] *) {
+  color: #1e40af !important;
+}
+html:not(.dark) body #agenda-desa-section :is(button.bg-gradient-to-br, div.bg-gradient-to-br, div.bg-\[\#0F2147\], div[data-valen-dark="true"]):not(.inset-0):not(.pointer-events-none) {
+  background-color: #0f2147 !important;
+  color: #f5efe6 !important;
+}
+html:not(.dark) body #agenda-desa-section :is(button.bg-gradient-to-br, div.bg-gradient-to-br, div.bg-\[\#0F2147\], div[data-valen-dark="true"]) :is(h3, h4, p, span):not(.bg-\[\#DFC9A8\]):not(.bg-\[\#F6EFE4\]):not(.bg-\[\#F5EFE6\]):not(.bg-\[\#B4D2EA\]):not([data-light-btn="true"]) {
+  color: #f5efe6 !important;
+}
+html:not(.dark) body #agenda-desa-section :is(button.bg-gradient-to-br, div.bg-gradient-to-br, div.bg-\[\#0F2147\], div[data-valen-dark="true"]) :is(.text-\[\#D2E4F4\], .text-\[\#B4D2EA\]) {
+  color: #d2e4f4 !important;
+}
+html:not(.dark) body #agenda-desa-section :is(button.bg-gradient-to-br, div.bg-gradient-to-br, div.bg-\[\#0F2147\], div[data-valen-dark="true"]) :is(.text-\[\#DFC9A8\], .text-\[\#7FB3E3\]) {
+  color: #dfc9a8 !important;
+}
+html:not(.dark) body #agenda-desa-section :is(button.bg-gradient-to-br, div.bg-gradient-to-br, div.bg-\[\#0F2147\], div[data-valen-dark="true"]) :is(.bg-\[\#DFC9A8\], .bg-\[\#F6EFE4\], .bg-\[\#F5EFE6\], .bg-\[\#B4D2EA\], [data-light-btn="true"]),
+html:not(.dark) body #agenda-desa-section :is(button.bg-gradient-to-br, div.bg-gradient-to-br, div.bg-\[\#0F2147\], div[data-valen-dark="true"]) :is(.bg-\[\#DFC9A8\], .bg-\[\#F6EFE4\], .bg-\[\#F5EFE6\], .bg-\[\#B4D2EA\], [data-light-btn="true"]) :is(span, svg) {
+  color: #0f2147 !important;
+}
+
+/* --- LAYER B: Universal Solid Dark Buttons / Badges / Icon Boxes (Light Mode) ---
+   Placed BEFORE Layer C so solid light pills/badges/cards inside dark wrappers WIN! */
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(button, a, span, div):is(
+  .valen-btn-dark,
+  .neu-btn, .neu-btn-dark, .neu-btn-primary,
+  .bg-\[\#0F2147\], .bg-\[\#0B192C\], .bg-\[\#061E2B\], .bg-\[\#162C5B\], .bg-\[\#1E40AF\],
+  .bg-slate-900, .bg-slate-950,
+  .bg-emerald-600, .bg-emerald-700, .bg-teal-600, .bg-teal-700,
+  .bg-sky-600, .bg-blue-600, .bg-blue-700, .bg-indigo-600,
+  .bg-rose-600, .bg-red-600
+),
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(button, a, span, div):is(
+  .valen-btn-dark,
+  .neu-btn, .neu-btn-dark, .neu-btn-primary,
+  .bg-\[\#0F2147\], .bg-\[\#0B192C\], .bg-\[\#061E2B\], .bg-\[\#162C5B\], .bg-\[\#1E40AF\],
+  .bg-slate-900, .bg-slate-950,
+  .bg-emerald-600, .bg-emerald-700, .bg-teal-600, .bg-teal-700,
+  .bg-sky-600, .bg-blue-600, .bg-blue-700, .bg-indigo-600,
+  .bg-rose-600, .bg-red-600
+) :is(span, svg, p, div, strong):not(.text-\[\#DFC9A8\]) {
+  color: #f5efe6 !important;
+}
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(button, a, span, div):is(
+  .bg-\[\#0F2147\], .bg-\[\#0B192C\], .bg-\[\#061E2B\], .bg-\[\#162C5B\], .bg-\[\#1E40AF\]
+) :is(.text-\[\#DFC9A8\], .text-\[\#DFC9A8\] svg) {
+  color: #dfc9a8 !important;
+}
+
+/* --- LAYER C: Universal Solid Light Surfaces (Cards, Boxes, Buttons, Pills, Badges) ---
+   - Placed AFTER Layer A & Layer B so ANY solid light surface nested inside a dark
+     container ALWAYS wins and displays crisp Royal Navy (#0F2147) ink!
+   - NEVER set background-color on descendants (*)! */
+html:not(.dark) body :is(.landing-valen, .valen-subpage) [data-light-btn="true"],
+html:not(.dark) body :is(.landing-valen, .valen-subpage) [data-dark-surface="true"] [data-light-btn="true"],
+html:not(.dark) body :is(.landing-valen, .valen-subpage) [data-valen-dark="true"] [data-light-btn="true"],
+html:not(.dark) body :is(.landing-valen, .valen-subpage) section[aria-label*="Beranda Utama"] [data-light-btn="true"] {
+  background-color: #f5efe6 !important;
+  color: #0f2147 !important;
+}
+
+html:not(.dark) body :is(.landing-valen, .valen-subpage) [data-light-btn="true"] :is(h1, h2, h3, h4, h5, h6, p, span, div, li, blockquote, strong, a, svg),
+html:not(.dark) body :is(.landing-valen, .valen-subpage) [data-dark-surface="true"] [data-light-btn="true"] :is(h1, h2, h3, h4, h5, h6, p, span, div, li, blockquote, strong, a, svg),
+html:not(.dark) body :is(.landing-valen, .valen-subpage) [data-valen-dark="true"] [data-light-btn="true"] :is(h1, h2, h3, h4, h5, h6, p, span, div, li, blockquote, strong, a, svg),
+html:not(.dark) body :is(.landing-valen, .valen-subpage) section[aria-label*="Beranda Utama"] [data-light-btn="true"] :is(h1, h2, h3, h4, h5, h6, p, span, div, li, blockquote, strong, a, svg),
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(button, a, span):is(
+  .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/85, .bg-white\/80,
+  .bg-\[\#F6EFE4\], .bg-\[\#F5EFE6\], .bg-\[\#FCF9F4\], .bg-\[\#FAF6EE\], .bg-\[\#FFFDF9\],
+  .bg-\[\#EFE7DA\], .bg-\[\#F2EAE0\], .bg-\[\#F4EDE2\],
+  .bg-\[\#DFC9A8\], .bg-\[\#EFE0C8\], .bg-\[\#B4D2EA\], .bg-\[\#E4EFF8\], .bg-\[\#d4e157\],
+  .bg-slate-50, .bg-slate-100, .bg-stone-50, .bg-stone-100
+):not(:hover),
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(button, a, span):is(
+  .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/85, .bg-white\/80,
+  .bg-\[\#F6EFE4\], .bg-\[\#F5EFE6\], .bg-\[\#FCF9F4\], .bg-\[\#FAF6EE\], .bg-\[\#FFFDF9\],
+  .bg-\[\#EFE7DA\], .bg-\[\#F2EAE0\], .bg-\[\#F4EDE2\],
+  .bg-\[\#DFC9A8\], .bg-\[\#EFE0C8\], .bg-\[\#B4D2EA\], .bg-\[\#E4EFF8\], .bg-\[\#d4e157\],
+  .bg-slate-50, .bg-slate-100, .bg-stone-50, .bg-stone-100
+):not(:hover) :is(h1, h2, h3, h4, h5, h6, p, span, div, li, blockquote, strong, a, svg),
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(
+  [data-dark-surface="true"], [data-valen-dark="true"], .neu-card-elevated-dark,
+  .bg-\[\#0F2147\], .bg-\[\#0B192C\], .bg-\[\#162C5B\],
+  [class*="from-[#0F2147]"], [class*="from-[#0B192C]"],
+  footer, #footer-desa, #video-profil-desa,
+  section[aria-label*="Beranda Utama"], header
+) :is(
+  .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/85, .bg-white\/80,
+  .bg-\[\#F6EFE4\], .bg-\[\#F5EFE6\], .bg-\[\#FCF9F4\], .bg-\[\#FAF6EE\], .bg-\[\#FFFDF9\],
+  .bg-\[\#EFE7DA\], .bg-\[\#F2EAE0\], .bg-\[\#F4EDE2\],
+  .bg-\[\#DFC9A8\], .bg-\[\#EFE0C8\], .bg-\[\#B4D2EA\], .bg-\[\#E4EFF8\], .bg-\[\#d4e157\],
+  .bg-slate-50, .bg-slate-100, .bg-stone-50, .bg-stone-100
+):not(:hover),
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(
+  [data-dark-surface="true"], [data-valen-dark="true"], .neu-card-elevated-dark,
+  .bg-\[\#0F2147\], .bg-\[\#0B192C\], .bg-\[\#162C5B\],
+  [class*="from-[#0F2147]"], [class*="from-[#0B192C]"],
+  footer, #footer-desa, #video-profil-desa,
+  section[aria-label*="Beranda Utama"], header
+) :is(
+  .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/85, .bg-white\/80,
+  .bg-\[\#F6EFE4\], .bg-\[\#F5EFE6\], .bg-\[\#FCF9F4\], .bg-\[\#FAF6EE\], .bg-\[\#FFFDF9\],
+  .bg-\[\#EFE7DA\], .bg-\[\#F2EAE0\], .bg-\[\#F4EDE2\],
+  .bg-\[\#DFC9A8\], .bg-\[\#EFE0C8\], .bg-\[\#B4D2EA\], .bg-\[\#E4EFF8\], .bg-\[\#d4e157\],
+  .bg-slate-50, .bg-slate-100, .bg-stone-50, .bg-stone-100
+):not(:hover) :is(h1, h2, h3, h4, h5, h6, p, span, div, li, blockquote, strong, a, svg) {
+  color: #0f2147 !important;
+}
+
+/* Preserve dark Royal Navy text when hovering a light button onto a light Warm Beige / Powder Blue target */
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(button, a, div):is(
+  .hover\:bg-\[\#DFC9A8\], .hover\:bg-\[\#B4D2EA\], .hover\:bg-\[\#E4EFF8\],
+  .hover\:bg-\[\#F5EFE6\], .hover\:bg-\[\#F6EFE4\], .hover\:bg-\[\#c2cf38\], .hover\:bg-white
+):hover,
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(button, a, div):is(
+  .hover\:bg-\[\#DFC9A8\], .hover\:bg-\[\#B4D2EA\], .hover\:bg-\[\#E4EFF8\],
+  .hover\:bg-\[\#F5EFE6\], .hover\:bg-\[\#F6EFE4\], .hover\:bg-\[\#c2cf38\], .hover\:bg-white
+):hover :is(span, svg, p, div, strong) {
+  color: #0f2147 !important;
+}
+
+/* Guard Light Mode buttons against hover:text-white / hover:text-[#F6EFE4] on light surfaces without dark hover:bg-* */
+html:not(.dark) body :is(.landing-valen, .valen-subpage) main :is(button, a):is(
+  .hover\:text-white, .hover\:text-\[\#F6EFE4\], .hover\:text-\[\#F5EFE6\]
+):not(.bg-\[\#0F2147\]):not(.bg-\[\#1E40AF\]):not(.bg-\[\#162C5B\]):not(.hover\:bg-\[\#0F2147\]):not(.hover\:bg-\[\#1E40AF\]):not(.hover\:bg-\[\#162C5B\]):not(.bg-slate-900):not(.bg-slate-950):hover,
+html:not(.dark) body :is(.landing-valen, .valen-subpage) main :is(button, a):is(
+  .hover\:text-white, .hover\:text-\[\#F6EFE4\], .hover\:text-\[\#F5EFE6\]
+):not(.bg-\[\#0F2147\]):not(.bg-\[\#1E40AF\]):not(.bg-\[\#162C5B\]):not(.hover\:bg-\[\#0F2147\]):not(.hover\:bg-\[\#1E40AF\]):not(.hover\:bg-\[\#162C5B\]):not(.bg-slate-900):not(.bg-slate-950):hover :is(span, svg) {
+  color: #0f2147 !important;
+}
+
+/* --- LAYER D: Interactive Overrides (Hover-to-Dark, Sliding-Pill Active, Photo Overlay, Dark Mode) --- */
+
+/* Hover-to-Dark Guard in Light Mode (CitizenHubSection cards, light CTAs hovering to Royal Blue / Navy) */
+html:not(.dark) body :is(.landing-valen, .valen-subpage) [data-light-btn="true"]:hover,
+html:not(.dark) body :is(.landing-valen, .valen-subpage) [data-light-btn="true"]:hover :is(span, svg, p, div, strong),
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(button, a, div):is(.hover\:bg-\[\#1E40AF\], .hover\:bg-\[\#0F2147\]):hover,
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(button, a, div):is(.hover\:bg-\[\#1E40AF\], .hover\:bg-\[\#0F2147\]):hover :is(span, svg, p, div, strong) {
+  color: #fcf9f4 !important;
+}
+html:not(.dark) body :is(.landing-valen, .valen-subpage) [data-light-btn="true"]:hover,
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(button, a):is(.hover\:bg-\[\#1E40AF\], .hover\:bg-\[\#0F2147\]):hover {
+  background-color: #1e40af !important;
+}
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(a, div).hover\:bg-\[\#0F2147\]:hover {
+  background-color: #0f2147 !important;
+}
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(a, div).hover\:bg-\[\#0F2147\]:hover .group-hover\:text-\[\#DFC9A8\] {
+  color: #dfc9a8 !important;
+}
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is(a, div).hover\:bg-\[\#0F2147\]:hover .group-hover\:text-\[\#B4D2EA\] {
+  color: #b4d2ea !important;
+}
+
+/* Animated Sliding-Pill Active Buttons (NewsSection, StatisticsSection, TataKelola) */
+html:not(.dark) body :is(.landing-valen, .valen-subpage) button[data-sliding-pill-active="true"],
+html:not(.dark) body :is(.landing-valen, .valen-subpage) button[data-sliding-pill-active="true"] :is(span, svg) {
+  color: #f5efe6 !important;
+}
+html.dark body :is(.landing-valen, .valen-subpage) button[data-sliding-pill-active="true"],
+html.dark body :is(.landing-valen, .valen-subpage) button[data-sliding-pill-active="true"] :is(span, svg) {
+  color: #0f2147 !important;
+}
+
+/* Photo Overlay Contrast Protection */
+html:not(.dark) body :is(.landing-valen, .valen-subpage) .valen-photo-overlay,
+html:not(.dark) body :is(.landing-valen, .valen-subpage) .valen-photo-overlay :is(span, p, h3, h4, svg) {
+  color: #f5efe6 !important;
+}
+html:not(.dark) body :is(.landing-valen, .valen-subpage) .valen-photo-overlay.text-\[\#DFC9A8\],
+html:not(.dark) body :is(.landing-valen, .valen-subpage) .valen-photo-overlay .text-\[\#DFC9A8\] {
+  color: #dfc9a8 !important;
+}
+
+/* Preserve solid Royal Blue CTA inside dark cards */
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is([data-dark-surface="true"], [data-valen-dark="true"], .neu-card-elevated-dark) :is(button, a).bg-\[\#1E40AF\],
+html:not(.dark) body :is(.landing-valen, .valen-subpage) :is([data-dark-surface="true"], [data-valen-dark="true"], .neu-card-elevated-dark) :is(button, a).bg-\[\#1E40AF\] :is(span, svg, p) {
+  background-color: #1e40af !important;
+  color: #f5efe6 !important;
+}
+
+/* Dark Mode guard for ALL explicit light CTA buttons, pills & badges (including light hovers) */
+html.dark body :is(.landing-valen, .valen-subpage) :is(button, a, span):is(
+  .bg-\[\#F6EFE4\], .bg-\[\#F5EFE6\], .bg-\[\#FCF9F4\], .bg-\[\#FAF6EE\], .bg-\[\#FFFDF9\],
+  .bg-\[\#EFE7DA\], .bg-\[\#DFC9A8\], .bg-\[\#EFE0C8\], .bg-\[\#B4D2EA\], .bg-\[\#E4EFF8\],
+  .bg-\[\#d4e157\], .bg-white, .bg-white\/95, .bg-white\/90, [data-light-btn="true"]
+):not(:hover),
+html.dark body :is(.landing-valen, .valen-subpage) :is(button, a, span):is(
+  .bg-\[\#F6EFE4\], .bg-\[\#F5EFE6\], .bg-\[\#FCF9F4\], .bg-\[\#FAF6EE\], .bg-\[\#FFFDF9\],
+  .bg-\[\#EFE7DA\], .bg-\[\#DFC9A8\], .bg-\[\#EFE0C8\], .bg-\[\#B4D2EA\], .bg-\[\#E4EFF8\],
+  .bg-\[\#d4e157\], .bg-white, .bg-white\/95, .bg-white\/90, [data-light-btn="true"]
+):not(:hover) :is(h1, h2, h3, h4, h5, h6, p, span, div, li, blockquote, strong, a, svg),
+html.dark body :is(.landing-valen, .valen-subpage) :is(button, a, div):is(
+  .hover\:bg-\[\#DFC9A8\], .hover\:bg-\[\#B4D2EA\], .hover\:bg-\[\#F5EFE6\], .hover\:bg-\[\#F6EFE4\], .hover\:bg-\[\#E4EFF8\], .hover\:bg-\[\#c2cf38\], .hover\:bg-white
+):hover,
+html.dark body :is(.landing-valen, .valen-subpage) :is(button, a, div):is(
+  .hover\:bg-\[\#DFC9A8\], .hover\:bg-\[\#B4D2EA\], .hover\:bg-\[\#F5EFE6\], .hover\:bg-\[\#F6EFE4\], .hover\:bg-\[\#E4EFF8\], .hover\:bg-\[\#c2cf38\], .hover\:bg-white
+):hover :is(span, svg, p, div, strong) {
+  color: #0f2147 !important;
+}
+
+/* Dark Mode accent highlight on landing & subpages */
+html.dark :where(.landing-valen, .valen-subpage) :where(.text-\[\#1E40AF\]) {
+  color: #b4d2ea !important;
+}
+html.dark :where(.landing-valen, .valen-subpage) .bg-\[\#1E40AF\] {
+  background-color: #b4d2ea !important;
+  color: #0f2147 !important;
+}
+html.dark :where(.landing-valen, .valen-subpage) .bg-\[\#1E40AF\] :where(span, svg, p) {
+  color: #0f2147 !important;
+}
+html.dark :where(.landing-valen, .valen-subpage) .bg-\[\#E4EFF8\] {
+  background-color: rgba(180, 210, 234, 0.14) !important;
+  border-color: rgba(180, 210, 234, 0.30) !important;
+  color: #dfc9a8 !important;
+}
+
+/* ============================================================================
+   11. MULTI-WORKSPACE COLOR-CODED THEME SYSTEM (.ws-shell)
+   Identitas warna berbeda untuk 4 ruang kerja internal agar langsung dikenali:
+   - .ws-manajemen        : Deep Emerald Pine (#0F1D17) + Amber Gold (#E2B86B)
+   - .ws-admin-web        : Midnight Slate (#0E1525) + Sapphire Cyan (#38BDF8)
+   - .ws-absensi-admin    : Obsidian Plum (#161224) + Royal Violet (#C084FC)
+   - .ws-absensi-personal : Deep Teal Ocean (#0D1C1F) + Teal Mint (#2DD4BF)
+   ============================================================================ */
+.ws-manajemen {
+  --ws-bg: #f8fafc;
+  --ws-surface: #ffffff;
+  --ws-surface-2: #f1f5f9;
+  --ws-accent: #059669;
+  --ws-accent-2: #d97706;
+  --ws-accent-soft: rgba(5, 150, 105, 0.09);
+  --ws-accent-border: rgba(5, 150, 105, 0.28);
+  --ws-accent-fg: #ffffff;
+  --ws-text: #0f172a;
+  --ws-muted: #475569;
+  --ws-border: rgba(15, 23, 42, 0.10);
+  --background: 210 40% 98%;
+  --foreground: 222 47% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 47% 11%;
+  --primary: 160 84% 30%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 210 40% 96%;
+  --secondary-foreground: 222 47% 11%;
+  --muted: 210 40% 96%;
+  --muted-foreground: 215 16% 40%;
+  --accent: 160 84% 30%;
+  --accent-foreground: 0 0% 100%;
+  --border: 214 32% 88%;
+  --input: 214 32% 88%;
+  --ring: 160 84% 30%;
+}
+
+.ws-admin-web {
+  --ws-bg: #f8fafc;
+  --ws-surface: #ffffff;
+  --ws-surface-2: #f1f5f9;
+  --ws-accent: #0284c7;
+  --ws-accent-2: #2563eb;
+  --ws-accent-soft: rgba(2, 132, 199, 0.09);
+  --ws-accent-border: rgba(2, 132, 199, 0.28);
+  --ws-accent-fg: #ffffff;
+  --ws-text: #0f172a;
+  --ws-muted: #475569;
+  --ws-border: rgba(15, 23, 42, 0.10);
+  --background: 210 40% 98%;
+  --foreground: 222 47% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 47% 11%;
+  --primary: 200 98% 39%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 210 40% 96%;
+  --secondary-foreground: 222 47% 11%;
+  --muted: 210 40% 96%;
+  --muted-foreground: 215 16% 40%;
+  --accent: 200 98% 39%;
+  --accent-foreground: 0 0% 100%;
+  --border: 214 32% 88%;
+  --input: 214 32% 88%;
+  --ring: 200 98% 39%;
+}
+
+.ws-absensi-admin {
+  --ws-bg: #f8fafc;
+  --ws-surface: #ffffff;
+  --ws-surface-2: #f1f5f9;
+  --ws-accent: #7c3aed;
+  --ws-accent-2: #a855f7;
+  --ws-accent-soft: rgba(124, 58, 237, 0.09);
+  --ws-accent-border: rgba(124, 58, 237, 0.28);
+  --ws-accent-fg: #ffffff;
+  --ws-text: #0f172a;
+  --ws-muted: #475569;
+  --ws-border: rgba(15, 23, 42, 0.10);
+  --background: 210 40% 98%;
+  --foreground: 222 47% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 47% 11%;
+  --primary: 263 83% 58%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 210 40% 96%;
+  --secondary-foreground: 222 47% 11%;
+  --muted: 210 40% 96%;
+  --muted-foreground: 215 16% 47%;
+  --accent: 263 83% 58%;
+  --accent-foreground: 0 0% 100%;
+  --border: 214 32% 88%;
+  --input: 214 32% 88%;
+  --ring: 263 83% 58%;
+}
+
+.ws-absensi-personal {
+  --ws-bg: #0d1c1f;
+  --ws-surface: #13282c;
+  --ws-surface-2: #19363c;
+  --ws-accent: #2dd4bf;
+  --ws-accent-2: #5eead4;
+  --ws-accent-soft: rgba(45, 212, 191, 0.14);
+  --ws-accent-border: rgba(45, 212, 191, 0.38);
+  --ws-accent-fg: #09181b;
+  --ws-text: #f0fdfa;
+  --ws-muted: #93b7b3;
+  --ws-border: rgba(240, 253, 250, 0.12);
+  --background: 190 41% 9%;
+  --foreground: 166 76% 97%;
+  --card: 190 40% 12%;
+  --card-foreground: 166 76% 97%;
+  --popover: 190 40% 12%;
+  --popover-foreground: 166 76% 97%;
+  --primary: 172 66% 50%;
+  --primary-foreground: 190 41% 9%;
+  --secondary: 190 38% 17%;
+  --secondary-foreground: 166 76% 97%;
+  --muted: 190 32% 16%;
+  --muted-foreground: 173 20% 65%;
+  --accent: 172 66% 50%;
+  --accent-foreground: 190 41% 9%;
+  --border: 190 28% 23%;
+  --input: 190 28% 23%;
+  --ring: 172 66% 50%;
+}
+
+.ws-shell {
+  background-color: var(--ws-bg) !important;
+  color: var(--ws-text) !important;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+html:has(.ws-manajemen),
+html:has(.ws-manajemen) body {
+  background-color: #f8fafc !important;
+  color-scheme: light;
+  --ws-bg: #f8fafc;
+  --ws-surface: #ffffff;
+  --ws-surface-2: #f1f5f9;
+  --ws-accent: #059669;
+  --ws-accent-soft: rgba(5, 150, 105, 0.09);
+  --ws-accent-border: rgba(5, 150, 105, 0.28);
+  --ws-accent-fg: #ffffff;
+  --ws-text: #0f172a;
+  --ws-muted: #475569;
+  --ws-border: rgba(15, 23, 42, 0.10);
+}
+
+html:has(.ws-admin-web),
+html:has(.ws-admin-web) body {
+  background-color: #f8fafc !important;
+  color-scheme: light;
+  --ws-bg: #f8fafc;
+  --ws-surface: #ffffff;
+  --ws-surface-2: #f1f5f9;
+  --ws-accent: #0284c7;
+  --ws-accent-soft: rgba(2, 132, 199, 0.09);
+  --ws-accent-border: rgba(2, 132, 199, 0.28);
+  --ws-accent-fg: #ffffff;
+  --ws-text: #0f172a;
+  --ws-muted: #475569;
+  --ws-border: rgba(15, 23, 42, 0.10);
+}
+
+html:has(.ws-absensi-admin),
+html:has(.ws-absensi-admin) body {
+  background-color: #f8fafc !important;
+  color-scheme: light;
+  --ws-bg: #f8fafc;
+  --ws-surface: #ffffff;
+  --ws-surface-2: #f1f5f9;
+  --ws-accent: #7c3aed;
+  --ws-accent-soft: rgba(124, 58, 237, 0.09);
+  --ws-accent-border: rgba(124, 58, 237, 0.28);
+  --ws-accent-fg: #ffffff;
+  --ws-text: #0f172a;
+  --ws-muted: #475569;
+  --ws-border: rgba(15, 23, 42, 0.10);
+}
+
+html:has(.ws-absensi-personal),
+html:has(.ws-absensi-personal) body {
+  background-color: #0d1c1f !important;
+  color-scheme: dark;
+  --ws-bg: #0d1c1f;
+  --ws-surface: #13282c;
+  --ws-surface-2: #19363c;
+  --ws-accent: #2dd4bf;
+  --ws-accent-soft: rgba(45, 212, 191, 0.14);
+  --ws-accent-border: rgba(45, 212, 191, 0.38);
+  --ws-accent-fg: #09181b;
+  --ws-text: #f0fdfa;
+  --ws-muted: #93b7b3;
+  --ws-border: rgba(240, 253, 250, 0.12);
+}
+
+/* Harmonisasi menyeluruh kartu, neumorphism, tabel, tab & teks di seluruh workspace (kecuali kertas surat/cetak) */
+@media screen {
+  /* 1. Konversi kartu & permukaan legacy/neumorphism menjadi dark-matte sesuai warna workspace
+        Memakai html:not(.dark) .ws-shell dan html .ws-shell agar MENANG terhadap semua rule light-mode legacy */
+  html:not(.dark) .ws-shell .neu-dashboard-card:not(.ws-keep-light),
+  html .ws-shell .neu-dashboard-card:not(.ws-keep-light),
+  html:not(.dark) .ws-shell .neu-card-elevated:not(.ws-keep-light):not(.letter-paper):not([data-paper="true"]),
+  html .ws-shell .neu-card-elevated:not(.ws-keep-light):not(.letter-paper):not([data-paper="true"]),
+  html:not(.dark) .ws-shell .neu-card:not(.ws-keep-light):not(.letter-paper):not([data-paper="true"]),
+  html .ws-shell .neu-card:not(.ws-keep-light):not(.letter-paper):not([data-paper="true"]),
+  html:not(.dark) .ws-shell .neu-convex:not(.ws-keep-light),
+  html .ws-shell .neu-convex:not(.ws-keep-light),
+  html:not(.dark) .ws-shell .neu-form-container:not(.ws-keep-light),
+  html .ws-shell .neu-form-container:not(.ws-keep-light) {
+    background: var(--ws-surface) !important;
+    background-image: none !important;
+    border: 1px solid var(--ws-border) !important;
+    box-shadow: 0 18px 38px -20px rgba(0, 0, 0, 0.65) !important;
+    transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  html .ws-shell .neu-dashboard-card:not(.ws-keep-light):hover,
+  html .ws-shell .neu-card-elevated:not(.ws-keep-light):hover {
+    border-color: var(--ws-accent-border) !important;
+    box-shadow: 0 22px 44px -20px rgba(0, 0, 0, 0.78) !important;
+  }
+
+  html:not(.dark) .ws-shell .neu-inset:not(.ws-keep-light),
+  html .ws-shell .neu-inset:not(.ws-keep-light) {
+    background: rgba(0, 0, 0, 0.28) !important;
+    background-image: none !important;
+    border: 1px solid var(--ws-border) !important;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+  }
+
+  html:not(.dark) .ws-shell .neu-pill:not(.ws-keep-light),
+  html .ws-shell .neu-pill:not(.ws-keep-light) {
+    background: var(--ws-accent-soft) !important;
+    border: 1px solid var(--ws-accent-border) !important;
+    color: var(--ws-accent) !important;
+    box-shadow: none !important;
+  }
+
+  html:not(.dark) .ws-shell .neu-btn:not(.ws-keep-light),
+  html .ws-shell .neu-btn:not(.ws-keep-light) {
+    background: var(--ws-surface-2) !important;
+    background-image: none !important;
+    color: var(--ws-text) !important;
+    border: 1px solid var(--ws-accent-border) !important;
+    box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.5) !important;
+  }
+
+  html .ws-shell .neu-btn:not(.ws-keep-light):hover {
+    background: var(--ws-accent-soft) !important;
+    color: var(--ws-accent) !important;
+    border-color: var(--ws-accent) !important;
+  }
+
+  html:not(.dark) .ws-shell .neu-btn-dark:not(.ws-keep-light),
+  html .ws-shell .neu-btn-dark:not(.ws-keep-light),
+  html:not(.dark) .ws-shell .neu-btn-primary:not(.ws-keep-light),
+  html .ws-shell .neu-btn-primary:not(.ws-keep-light) {
+    background: var(--ws-accent) !important;
+    color: var(--ws-accent-fg) !important;
+    border: 1px solid var(--ws-accent-border) !important;
+    box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.55) !important;
+  }
+
+  html:not(.dark) .ws-shell .neu-canvas,
+  html .ws-shell .neu-canvas {
+    background: var(--ws-bg) !important;
+    background-image: none !important;
+  }
+
+  /* Netralkan background terang & gradasi terang legacy (putih/krem/ice-cyan/#F7F9F8) */
+  html:not(.dark) .ws-shell :is(
+    .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80, .bg-white\/70, .bg-white\/60,
+    .bg-white\/50, .bg-white\/40, .bg-white\/30, .bg-white\/20,
+    .bg-slate-50, .bg-gray-50, .bg-zinc-50, .bg-stone-50, .bg-stone-50\/50,
+    .bg-\[\#ECE8E1\], .bg-\[\#F7F9F8\], .bg-\[\#FAF8F5\], .bg-\[\#F8FAFC\], .bg-\[\#F8FAFB\],
+    .bg-\[\#F4F8FA\], .bg-\[\#EEF5F8\], .bg-\[\#EBF5F8\], .bg-\[\#F3F7F9\],
+    .bg-\[\#F4F7F9\], .bg-\[\#f8fafc\], .bg-card,
+    [class*="from-[#FAF8F5]"], [class*="via-[#ECE8E1]"], [class*="to-[#ECE8E1]"],
+    [class*="from-white"], [class*="from-slate-50"], [class*="from-stone-50"]
+  ):not(.ws-keep-light):not(.letter-paper):not([data-paper="true"]),
+  html .ws-shell :is(
+    .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80, .bg-white\/70, .bg-white\/60,
+    .bg-white\/50, .bg-white\/40, .bg-white\/30, .bg-white\/20,
+    .bg-slate-50, .bg-gray-50, .bg-zinc-50, .bg-stone-50, .bg-stone-50\/50,
+    .bg-\[\#ECE8E1\], .bg-\[\#F7F9F8\], .bg-\[\#FAF8F5\], .bg-\[\#F8FAFC\], .bg-\[\#F8FAFB\],
+    .bg-\[\#F4F8FA\], .bg-\[\#EEF5F8\], .bg-\[\#EBF5F8\], .bg-\[\#F3F7F9\],
+    .bg-\[\#F4F7F9\], .bg-\[\#f8fafc\], .bg-card,
+    [class*="from-[#FAF8F5]"], [class*="via-[#ECE8E1]"], [class*="to-[#ECE8E1]"],
+    [class*="from-white"], [class*="from-slate-50"], [class*="from-stone-50"]
+  ):not(.ws-keep-light):not(.letter-paper):not([data-paper="true"]) {
+    background-color: var(--ws-surface) !important;
+    background-image: none !important;
+    border-color: var(--ws-border) !important;
+  }
+
+  /* Netralkan bayangan putih neumorphism hardcoded (#ffffff / #c8c4be) */
+  html .ws-shell :is(
+    [class*="shadow-[6px_6px_"],
+    [class*="shadow-[4px_4px_"],
+    [class*="shadow-[3px_3px_"],
+    [class*="shadow-[inset_2px_2px_"]
+  ):not(.ws-keep-light) {
+    box-shadow: 0 12px 28px -16px rgba(0, 0, 0, 0.55) !important;
+  }
+
+  html:not(.dark) .ws-shell :is(
+    .bg-slate-100, .bg-gray-100, .bg-zinc-100,
+    .bg-stone-100, .bg-stone-100\/80, .bg-stone-200, .bg-stone-200\/50, .bg-muted
+  ):not(.ws-keep-light),
+  html .ws-shell :is(
+    .bg-slate-100, .bg-gray-100, .bg-zinc-100,
+    .bg-stone-100, .bg-stone-100\/80, .bg-stone-200, .bg-stone-200\/50, .bg-muted
+  ):not(.ws-keep-light) {
+    background-color: var(--ws-surface-2) !important;
+    background-image: none !important;
+  }
+
+  /* Pastel status tint boxes -> dark translucent glass */
+  html:not(.dark) .ws-shell :is(
+    .bg-emerald-50, .bg-emerald-50\/50, .bg-emerald-50\/70, .bg-emerald-100, .bg-emerald-100\/90, .bg-emerald-100\/80,
+    .bg-green-50, .bg-green-100, .bg-cyan-50, .bg-cyan-100, .bg-sky-50, .bg-sky-100, .bg-blue-50, .bg-blue-50\/50, .bg-blue-100,
+    .bg-amber-50, .bg-amber-50\/50, .bg-amber-100, .bg-indigo-50, .bg-purple-50, .bg-rose-50, .bg-red-50
+  ):not(.ws-keep-light),
+  html .ws-shell :is(
+    .bg-emerald-50, .bg-emerald-50\/50, .bg-emerald-50\/70, .bg-emerald-100, .bg-emerald-100\/90, .bg-emerald-100\/80,
+    .bg-green-50, .bg-green-100, .bg-cyan-50, .bg-cyan-100, .bg-sky-50, .bg-sky-100, .bg-blue-50, .bg-blue-50\/50, .bg-blue-100,
+    .bg-amber-50, .bg-amber-50\/50, .bg-amber-100, .bg-indigo-50, .bg-purple-50, .bg-rose-50, .bg-red-50
+  ):not(.ws-keep-light) {
+    background-color: var(--ws-accent-soft) !important;
+    border-color: var(--ws-accent-border) !important;
+  }
+
+  /* 2. Kontras teks tinggi untuk seluruh teks gelap legacy */
+  html:not(.dark) .ws-shell :is(
+    .text-slate-900, .text-slate-800, .text-slate-700,
+    .text-gray-900, .text-gray-800, .text-gray-700,
+    .text-zinc-900, .text-zinc-800, .text-neutral-900,
+    .text-stone-900, .text-stone-800, .text-stone-700,
+    .text-\[\#061E2B\], .text-emerald-950, .text-emerald-900,
+    .text-cyan-900, .text-blue-900, .text-amber-900, .text-indigo-900
+  ):not(.ws-keep-light),
+  html .ws-shell :is(
+    .text-slate-900, .text-slate-800, .text-slate-700,
+    .text-gray-900, .text-gray-800, .text-gray-700,
+    .text-zinc-900, .text-zinc-800, .text-neutral-900,
+    .text-stone-900, .text-stone-800, .text-stone-700,
+    .text-\[\#061E2B\], .text-emerald-950, .text-emerald-900,
+    .text-cyan-900, .text-blue-900, .text-amber-900, .text-indigo-900
+  ):not(.ws-keep-light) {
+    color: var(--ws-text) !important;
+  }
+
+  html:not(.dark) .ws-shell :is(
+    .text-slate-600, .text-slate-500,
+    .text-gray-600, .text-gray-500,
+    .text-stone-600, .text-stone-500,
+    .text-muted-foreground
+  ):not(.ws-keep-light),
+  html .ws-shell :is(
+    .text-slate-600, .text-slate-500,
+    .text-gray-600, .text-gray-500,
+    .text-stone-600, .text-stone-500,
+    .text-muted-foreground
+  ):not(.ws-keep-light) {
+    color: var(--ws-muted) !important;
+  }
+
+  html:not(.dark) .ws-shell :is(
+    .text-emerald-800, .text-emerald-700,
+    .text-\[\#0E7490\], .text-cyan-700, .text-cyan-800,
+    .text-amber-800, .text-amber-700
+  ):not(.ws-keep-light),
+  html .ws-shell :is(
+    .text-emerald-800, .text-emerald-700,
+    .text-\[\#0E7490\], .text-cyan-700, .text-cyan-800,
+    .text-amber-800, .text-amber-700
+  ):not(.ws-keep-light) {
+    color: var(--ws-accent) !important;
+  }
+
+  /* 3. Border halus tanpa garis putih menyilaukan */
+  html:not(.dark) .ws-shell :is(
+    .border-slate-200, .border-slate-100, .border-slate-300,
+    .border-gray-200, .border-zinc-200,
+    .border-stone-200, .border-stone-300, .border-stone-200\/60, .border-stone-300\/40,
+    .border-white\/80, .border-white\/60
+  ):not(.ws-keep-light),
+  html .ws-shell :is(
+    .border-slate-200, .border-slate-100, .border-slate-300,
+    .border-gray-200, .border-zinc-200,
+    .border-stone-200, .border-stone-300, .border-stone-200\/60, .border-stone-300\/40,
+    .border-white\/80, .border-white\/60
+  ):not(.ws-keep-light) {
+    border-color: var(--ws-border) !important;
+  }
+
+  /* 4. Form inputs, textarea, select, tabs & tabel */
+  html:not(.dark) .ws-shell :is(input, textarea, select, [role="combobox"]):not(.ws-keep-light),
+  html .ws-shell :is(input, textarea, select, [role="combobox"]):not(.ws-keep-light) {
+    background-color: rgba(0, 0, 0, 0.30) !important;
+    border-color: var(--ws-border) !important;
+    color: var(--ws-text) !important;
+  }
+
+  html .ws-shell :is(input, textarea)::placeholder {
+    color: var(--ws-muted) !important;
+    opacity: 0.72;
+  }
+
+  html:not(.dark) .ws-shell [role="tablist"],
+  html .ws-shell [role="tablist"] {
+    background-color: rgba(0, 0, 0, 0.28) !important;
+    border: 1px solid var(--ws-border) !important;
+  }
+
+  html:not(.dark) .ws-shell [role="tab"]:not([data-state="active"]),
+  html .ws-shell [role="tab"]:not([data-state="active"]) {
+    color: var(--ws-muted) !important;
+    background-color: transparent !important;
+  }
+
+  html:not(.dark) .ws-shell [role="tab"]:not([data-state="active"]):hover,
+  html .ws-shell [role="tab"]:not([data-state="active"]):hover {
+    color: var(--ws-text) !important;
+    background-color: rgba(255, 255, 255, 0.05) !important;
+  }
+
+  html:not(.dark) .ws-shell [role="tab"][data-state="active"],
+  html .ws-shell [role="tab"][data-state="active"] {
+    background-color: var(--ws-accent) !important;
+    color: var(--ws-accent-fg) !important;
+    font-weight: 700 !important;
+    box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.45) !important;
+  }
+
+  html .ws-shell [role="tab"][data-state="active"] * {
+    color: var(--ws-accent-fg) !important;
+  }
+
+  html:not(.dark) .ws-shell table,
+  html .ws-shell table,
+  html:not(.dark) .ws-shell table tbody,
+  html .ws-shell table tbody,
+  html:not(.dark) .ws-shell .neu-table-container,
+  html .ws-shell .neu-table-container {
+    background-color: var(--ws-surface) !important;
+    background-image: none !important;
+  }
+
+  html .ws-shell table thead {
+    background-color: var(--ws-surface-2) !important;
+  }
+
+  html .ws-shell table th {
+    color: var(--ws-accent) !important;
+    border-color: var(--ws-border) !important;
+  }
+
+  html .ws-shell table td {
+    border-color: var(--ws-border) !important;
+    color: var(--ws-text) !important;
+  }
+
+  html .ws-shell table tbody tr:hover {
+    background-color: var(--ws-accent-soft) !important;
+  }
+
+  /* 5. Tombol Hapus / Destructive — Kontras Tinggi & Jelas Terbaca di Seluruh Workspace */
+  html:not(.dark) .ws-shell :is(.text-rose-600, .text-rose-700, .text-rose-800, .text-red-600, .text-red-700, .text-red-800):not(.ws-keep-light),
+  html .ws-shell :is(.text-rose-600, .text-rose-700, .text-rose-800, .text-red-600, .text-red-700, .text-red-800):not(.ws-keep-light),
+  html:has(.ws-shell) :is([role="dialog"], [role="alertdialog"]) :is(.text-rose-600, .text-rose-700, .text-red-600, .text-red-700) {
+    color: #fda4af !important;
+  }
+
+  html:not(.dark) .ws-shell button:is(.text-rose-600, .text-rose-700, .text-red-600, .text-red-700, .hover\:bg-rose-50, .hover\:bg-red-50):not(.bg-rose-600):not(.bg-red-600):not(.bg-destructive),
+  html .ws-shell button:is(.text-rose-600, .text-rose-700, .text-red-600, .text-red-700, .hover\:bg-rose-50, .hover\:bg-red-50):not(.bg-rose-600):not(.bg-red-600):not(.bg-destructive),
+  html:has(.ws-shell) :is([role="dialog"], [role="alertdialog"]) button:is(.text-rose-600, .text-rose-700, .text-red-600, .text-red-700, .hover\:bg-rose-50, .hover\:bg-red-50):not(.bg-rose-600):not(.bg-red-600):not(.bg-destructive) {
+    background-color: rgba(244, 63, 94, 0.18) !important;
+    border: 1px solid rgba(251, 113, 133, 0.48) !important;
+    color: #fda4af !important;
+    box-shadow: none !important;
+  }
+
+  html .ws-shell button:is(.text-rose-600, .text-rose-700, .text-red-600, .text-red-700, .hover\:bg-rose-50, .hover\:bg-red-50):not(.bg-rose-600):not(.bg-red-600):not(.bg-destructive):hover,
+  html:has(.ws-shell) :is([role="dialog"], [role="alertdialog"]) button:is(.text-rose-600, .text-rose-700, .text-red-600, .text-red-700, .hover\:bg-rose-50, .hover\:bg-red-50):not(.bg-rose-600):not(.bg-red-600):not(.bg-destructive):hover {
+    background-color: #e11d48 !important;
+    border-color: #fb7185 !important;
+    color: #ffffff !important;
+  }
+
+  html .ws-shell button:is(.bg-rose-600, .bg-red-600, .bg-rose-500, .bg-red-500, .bg-destructive),
+  html:has(.ws-shell) :is([role="dialog"], [role="alertdialog"]) button:is(.bg-rose-600, .bg-red-600, .bg-rose-500, .bg-red-500, .bg-destructive) {
+    color: #ffffff !important;
+    box-shadow: 0 10px 22px -8px rgba(225, 29, 72, 0.55) !important;
+  }
+
+  /* 6. Portal Dialog & AlertDialog di dalam Workspace -> Ikuti Tema Gelap Workspace */
+  html:has(.ws-shell) :is([role="dialog"], [role="alertdialog"]):not(.ws-keep-light) {
+    background-color: var(--ws-surface) !important;
+    background-image: none !important;
+    border-color: var(--ws-accent-border) !important;
+    color: var(--ws-text) !important;
+  }
+
+  html:has(.ws-shell) :is([role="dialog"], [role="alertdialog"]) :is(.bg-\[\#F7F9F8\], .bg-\[\#ECE8E1\], .bg-\[\#EBF5F8\], .bg-white, .bg-slate-50, .bg-stone-50):not(.ws-keep-light) {
+    background-color: var(--ws-surface-2) !important;
+    background-image: none !important;
+    border-color: var(--ws-border) !important;
+  }
+
+  html:has(.ws-shell) :is([role="dialog"], [role="alertdialog"]) :is(.text-slate-900, .text-slate-800, .text-slate-700, .text-stone-800, .text-stone-700) {
+    color: var(--ws-text) !important;
+  }
+
+  html:has(.ws-shell) :is([role="dialog"], [role="alertdialog"]) :is(.text-slate-600, .text-slate-500, .text-stone-600, .text-stone-500, .text-muted-foreground) {
+    color: var(--ws-muted) !important;
+  }
+
+  /* 7. Animasi & ketajaman tipografi judul utama di dalam konten workspace */
+  html .ws-shell main h1,
+  html .ws-shell main h2 {
+    letter-spacing: -0.02em;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ==========================================================================
+     8. OVERRIDE KHUSUS WORKSPACE PUTIH CERAH (.ws-admin-web & .ws-manajemen)
+     - .ws-admin-web : Putih Cerah (#F8FAFC) + Kartu Putih (#FFFFFF) + Sapphire (#0284C7)
+     - .ws-manajemen : Putih Cerah (#F8FAFC) + Kartu Putih (#FFFFFF) + Emerald (#059669)
+     ========================================================================== */
+  .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) {
+    color-scheme: light;
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+  }
+
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) .neu-dashboard-card,
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) .neu-card-elevated,
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) .neu-card,
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) .neu-convex,
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) .neu-form-container {
+    background: #ffffff !important;
+    background-image: none !important;
+    border: 1px solid rgba(15, 23, 42, 0.09) !important;
+    box-shadow: 0 10px 28px -12px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+    transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) .neu-dashboard-card:hover,
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) .neu-card-elevated:hover {
+    border-color: var(--ws-accent-border) !important;
+    box-shadow: 0 18px 36px -14px rgba(15, 23, 42, 0.12), 0 4px 10px rgba(15, 23, 42, 0.05) !important;
+  }
+
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) .neu-inset {
+    background: #f1f5f9 !important;
+    border: 1px solid rgba(15, 23, 42, 0.10) !important;
+    box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+  }
+
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) .neu-btn {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid rgba(15, 23, 42, 0.14) !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05) !important;
+  }
+
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) .neu-btn:hover {
+    background: var(--ws-accent-soft) !important;
+    color: var(--ws-accent) !important;
+    border-color: var(--ws-accent-border) !important;
+  }
+
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) .neu-btn-dark,
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) .neu-btn-primary {
+    background: var(--ws-accent) !important;
+    color: #ffffff !important;
+    border: 1px solid var(--ws-accent) !important;
+    box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.25) !important;
+  }
+
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) :is(input, textarea, select, [role="combobox"]):not(.ws-keep-light) {
+    background-color: #ffffff !important;
+    border: 1px solid rgba(15, 23, 42, 0.16) !important;
+    color: #0f172a !important;
+  }
+
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) :is(input, textarea)::placeholder {
+    color: #94a3b8 !important;
+    opacity: 1;
+  }
+
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) [role="tablist"] {
+    background-color: #f1f5f9 !important;
+    border: 1px solid rgba(15, 23, 42, 0.09) !important;
+  }
+
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) [role="tab"]:not([data-state="active"]) {
+    color: #475569 !important;
+  }
+
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) [role="tab"]:not([data-state="active"]):hover {
+    color: #0f172a !important;
+    background-color: rgba(15, 23, 42, 0.04) !important;
+  }
+
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) [role="tab"][data-state="active"] {
+    background-color: var(--ws-accent) !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.22) !important;
+  }
+
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) [role="tab"][data-state="active"] * {
+    color: #ffffff !important;
+  }
+
+  /* Tombol hapus kontras tinggi di atas putih cerah */
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) :is(.text-rose-600, .text-rose-700, .text-rose-800, .text-red-600, .text-red-700, .text-red-800),
+  html:has(:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin)) :is([role="dialog"], [role="alertdialog"]) :is(.text-rose-600, .text-rose-700, .text-red-600, .text-red-700) {
+    color: #be123c !important;
+  }
+
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) button:is(.text-rose-600, .text-rose-700, .text-red-600, .text-red-700, .hover\:bg-rose-50, .hover\:bg-red-50):not(.bg-rose-600):not(.bg-red-600):not(.bg-destructive),
+  html:has(:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin)) :is([role="dialog"], [role="alertdialog"]) button:is(.text-rose-600, .text-rose-700, .text-red-600, .text-red-700, .hover\:bg-rose-50, .hover\:bg-red-50):not(.bg-rose-600):not(.bg-red-600):not(.bg-destructive) {
+    background-color: #fff1f2 !important;
+    border: 1px solid #fecdd3 !important;
+    color: #be123c !important;
+    box-shadow: none !important;
+  }
+
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) button:is(.text-rose-600, .text-rose-700, .text-red-600, .text-red-700, .hover\:bg-rose-50, .hover\:bg-red-50):not(.bg-rose-600):not(.bg-red-600):not(.bg-destructive):hover,
+  html:has(:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin)) :is([role="dialog"], [role="alertdialog"]) button:is(.text-rose-600, .text-rose-700, .text-red-600, .text-red-700, .hover\:bg-rose-50, .hover\:bg-red-50):not(.bg-rose-600):not(.bg-red-600):not(.bg-destructive):hover {
+    background-color: #e11d48 !important;
+    border-color: #e11d48 !important;
+    color: #ffffff !important;
+  }
+
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) table {
+    background-color: #ffffff !important;
+  }
+
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) table thead {
+    background-color: #f1f5f9 !important;
+  }
+
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) table th {
+    color: var(--ws-accent) !important;
+  }
+
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) table td {
+    color: #0f172a !important;
+  }
+
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) table tbody tr:hover {
+    background-color: var(--ws-accent-soft) !important;
+  }
+
+  html .ws-shell:is(.ws-admin-web, .ws-manajemen, .ws-absensi-admin) :is(
+    [class*="shadow-[6px_6px_"],
+    [class*="shadow-[4px_4px_"],
+    [class*="shadow-[3px_3px_"],
+    [class*="shadow-[inset_2px_2px_"]
+  ) {
+    box-shadow: 0 8px 22px -10px rgba(15, 23, 42, 0.10) !important;
+  }
+
+  /* ==========================================================================
+     9. MODE GELAP MENYELURUH ADMIN WEBSITE (html.dark + .ws-admin-web)
+        Midnight Sapphire Dark (#0B1120 / #111A2E / #38BDF8) untuk seluruh menu,
+        sub-menu, tabel, form, tab, badge, modal, dropdown & rich-text editor.
+        (Kertas surat cetak .letter-paper / [data-paper="true"] tetap putih asli)
+     ========================================================================== */
+  html.dark:has(.ws-admin-web),
+  html.dark:has(.ws-admin-web) body,
+  html.dark .ws-shell.ws-admin-web {
+    color-scheme: dark;
+    background-color: #0b1120 !important;
+    color: #f1f5f9 !important;
+    --ws-bg: #0b1120;
+    --ws-surface: #111a2e;
+    --ws-surface-2: #17223b;
+    --ws-accent: #38bdf8;
+    --ws-accent-soft: rgba(56, 189, 248, 0.14);
+    --ws-accent-border: rgba(56, 189, 248, 0.34);
+    --ws-accent-fg: #081221;
+    --ws-text: #f1f5f9;
+    --ws-muted: #94a3b8;
+    --ws-border: rgba(148, 163, 184, 0.20);
+    /* Override token HSL shadcn/Tailwind agar Button outline/secondary, Card, Popover, Badge ikut gelap */
+    --background: 222 47% 13%;
+    --foreground: 210 40% 96%;
+    --card: 221 45% 12%;
+    --card-foreground: 210 40% 96%;
+    --popover: 221 45% 12%;
+    --popover-foreground: 210 40% 96%;
+    --primary: 199 89% 48%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 222 42% 16%;
+    --secondary-foreground: 210 40% 96%;
+    --muted: 222 42% 16%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 222 42% 20%;
+    --accent-foreground: 210 40% 98%;
+    --border: 217 33% 24%;
+    --input: 217 33% 24%;
+    --ring: 199 89% 58%;
+  }
+
+  /* Kartu & permukaan utama */
+  html.dark .ws-shell.ws-admin-web :is(
+    .neu-dashboard-card,
+    .neu-card-elevated,
+    .neu-card,
+    .neu-convex,
+    .neu-form-container,
+    .bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80, .bg-white\/70, .bg-white\/60,
+    .bg-slate-50, .bg-slate-50\/80, .bg-slate-50\/50,
+    .bg-gray-50, .bg-zinc-50, .bg-stone-50, .bg-stone-50\/50,
+    .bg-\[\#F8FAFC\], .bg-\[\#F8FAFB\], .bg-\[\#f8fafc\], .bg-\[\#F7F9F8\], .bg-\[\#FAF8F5\],
+    .bg-\[\#ECE8E1\], .bg-\[\#EEF5F8\], .bg-\[\#F4F8FA\], .bg-card
+  ):not(.ws-keep-light):not(.letter-paper):not([data-paper="true"]):not(.letter-paper *):not([data-paper="true"] *) {
+    background-color: #111a2e !important;
+    background-image: none !important;
+    border-color: rgba(148, 163, 184, 0.20) !important;
+    color: #f1f5f9;
+  }
+
+  html.dark .ws-shell.ws-admin-web :is(.neu-dashboard-card, .neu-card-elevated, .neu-card, .neu-convex, .neu-form-container):not(.ws-keep-light):not(.letter-paper):not([data-paper="true"]) {
+    box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+  }
+
+  /* Permukaan sekunder / inset */
+  html.dark .ws-shell.ws-admin-web :is(
+    .neu-inset,
+    .bg-slate-100, .bg-slate-100\/80, .bg-slate-200\/60,
+    .bg-gray-100, .bg-zinc-100, .bg-stone-100, .bg-stone-100\/80, .bg-stone-200, .bg-muted
+  ):not(.ws-keep-light):not(.letter-paper *):not([data-paper="true"] *) {
+    background-color: #17223b !important;
+    background-image: none !important;
+    border-color: rgba(148, 163, 184, 0.18) !important;
+  }
+
+  /* Kotak status / badge pastel -> kaca gelap transparan kontras tinggi */
+  html.dark .ws-shell.ws-admin-web :is(.bg-emerald-50, .bg-emerald-50\/50, .bg-emerald-50\/70, .bg-emerald-100, .bg-green-50, .bg-green-100):not(.ws-keep-light):not(.letter-paper *):not([data-paper="true"] *) {
+    background-color: rgba(16, 185, 129, 0.15) !important;
+    border-color: rgba(52, 211, 153, 0.32) !important;
+  }
+  html.dark .ws-shell.ws-admin-web :is(.bg-sky-50, .bg-sky-100, .bg-blue-50, .bg-blue-50\/50, .bg-blue-100, .bg-cyan-50, .bg-cyan-100):not(.ws-keep-light):not(.letter-paper *):not([data-paper="true"] *) {
+    background-color: rgba(56, 189, 248, 0.15) !important;
+    border-color: rgba(56, 189, 248, 0.32) !important;
+  }
+  html.dark .ws-shell.ws-admin-web :is(.bg-amber-50, .bg-amber-50\/50, .bg-amber-100, .bg-yellow-50, .bg-yellow-100, .bg-orange-50, .bg-orange-100):not(.ws-keep-light):not(.letter-paper *):not([data-paper="true"] *) {
+    background-color: rgba(245, 158, 11, 0.15) !important;
+    border-color: rgba(251, 191, 36, 0.34) !important;
+  }
+  html.dark .ws-shell.ws-admin-web :is(.bg-rose-50, .bg-rose-100, .bg-red-50, .bg-red-100):not(.ws-keep-light):not(.letter-paper *):not([data-paper="true"] *) {
+    background-color: rgba(244, 63, 94, 0.16) !important;
+    border-color: rgba(251, 113, 133, 0.36) !important;
+  }
+  html.dark .ws-shell.ws-admin-web :is(.bg-indigo-50, .bg-indigo-100, .bg-violet-50, .bg-violet-100, .bg-purple-50, .bg-purple-100):not(.ws-keep-light):not(.letter-paper *):not([data-paper="true"] *) {
+    background-color: rgba(139, 92, 246, 0.16) !important;
+    border-color: rgba(167, 139, 250, 0.34) !important;
+  }
+
+  /* Tipografi & warna teks kontras tinggi (kecuali di atas tombol/badge kuning-emas terang) */
+  html.dark .ws-shell.ws-admin-web :is(
+    .text-slate-950, .text-slate-900, .text-slate-800, .text-slate-700,
+    .text-gray-900, .text-gray-800, .text-gray-700,
+    .text-zinc-900, .text-zinc-800, .text-neutral-900,
+    .text-stone-900, .text-stone-800, .text-stone-700,
+    .text-\[\#061E2B\], .text-\[\#0F172A\]
+  ):not(.ws-keep-light):not(.letter-paper *):not([data-paper="true"] *):not([class*="bg-[#d4e157]"]):not([class*="bg-[#D4B37A]"]):not([class*="bg-[#f4c430]"]):not([class*="bg-amber-400"]):not([class*="bg-yellow-"]) {
+    color: #f1f5f9 !important;
+  }
+  html.dark .ws-shell.ws-admin-web :is(
+    .text-slate-600, .text-slate-500, .text-gray-600, .text-gray-500,
+    .text-stone-600, .text-stone-500, .text-muted-foreground
+  ):not(.ws-keep-light):not(.letter-paper *):not([data-paper="true"] *) {
+    color: #94a3b8 !important;
+  }
+  html.dark .ws-shell.ws-admin-web :is(.text-emerald-950, .text-emerald-900, .text-emerald-800, .text-emerald-700, .text-green-800, .text-green-700):not(.ws-keep-light):not(.letter-paper *):not([data-paper="true"] *) {
+    color: #6ee7b7 !important;
+  }
+  html.dark .ws-shell.ws-admin-web :is(.text-sky-950, .text-sky-900, .text-sky-800, .text-sky-700, .text-blue-900, .text-blue-800, .text-blue-700, .text-cyan-900, .text-cyan-800, .text-cyan-700, .text-\[\#0E7490\]):not(.ws-keep-light):not(.letter-paper *):not([data-paper="true"] *) {
+    color: #7dd3fc !important;
+  }
+  html.dark .ws-shell.ws-admin-web :is(.text-amber-950, .text-amber-900, .text-amber-800, .text-amber-700, .text-orange-800, .text-orange-700):not(.ws-keep-light):not(.letter-paper *):not([data-paper="true"] *) {
+    color: #fcd34d !important;
+  }
+  html.dark .ws-shell.ws-admin-web :is(.text-indigo-900, .text-indigo-800, .text-indigo-700, .text-violet-800, .text-violet-700, .text-purple-800, .text-purple-700):not(.ws-keep-light):not(.letter-paper *):not([data-paper="true"] *) {
+    color: #c4b5fd !important;
+  }
+  html.dark .ws-shell.ws-admin-web :is(.text-rose-900, .text-rose-800, .text-rose-700, .text-rose-600, .text-red-900, .text-red-800, .text-red-700, .text-red-600):not(.ws-keep-light):not(.letter-paper *):not([data-paper="true"] *) {
+    color: #fda4af !important;
+  }
+
+  /* Border & divider */
+  html.dark .ws-shell.ws-admin-web :is(
+    .border-slate-100, .border-slate-200, .border-slate-200\/80, .border-slate-300,
+    .border-gray-200, .border-zinc-200, .border-stone-200, .border-stone-300,
+    .divide-slate-100, .divide-slate-200, .divide-stone-200
+  ):not(.ws-keep-light):not(.letter-paper *):not([data-paper="true"] *) {
+    border-color: rgba(148, 163, 184, 0.20) !important;
+  }
+
+  /* Input, Textarea, Select, Combobox & RichTextEditor */
+  html.dark .ws-shell.ws-admin-web :is(input, textarea, select, [role="combobox"], [contenteditable="true"]):not(.ws-keep-light):not(.letter-paper *):not([data-paper="true"] *) {
+    background-color: #0b1324 !important;
+    border: 1px solid rgba(148, 163, 184, 0.26) !important;
+    color: #f8fafc !important;
+  }
+  html.dark .ws-shell.ws-admin-web :is(input, textarea)::placeholder {
+    color: #64748b !important;
+  }
+  html.dark .ws-shell.ws-admin-web :is(input, textarea, select, [role="combobox"]):focus {
+    border-color: #38bdf8 !important;
+  }
+
+  /* Tab Navigasi ([role="tablist"] & [role="tab"]) */
+  html.dark .ws-shell.ws-admin-web [role="tablist"] {
+    background-color: #0d1526 !important;
+    border: 1px solid rgba(148, 163, 184, 0.20) !important;
+  }
+  html.dark .ws-shell.ws-admin-web [role="tab"]:not([data-state="active"]) {
+    color: #94a3b8 !important;
+  }
+  html.dark .ws-shell.ws-admin-web [role="tab"]:not([data-state="active"]):hover {
+    color: #f1f5f9 !important;
+    background-color: rgba(255, 255, 255, 0.06) !important;
+  }
+  html.dark .ws-shell.ws-admin-web [role="tab"][data-state="active"] {
+    background-color: #0284c7 !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 18px -6px rgba(2, 132, 199, 0.55) !important;
+  }
+  html.dark .ws-shell.ws-admin-web [role="tab"][data-state="active"] * {
+    color: #ffffff !important;
+  }
+
+  /* Tombol outline/secondary/hover terang -> gelap kontras tinggi */
+  html.dark .ws-shell.ws-admin-web :is(button, a)[class*="bg-background"],
+  html.dark .ws-shell.ws-admin-web :is(button, a)[class*="bg-secondary"] {
+    background-color: #17223b !important;
+    border-color: rgba(148, 163, 184, 0.28) !important;
+    color: #f1f5f9 !important;
+  }
+  html.dark .ws-shell.ws-admin-web :is(button, a):is([class*="bg-background"], [class*="bg-secondary"], .hover\:bg-slate-50, .hover\:bg-slate-100, .hover\:bg-stone-50, .hover\:bg-stone-100, .hover\:bg-gray-50, .hover\:bg-gray-100, .hover\:bg-white):not(.bg-rose-600):not(.bg-red-600):not(.bg-emerald-600):not(.bg-emerald-700):not(.bg-sky-600):not(.bg-blue-600):hover {
+    background-color: #1e2d4d !important;
+    border-color: rgba(56, 189, 248, 0.45) !important;
+    color: #f8fafc !important;
+  }
+
+  /* Tombol sekunder & tombol destructive */
+  html.dark .ws-shell.ws-admin-web .neu-btn {
+    background-color: #17223b !important;
+    color: #f1f5f9 !important;
+    border: 1px solid rgba(148, 163, 184, 0.26) !important;
+    box-shadow: none !important;
+  }
+  html.dark .ws-shell.ws-admin-web .neu-btn:hover {
+    background-color: #1e2d4d !important;
+    border-color: #38bdf8 !important;
+    color: #38bdf8 !important;
+  }
+  html.dark .ws-shell.ws-admin-web button:is(.text-rose-600, .text-rose-700, .text-red-600, .text-red-700, .hover\:bg-rose-50, .hover\:bg-red-50):not(.bg-rose-600):not(.bg-red-600):not(.bg-destructive),
+  html.dark:has(.ws-admin-web) :is([role="dialog"], [role="alertdialog"]) button:is(.text-rose-600, .text-rose-700, .text-red-600, .text-red-700, .hover\:bg-rose-50, .hover\:bg-red-50):not(.bg-rose-600):not(.bg-red-600):not(.bg-destructive) {
+    background-color: rgba(244, 63, 94, 0.16) !important;
+    border: 1px solid rgba(251, 113, 133, 0.40) !important;
+    color: #fda4af !important;
+  }
+  html.dark .ws-shell.ws-admin-web button:is(.text-rose-600, .text-rose-700, .text-red-600, .text-red-700, .hover\:bg-rose-50, .hover\:bg-red-50):not(.bg-rose-600):not(.bg-red-600):not(.bg-destructive):hover,
+  html.dark:has(.ws-admin-web) :is([role="dialog"], [role="alertdialog"]) button:is(.text-rose-600, .text-rose-700, .text-red-600, .text-red-700, .hover\:bg-rose-50, .hover\:bg-red-50):not(.bg-rose-600):not(.bg-red-600):not(.bg-destructive):hover {
+    background-color: #e11d48 !important;
+    border-color: #fb7185 !important;
+    color: #ffffff !important;
+  }
+
+  /* Tabel */
+  html.dark .ws-shell.ws-admin-web table,
+  html.dark .ws-shell.ws-admin-web table tbody {
+    background-color: #111a2e !important;
+  }
+  html.dark .ws-shell.ws-admin-web table thead {
+    background-color: #17223b !important;
+  }
+  html.dark .ws-shell.ws-admin-web table th {
+    color: #7dd3fc !important;
+    border-color: rgba(148, 163, 184, 0.18) !important;
+  }
+  html.dark .ws-shell.ws-admin-web table td {
+    color: #e2e8f0 !important;
+    border-color: rgba(148, 163, 184, 0.14) !important;
+  }
+  html.dark .ws-shell.ws-admin-web table tbody tr:hover {
+    background-color: rgba(56, 189, 248, 0.09) !important;
+  }
+
+  /* Portal Dialog, AlertDialog, Select, Dropdown & Popover di /admin */
+  html.dark:has(.ws-admin-web) :is([role="dialog"], [role="alertdialog"], [role="listbox"], [role="menu"], [data-radix-popper-content-wrapper] > *):not(.ws-keep-light) {
+    background-color: #111a2e !important;
+    background-image: none !important;
+    border-color: rgba(56, 189, 248, 0.26) !important;
+    color: #f1f5f9 !important;
+  }
+  html.dark:has(.ws-admin-web) :is([role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]) :is(.bg-white, .bg-slate-50, .bg-slate-100, .bg-stone-50, .bg-stone-100, .bg-\[\#F8FAFC\]):not(.ws-keep-light):not(.letter-paper):not([data-paper="true"]):not(.letter-paper *):not([data-paper="true"] *) {
+    background-color: #17223b !important;
+    border-color: rgba(148, 163, 184, 0.20) !important;
+  }
+  html.dark:has(.ws-admin-web) :is([role="dialog"], [role="alertdialog"], [role="listbox"], [role="menu"], [data-radix-popper-content-wrapper]) :is(input, textarea, select, [role="combobox"], [contenteditable="true"]):not(.ws-keep-light) {
+    background-color: #0b1324 !important;
+    border-color: rgba(148, 163, 184, 0.26) !important;
+    color: #f8fafc !important;
+  }
+  html.dark:has(.ws-admin-web) :is([role="dialog"], [role="alertdialog"], [role="listbox"], [role="menu"], [data-radix-popper-content-wrapper]) :is(.text-slate-950, .text-slate-900, .text-slate-800, .text-slate-700, .text-stone-900, .text-stone-800, .text-stone-700):not(.ws-keep-light):not(.letter-paper *):not([data-paper="true"] *) {
+    color: #f1f5f9 !important;
+  }
+  html.dark:has(.ws-admin-web) :is([role="dialog"], [role="alertdialog"], [role="listbox"], [role="menu"], [data-radix-popper-content-wrapper]) :is(.text-slate-600, .text-slate-500, .text-stone-600, .text-stone-500, .text-muted-foreground):not(.ws-keep-light):not(.letter-paper *):not([data-paper="true"] *) {
+    color: #94a3b8 !important;
+  }
+  html.dark:has(.ws-admin-web) :is([role="option"], [role="menuitem"])[data-highlighted],
+  html.dark:has(.ws-admin-web) :is([role="option"], [role="menuitem"]):hover {
+    background-color: rgba(56, 189, 248, 0.16) !important;
+    color: #f8fafc !important;
+  }
+
+  /* Label & axis grafik Recharts agar selalu terbaca di dark mode */
+  html.dark .ws-shell.ws-admin-web .recharts-cartesian-axis-tick-value {
+    fill: #94a3b8 !important;
+  }
+
+  /* ============================================================================
+     MOBILE 1-LAYAR SAFEGUARDS UNTUK /admin & /absensi-admin
+     Memastikan seluruh tab menu Radix ([role="tablist"]) otomatis rapi 2 kolom,
+     ringkas, dan tidak pernah meluber/geser layar ke kanan pada layar ponsel.
+     ============================================================================ */
+  @media (max-width: 767px) {
+    html :is(.ws-admin-web, .ws-absensi-admin),
+    html :is(.ws-admin-web, .ws-absensi-admin) main,
+    html :is(.ws-admin-web, .ws-absensi-admin) main > * {
+      max-width: 100% !important;
+      min-width: 0 !important;
+      overflow-x: clip;
+    }
+
+    html :is(.ws-admin-web, .ws-absensi-admin) [role="tablist"] {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 0.375rem !important;
+      width: 100% !important;
+      height: auto !important;
+      padding: 0.375rem !important;
+      overflow-x: visible !important;
+    }
+
+    html :is(.ws-admin-web, .ws-absensi-admin) [role="tab"] {
+      min-width: 0 !important;
+      width: 100% !important;
+      height: auto !important;
+      min-height: 2.25rem;
+      padding: 0.4rem 0.5rem !important;
+      font-size: 11px !important;
+      line-height: 1.2 !important;
+      white-space: normal !important;
+      text-align: center !important;
+      justify-content: center !important;
+    }
+
+    html :is(.ws-admin-web, .ws-absensi-admin) .overflow-x-auto {
+      max-width: 100% !important;
+      overscroll-behavior-x: contain;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-luxe *,
+  .landing-wander *,
+  .landing-valen * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Mode Kontras Teks Tinggi dari Widget Aksesibilitas Publik (tanpa filter pada body agar warna tema & position:fixed tetap utuh) */
+html.a11y-high-contrast :is(.valen-subpage, .landing-valen) :is([class*="text-[#B4D2EA]"], [class*="text-[#D2E4F4]"], .text-muted-foreground) {
+  color: #f6efe4 !important;
+}
+
+html.a11y-high-contrast :is(.valen-subpage, .landing-valen) .neu-card-elevated {
+  border-color: rgba(223, 201, 168, 0.55) !important;
+}
+
+html.a11y-high-contrast :is(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid #dfc9a8 !important;
+  outline-offset: 2px !important;
+}
+
+
+
+
+
 

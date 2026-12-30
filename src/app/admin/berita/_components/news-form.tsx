@@ -4,26 +4,77 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
+import { RichTextEditor } from '@/components/ui/rich-text-editor';
+import { plainTextToHtml, sanitizeRichTextHtml } from '@/lib/sanitize-rich-text';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Save, Image as ImageIcon, Sparkles, Star, Trash2, ArrowLeft, ArrowRight, Plus } from 'lucide-react';
+import { Loader2, Save, Image as ImageIcon, Sparkles, Star, Trash2, ArrowLeft, ArrowRight, Plus, Calendar as CalendarIcon, CalendarDays } from 'lucide-react';
 import { doc, setDoc, addDoc, collection, serverTimestamp, writeBatch, query, where, getDocs } from 'firebase/firestore';
-import { useFirestore } from '@/firebase';
+import { useFirestore, invalidateCollectionCache, invalidateDocCache } from '@/firebase';
 import { News } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 import { Checkbox } from '@/components/ui/checkbox';
-import { generateVillageNewsDraft } from '@/ai/flows/generate-village-news-flow';
+import { generateVillageNewsDraft } from '@/lib/gemini-client';
 import { getVideoEmbedUrl } from '@/lib/video-utils';
 import { NewsImageGrid } from '@/components/news-image-grid';
+import { uploadToCloudinary } from '@/lib/upload-cloudinary';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
+import { format } from 'date-fns';
+import { id as localeID } from 'date-fns/locale';
 
 interface NewsFormProps {
   initialData?: News | null;
 }
 
-const CLOUD_NAME = 'dgsxujjb1';
-const UPLOAD_PRESET = 'webdesa';
+function parseIndonesianDate(dateStr?: string): Date | undefined {
+  if (!dateStr || typeof dateStr !== 'string') return undefined;
+
+  const direct = new Date(dateStr);
+  if (!Number.isNaN(direct.getTime())) {
+    return direct;
+  }
+
+  const monthsMap: Record<string, number> = {
+    jan: 0, januari: 0,
+    feb: 1, februari: 1,
+    mar: 2, maret: 2,
+    apr: 3, april: 3,
+    mei: 4,
+    jun: 5, juni: 5,
+    jul: 6, juli: 6,
+    agu: 7, agustus: 7,
+    sep: 8, september: 8,
+    okt: 9, oktober: 9,
+    nop: 10, nov: 10, november: 10,
+    des: 11, desember: 11
+  };
+
+  const clean = dateStr.toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
+  const parts = clean.split(/\s+/).filter(Boolean);
+  let day: number | null = null;
+  let month: number | null = null;
+  let year: number | null = null;
+
+  for (const p of parts) {
+    if (/^\d{4}$/.test(p)) {
+      year = parseInt(p, 10);
+    } else if (/^\d{1,2}$/.test(p) && day === null) {
+      day = parseInt(p, 10);
+    } else if (monthsMap[p] !== undefined && month === null) {
+      month = monthsMap[p];
+    }
+  }
+
+  if (day !== null && month !== null && year !== null) {
+    const d = new Date(year, month, day);
+    if (!Number.isNaN(d.getTime())) return d;
+  }
+
+  return undefined;
+}
 
 export function NewsForm({ initialData }: NewsFormProps) {
   const [formData, setFormData] = useState({
@@ -41,9 +92,23 @@ export function NewsForm({ initialData }: NewsFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const { toast } = useToast();
   const firestore = useFirestore();
   const router = useRouter();
+
+  const handleDateSelect = (selectedDate: Date | undefined) => {
+    if (!selectedDate) return;
+    const formatted = format(selectedDate, 'EEEE, dd MMMM yyyy', { locale: localeID });
+    setFormData(p => ({ ...p, date: formatted }));
+    setIsCalendarOpen(false);
+  };
+
+  const handleSetToday = () => {
+    const today = new Date();
+    const formatted = format(today, 'EEEE, dd MMMM yyyy', { locale: localeID });
+    setFormData(p => ({ ...p, date: formatted }));
+  };
 
   useEffect(() => {
     if (initialData) {
@@ -146,22 +211,9 @@ export function NewsForm({ initialData }: NewsFormProps) {
 
     try {
       for (const file of files) {
-        const uploadFormData = new FormData();
         const processingFile = await compressImage(file);
-        uploadFormData.append('file', processingFile);
-        uploadFormData.append('upload_preset', UPLOAD_PRESET);
-
-        const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, {
-          method: 'POST',
-          body: uploadFormData,
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.error?.message || 'Gagal mengunggah ke Cloudinary');
-        }
-        newUrls.push(data.secure_url);
+        const secureUrl = await uploadToCloudinary(processingFile, 'berita-desa');
+        newUrls.push(secureUrl);
       }
 
       setFormData(prev => {
@@ -232,21 +284,24 @@ export function NewsForm({ initialData }: NewsFormProps) {
     setIsGenerating(true);
     try {
       const draft = await generateVillageNewsDraft({
-        title: formData.title || 'Kegiatan Desa',
-        subtitle: formData.subtitle || 'Kegiatan masyarakat desa',
-        date: formData.date || 'Tanggal berita',
+        title: formData.title || 'Kegiatan Desa Pangawaren',
+        subtitle: formData.subtitle || 'Pembangunan dan Pelayanan Masyarakat',
+        date: formData.date || 'Hari ini',
         author: formData.author || 'Tim Media Desa',
       });
 
-      setFormData(prev => ({ ...prev, content: formatNewsContent(draft.content) }));
+      const formatted = plainTextToHtml(draft.content);
+      setFormData(prev => ({ ...prev, content: formatted }));
+
       toast({
-        title: 'Draft berita berhasil dibuat',
-        description: 'Isi berita telah diisi otomatis oleh Gemini sesuai judul dan tanggal yang Anda masukkan.',
+        title: 'Draft Berita Berhasil Dibuat',
+        description: 'Narasi berita telah dibuat otomatis oleh AI sesuai judul dan tanggal kegiatan.',
       });
     } catch (error: any) {
+      console.error("AI Generation Error:", error);
       toast({
         title: 'Gagal membuat berita AI',
-        description: error.message || 'Pastikan API Gemini sudah tersedia di lingkungan ini.',
+        description: error.message || 'Terjadi kesalahan saat memproses draft berita AI.',
         variant: 'destructive',
       });
     } finally {
@@ -289,7 +344,7 @@ export function NewsForm({ initialData }: NewsFormProps) {
         imageUrl: primaryUrl,
         imageUrls: formData.imageUrls,
         videoUrl: formData.mediaType === 'video' ? formData.videoUrl : '',
-        content: formData.content ? formatNewsContent(formData.content) : '',
+        content: formData.content ? sanitizeRichTextHtml(formData.content) : '',
       };
 
       if (initialData) {
@@ -333,7 +388,10 @@ export function NewsForm({ initialData }: NewsFormProps) {
         }
         toast({ title: 'Berita Berhasil Dibuat' });
       }
+      invalidateCollectionCache('news');
+      invalidateDocCache('news');
       router.push('/admin/berita');
+      router.refresh();
     } catch (error: any) {
       toast({ title: 'Gagal Menyimpan', description: error.message, variant: 'destructive' });
     } finally {
@@ -350,24 +408,24 @@ export function NewsForm({ initialData }: NewsFormProps) {
   };
 
   return (
-    <Card className="max-w-4xl mx-auto">
-      <CardHeader>
-        <CardTitle>{initialData ? 'Edit Berita' : 'Buat Berita Baru'}</CardTitle>
-        <CardDescription>Lengkapi informasi berita kegiatan desa di bawah ini. Anda dapat mengunggah beberapa foto sekaligus.</CardDescription>
+    <Card className="max-w-4xl mx-auto rounded-[1.6rem] border border-stone-200/90 shadow-sm overflow-hidden bg-white">
+      <CardHeader className="p-5 sm:p-7 border-b border-stone-200 bg-stone-50">
+        <CardTitle className="text-lg sm:text-xl font-condensed font-extrabold uppercase tracking-tight text-slate-900">{initialData ? 'Edit Berita Kegiatan' : 'Buat Berita Baru'}</CardTitle>
+        <CardDescription className="text-xs sm:text-sm text-slate-500 font-medium">Lengkapi informasi berita kegiatan desa di bawah ini. Anda dapat mengunggah beberapa foto sekaligus.</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-5 sm:p-7">
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid gap-4 lg:grid-cols-[1fr_2fr]">
             <div className="space-y-4">
-              <Label>Jenis Berita</Label>
+              <Label className="font-condensed font-bold uppercase text-xs text-slate-700 tracking-wider">Jenis Berita</Label>
               <Tabs
                 value={formData.mediaType}
-                onValueChange={(value) => setFormData((prev) => ({ ...prev, mediaType: value as 'photo' | 'video' }))}
+                onValueChange={(value: string) => setFormData((prev) => ({ ...prev, mediaType: value as 'photo' | 'video' }))}
                 className="w-full"
               >
-                <TabsList className="grid w-full grid-cols-2 gap-2 rounded-3xl border p-1">
-                  <TabsTrigger value="photo">Berita Foto</TabsTrigger>
-                  <TabsTrigger value="video">Berita Video</TabsTrigger>
+                <TabsList className="bg-[#070b10] border border-white/10 p-1.5 rounded-2xl grid w-full grid-cols-2 gap-1.5">
+                  <TabsTrigger value="photo" className="text-slate-400 hover:text-white data-[state=active]:bg-[#d4e157] data-[state=active]:text-slate-950 font-condensed font-extrabold uppercase tracking-wider text-xs rounded-xl">Berita Foto</TabsTrigger>
+                  <TabsTrigger value="video" className="text-slate-400 hover:text-white data-[state=active]:bg-[#d4e157] data-[state=active]:text-slate-950 font-condensed font-extrabold uppercase tracking-wider text-xs rounded-xl">Berita Video</TabsTrigger>
                 </TabsList>
               </Tabs>
               <div className="rounded-3xl border border-slate-200 bg-slate-50 p-4">
@@ -491,7 +549,7 @@ export function NewsForm({ initialData }: NewsFormProps) {
                   <Input
                     type="url"
                     value={formData.videoUrl ?? ''}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, videoUrl: e.target.value }))}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData((prev) => ({ ...prev, videoUrl: e.target.value }))}
                     placeholder="https://www.youtube.com/watch?v=..."
                     disabled={isSubmitting}
                     required
@@ -520,7 +578,7 @@ export function NewsForm({ initialData }: NewsFormProps) {
             <Checkbox
               id="isHeadline"
               checked={formData.isHeadline}
-              onCheckedChange={(checked) => setFormData(p => ({ ...p, isHeadline: !!checked }))}
+              onCheckedChange={(checked: boolean | 'indeterminate') => setFormData(p => ({ ...p, isHeadline: !!checked }))}
             />
             <Label htmlFor="isHeadline" className="flex items-center gap-2 cursor-pointer font-bold text-amber-900">
               <Star className="h-4 w-4 fill-amber-500 text-amber-500" />
@@ -533,7 +591,7 @@ export function NewsForm({ initialData }: NewsFormProps) {
             <Input
               id="title"
               value={formData.title ?? ''}
-              onChange={e => setFormData(p => ({ ...p, title: e.target.value }))}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData(p => ({ ...p, title: e.target.value }))}
               placeholder="Contoh: Musyawarah Desa Pangawaren 2026"
               required
             />
@@ -544,43 +602,124 @@ export function NewsForm({ initialData }: NewsFormProps) {
             <Input
               id="subtitle"
               value={formData.subtitle ?? ''}
-              onChange={e => setFormData(p => ({ ...p, subtitle: e.target.value }))}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData(p => ({ ...p, subtitle: e.target.value }))}
               placeholder="Ringkasan singkat berita..."
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="date">Tanggal Berita</Label>
-            <Input
+            <div className="flex items-center justify-between">
+              <Label htmlFor="date" className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                <CalendarDays className="h-4 w-4 text-emerald-700" />
+                Tanggal Berita
+              </Label>
+              <span className="text-[11px] font-medium text-slate-500">
+                Format: <span className="font-semibold text-emerald-800">Hari, DD MMMM YYYY</span>
+              </span>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-stretch gap-2">
+              <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
+                <PopoverTrigger asChild>
+                  <Button
+                    id="date-picker-trigger"
+                    type="button"
+                    variant="outline"
+                    className={cn(
+                      "flex-1 h-12 justify-start text-left font-normal rounded-xl border-stone-300 bg-white hover:bg-stone-50 px-3.5 transition-all shadow-sm",
+                      !formData.date && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2.5 h-4 w-4 text-emerald-700 shrink-0" />
+                    {formData.date ? (
+                      <span className="text-slate-900 font-bold text-sm tracking-tight">{formData.date}</span>
+                    ) : (
+                      <span className="text-stone-400 text-sm">Klik untuk memilih tanggal...</span>
+                    )}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0 rounded-2xl shadow-2xl border-stone-200 bg-white z-50" align="start">
+                  <div className="p-3 border-b border-stone-100 flex items-center justify-between gap-2">
+                    <span className="text-xs font-black uppercase tracking-wider text-emerald-800">
+                      Pilih Tanggal Berita
+                    </span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        handleSetToday();
+                        setIsCalendarOpen(false);
+                      }}
+                      className="h-7 px-2 text-[11px] font-bold text-emerald-700 hover:bg-emerald-50 rounded-lg"
+                    >
+                      Pilih Hari Ini
+                    </Button>
+                  </div>
+                  <Calendar
+                    mode="single"
+                    selected={parseIndonesianDate(formData.date)}
+                    onSelect={handleDateSelect}
+                    locale={localeID}
+                    initialFocus
+                    className="p-3 pointer-events-auto"
+                  />
+                </PopoverContent>
+              </Popover>
+
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleSetToday}
+                className="h-12 px-4 text-xs font-black uppercase tracking-wider text-emerald-800 border-emerald-300/80 bg-emerald-50 hover:bg-emerald-100/80 rounded-xl transition-all shadow-sm shrink-0"
+              >
+                Hari Ini
+              </Button>
+            </div>
+
+            {/* Hidden input for HTML form validation */}
+            <input
+              type="text"
               id="date"
+              name="date"
               value={formData.date ?? ''}
-              onChange={e => setFormData(p => ({ ...p, date: e.target.value }))}
-              placeholder="Contoh: Jumat, 24 Apr 2026"
+              onChange={(e) => setFormData(p => ({ ...p, date: e.target.value }))}
               required
+              className="sr-only"
+              tabIndex={-1}
             />
+
+            {formData.date && (
+              <p className="text-xs text-stone-500 flex items-center gap-1.5 pl-1">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                Terpilih: <strong className="text-slate-800 font-semibold">{formData.date}</strong>
+              </p>
+            )}
           </div>
 
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-3">
-              <Label htmlFor="content">Isi Berita</Label>
+              <Label htmlFor="content" className="text-sm font-bold text-slate-800">
+                Isi Berita (Format Redaksi)
+              </Label>
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
                 onClick={handleGenerateWithAI}
                 disabled={isGenerating || isSubmitting || isUploading}
-                className="border-primary/20 bg-primary/5 text-primary hover:bg-primary/10"
+                className="border-[#d4e157]/50 bg-[#d4e157]/15 text-[#4c5b08] hover:bg-[#d4e157]/25 font-black uppercase text-xs tracking-wider rounded-xl transition-all"
               >
                 {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
                 Buat dengan AI
               </Button>
             </div>
-            <Textarea
+            <RichTextEditor
               id="content"
               value={formData.content ?? ''}
-              onChange={e => setFormData(p => ({ ...p, content: e.target.value }))}
-              placeholder="Tulis narasi lengkap berita di sini..."
-              rows={15}
+              onChange={(html) => setFormData(p => ({ ...p, content: html }))}
+              placeholder="Tulis narasi lengkap berita di sini... Gunakan toolbar untuk Bold, Miring, Garis Bawah, Subjudul, Poin Dot/Angka, Kutipan, dan Perataan Teks."
+              minHeightClass="min-h-[260px]"
             />
           </div>
 
@@ -589,13 +728,13 @@ export function NewsForm({ initialData }: NewsFormProps) {
             <Input
               id="author"
               value={formData.author ?? ''}
-              onChange={e => setFormData(p => ({ ...p, author: e.target.value }))}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData(p => ({ ...p, author: e.target.value }))}
               placeholder="Nama Penulis / Tim Media Desa"
               required
             />
           </div>
 
-          <Button type="submit" size="lg" disabled={isSubmitting || isUploading} className="w-full">
+          <Button type="submit" size="lg" disabled={isSubmitting || isUploading} className="w-full bg-[#d4e157] text-slate-950 hover:bg-[#c2cf38] font-black uppercase tracking-wider rounded-xl h-12 shadow-sm transition-all border border-black/10">
             {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
             Simpan Berita
           </Button>

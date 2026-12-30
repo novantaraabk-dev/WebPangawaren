@@ -1,10 +1,11 @@
 'use client';
+import { phoneValidationSchema, validatePhoneForSubmission } from './form-helpers';
 
 import { useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { Loader2, UploadCloud, FileCheck, User, Paperclip } from 'lucide-react';
+import { Loader2, UploadCloud, FileCheck, User, Paperclip, Users } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -128,6 +129,7 @@ const formSchema = z.object({
   applicantBirthDate: z.string().min(1, 'Tanggal lahir wajib diisi.'),
   applicantReligion: z.string().min(1, 'Agama wajib diisi.'),
   applicantJob: z.string().min(1, 'Pekerjaan wajib diisi.'),
+  phone: phoneValidationSchema,
   applicantAddress: z.string().min(1, 'Alamat wajib diisi.'),
   childNik: z.string().optional(),
   childName: z.string().optional(),
@@ -137,6 +139,15 @@ const formSchema = z.object({
   childReligion: z.string().optional(),
   childJob: z.string().optional(),
   childAddress: z.string().optional(),
+  // Data Saksi I & Saksi II (Untuk Lampiran SP-SKTM)
+  witness1Nik: z.string().optional(),
+  witness1Name: z.string().optional(),
+  witness1Job: z.string().optional(),
+  witness1Address: z.string().optional(),
+  witness2Nik: z.string().optional(),
+  witness2Name: z.string().optional(),
+  witness2Job: z.string().optional(),
+  witness2Address: z.string().optional(),
 }).refine(data => {
   if (data.submissionType === 'child') {
     return !!data.childName && !!data.childNik && data.childNik.length === 16;
@@ -153,6 +164,8 @@ export function SktmForm({ isAdmin = false }: { isAdmin?: boolean }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSearchingResident, setIsSearchingResident] = useState(false);
   const [isSearchingChild, setIsSearchingChild] = useState(false);
+  const [isSearchingWitness1, setIsSearchingWitness1] = useState(false);
+  const [isSearchingWitness2, setIsSearchingWitness2] = useState(false);
   const [filesToUpload, setFilesToUpload] = useState<Array<{ fieldName: string; file: File }>>([]);
 
   const { firestore } = useFirebase();
@@ -170,6 +183,7 @@ export function SktmForm({ isAdmin = false }: { isAdmin?: boolean }) {
       applicantBirthDate: '',
       applicantReligion: '',
       applicantJob: '',
+      phone: '',
       applicantAddress: '',
       childNik: '',
       childName: '',
@@ -179,12 +193,22 @@ export function SktmForm({ isAdmin = false }: { isAdmin?: boolean }) {
       childReligion: '',
       childJob: '',
       childAddress: '',
+      witness1Nik: '',
+      witness1Name: '',
+      witness1Job: '',
+      witness1Address: '',
+      witness2Nik: '',
+      witness2Name: '',
+      witness2Job: '',
+      witness2Address: '',
     },
   });
 
   const submissionType = form.watch('submissionType');
   const applicantNikValue = form.watch('applicantNik');
   const childNikValue = form.watch('childNik');
+  const witness1NikValue = form.watch('witness1Nik');
+  const witness2NikValue = form.watch('witness2Nik');
 
   useEffect(() => {
     const fetchResident = async () => {
@@ -199,7 +223,8 @@ export function SktmForm({ isAdmin = false }: { isAdmin?: boolean }) {
             form.setValue('applicantBirthDate', formatDbDateToForm(resident.dateOfBirth));
             form.setValue('applicantReligion', resident.religion);
             form.setValue('applicantJob', resident.occupation);
-            const fullAddress = `${resident.address}, RT ${resident.rt} RW ${resident.rw}, ${resident.kelurahan}Kec. Karangpucung, Kab. Cilacap`.toUpperCase();
+            if ((resident as any).telepon) form.setValue('phone', (resident as any).telepon);
+            const fullAddress = `${resident.address}, RT ${resident.rt} RW ${resident.rw}, ${resident.kelurahan}, Kec. Karangpucung, Kab. Cilacap`.toUpperCase();
             form.setValue('applicantAddress', fullAddress);
             toast({ title: "Data Pemohon Ditemukan" });
           }
@@ -224,7 +249,7 @@ export function SktmForm({ isAdmin = false }: { isAdmin?: boolean }) {
             form.setValue('childBirthDate', formatDbDateToForm(resident.dateOfBirth));
             form.setValue('childReligion', resident.religion);
             form.setValue('childJob', resident.occupation);
-            const fullAddress = `${resident.address}, RT ${resident.rt} RW ${resident.rw}, ${resident.kelurahan}Kec. Karangpucung, Kab. Cilacap`.toUpperCase();
+            const fullAddress = `${resident.address}, RT ${resident.rt} RW ${resident.rw}, ${resident.kelurahan}, Kec. Karangpucung, Kab. Cilacap`.toUpperCase();
             form.setValue('childAddress', fullAddress);
             toast({ title: "Data Anak Ditemukan" });
           }
@@ -235,6 +260,48 @@ export function SktmForm({ isAdmin = false }: { isAdmin?: boolean }) {
     };
     fetchChild();
   }, [childNikValue, firestore, form, toast, submissionType]);
+
+  useEffect(() => {
+    const fetchWitness1 = async () => {
+      if (witness1NikValue?.length === 16 && firestore) {
+        setIsSearchingWitness1(true);
+        try {
+          const res = await getResidentByNik(firestore, witness1NikValue);
+          if (res) {
+            form.setValue('witness1Name', res.fullName.toUpperCase());
+            if (res.occupation) form.setValue('witness1Job', res.occupation);
+            const fullAddress = `${res.address || ''}, RT ${res.rt || '00'} RW ${res.rw || '00'}, ${res.kelurahan || 'Pangawaren'}`.toUpperCase();
+            form.setValue('witness1Address', fullAddress);
+            toast({ title: 'Data Saksi I Ditemukan', description: res.fullName });
+          }
+        } finally {
+          setIsSearchingWitness1(false);
+        }
+      }
+    };
+    fetchWitness1();
+  }, [witness1NikValue, firestore, form, toast]);
+
+  useEffect(() => {
+    const fetchWitness2 = async () => {
+      if (witness2NikValue?.length === 16 && firestore) {
+        setIsSearchingWitness2(true);
+        try {
+          const res = await getResidentByNik(firestore, witness2NikValue);
+          if (res) {
+            form.setValue('witness2Name', res.fullName.toUpperCase());
+            if (res.occupation) form.setValue('witness2Job', res.occupation);
+            const fullAddress = `${res.address || ''}, RT ${res.rt || '00'} RW ${res.rw || '00'}, ${res.kelurahan || 'Pangawaren'}`.toUpperCase();
+            form.setValue('witness2Address', fullAddress);
+            toast({ title: 'Data Saksi II Ditemukan', description: res.fullName });
+          }
+        } finally {
+          setIsSearchingWitness2(false);
+        }
+      }
+    };
+    fetchWitness2();
+  }, [witness2NikValue, firestore, form, toast]);
 
   const handleFileSelect = (file: File, fieldName: string) => {
     setFilesToUpload(prev => [...prev, { file, fieldName }]);
@@ -248,6 +315,10 @@ export function SktmForm({ isAdmin = false }: { isAdmin?: boolean }) {
     if (!firestore) return;
 
     if (!isAdmin) {
+      if (!validatePhoneForSubmission(values.phone, isAdmin)) {
+        form.setError('phone', { message: 'Nomor HP / WhatsApp wajib diisi (minimal 9 digit).' });
+        return;
+      }
       const hasKtp = filesToUpload.some(f => f.fieldName === 'ktp');
       const hasKk = filesToUpload.some(f => f.fieldName === 'kk');
 
@@ -278,7 +349,27 @@ export function SktmForm({ isAdmin = false }: { isAdmin?: boolean }) {
         requesterName: values.applicantName,
         nik: values.applicantNik,
         letterType: 'Surat Keterangan Tidak Mampu',
-        formData: values,
+        formData: {
+          ...values,
+          phone: values.phone,
+          telepon: values.phone,
+          form_telepon: values.phone,
+          purpose: values.purpose,
+          form_keperluan: values.purpose,
+          keperluan: values.purpose,
+          applicantName: values.applicantName,
+          applicantNik: values.applicantNik,
+          childName: values.childName,
+          childNik: values.childNik,
+          witness1Name: values.witness1Name,
+          witness1Nik: values.witness1Nik,
+          witness1Job: values.witness1Job,
+          witness1Address: values.witness1Address,
+          witness2Name: values.witness2Name,
+          witness2Nik: values.witness2Nik,
+          witness2Job: values.witness2Job,
+          witness2Address: values.witness2Address,
+        },
         filesToUpload: filesPayload,
       });
 
@@ -297,23 +388,52 @@ export function SktmForm({ isAdmin = false }: { isAdmin?: boolean }) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10">
-        <div className="p-8 md:p-12 border-2 border-primary/10 rounded-[3rem] bg-emerald-50/30 space-y-8 shadow-sm">
+        {/* KARTU JENIS PENGAJUAN (SESUAI GAMBAR 2) */}
+        <div className="p-8 md:p-10 border border-emerald-100/80 rounded-[2.5rem] bg-[#f8fdfa] space-y-6 shadow-sm">
           <FormField
             control={form.control}
             name="submissionType"
             render={({ field }) => (
-              <FormItem className="space-y-4">
-                <FormLabel className="text-lg font-black uppercase tracking-tight text-primary italic">Jenis Pengajuan</FormLabel>
+              <FormItem className="space-y-3">
+                <FormLabel className="text-xs font-black uppercase italic tracking-wider text-slate-800">
+                  JENIS PENGAJUAN
+                </FormLabel>
                 <FormControl>
-                  <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-col sm:flex-row gap-6">
-                    <div className="flex items-center space-x-3 bg-white px-6 py-4 rounded-2xl border-2 border-emerald-100 shadow-sm has-[:checked]:border-primary transition-all">
-                      <RadioGroupItem value="self" id="self" />
-                      <Label htmlFor="self" className="font-bold text-slate-700 cursor-pointer">Yang Bersangkutan</Label>
-                    </div>
-                    <div className="flex items-center space-x-3 bg-white px-6 py-4 rounded-2xl border-2 border-emerald-100 shadow-sm has-[:checked]:border-primary transition-all">
-                      <RadioGroupItem value="child" id="child" />
-                      <Label htmlFor="child" className="font-bold text-slate-700 cursor-pointer">Orang Tua / Wali (Anak)</Label>
-                    </div>
+                  <RadioGroup
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                    value={field.value}
+                    className="flex flex-row flex-wrap gap-4"
+                  >
+                    <label
+                      htmlFor="self"
+                      className={cn(
+                        "flex items-center space-x-3 px-6 py-3.5 rounded-2xl border transition-all cursor-pointer select-none",
+                        field.value === 'self'
+                          ? "border-emerald-500 bg-white shadow-sm ring-1 ring-emerald-500/20"
+                          : "border-slate-200/90 bg-white/70 hover:border-slate-300 text-slate-600"
+                      )}
+                    >
+                      <RadioGroupItem value="self" id="self" className="text-emerald-600 border-emerald-500" />
+                      <span className="font-extrabold text-xs md:text-sm tracking-tight text-slate-800">
+                        YANG BERSANGKUTAN
+                      </span>
+                    </label>
+
+                    <label
+                      htmlFor="child"
+                      className={cn(
+                        "flex items-center space-x-3 px-6 py-3.5 rounded-2xl border transition-all cursor-pointer select-none",
+                        field.value === 'child'
+                          ? "border-emerald-500 bg-white shadow-sm ring-1 ring-emerald-500/20"
+                          : "border-slate-200/90 bg-white/70 hover:border-slate-300 text-slate-600"
+                      )}
+                    >
+                      <RadioGroupItem value="child" id="child" className="text-emerald-600 border-emerald-500" />
+                      <span className="font-extrabold text-xs md:text-sm tracking-tight text-slate-800">
+                        ORANG TUA / WALI (ANAK)
+                      </span>
+                    </label>
                   </RadioGroup>
                 </FormControl>
                 <FormMessage />
@@ -321,39 +441,77 @@ export function SktmForm({ isAdmin = false }: { isAdmin?: boolean }) {
             )}
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <FormField control={form.control} name="purpose" render={({ field }) => (
-              <FormItem>
-                <FormLabel className="font-black text-[10px] uppercase tracking-widest text-slate-400">Keperluan Surat</FormLabel>
-                <FormControl><Input placeholder="Contoh: Keringanan Biaya Sekolah" {...field} disabled={isSubmitting} className="h-14 rounded-2xl border-slate-100 shadow-sm" /></FormControl>
-                <FormMessage />
-              </FormItem>
-            )} />
-            <FormField control={form.control} name="applicantNik" render={({ field }) => (
-              <FormItem>
-                <FormLabel className="font-black text-[10px] uppercase tracking-widest text-slate-400">NIK Pemohon {submissionType === 'child' ? '(Wali)' : ''}</FormLabel>
-                <FormControl>
-                  <div className="relative">
-                    <Input placeholder="3301xxxxxxxxxxxx" {...field} disabled={isSubmitting} maxLength={16} className="h-14 rounded-2xl border-slate-100 shadow-sm" />
-                    {isSearchingResident && <Loader2 className="absolute right-4 top-4 h-6 w-6 animate-spin text-primary" />}
-                  </div>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )} />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-1">
+            <FormField
+              control={form.control}
+              name="purpose"
+              render={({ field }) => (
+                <FormItem className="space-y-2">
+                  <FormLabel className="font-black text-xs uppercase tracking-wider text-slate-800">
+                    KEPERLUAN SURAT
+                  </FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="Contoh: Keringanan Biaya Sekolah"
+                      {...field}
+                      disabled={isSubmitting}
+                      className="h-14 rounded-2xl bg-white border-slate-200/90 shadow-sm text-sm text-slate-800 placeholder:text-slate-400 focus-visible:ring-emerald-500"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="applicantNik"
+              render={({ field }) => (
+                <FormItem className="space-y-2">
+                  <FormLabel className="font-black text-xs uppercase tracking-wider text-slate-800">
+                    NIK PEMOHON {submissionType === 'child' ? '(WALI)' : ''}
+                  </FormLabel>
+                  <FormControl>
+                    <div className="relative">
+                      <Input
+                        placeholder="3301xxxxxxxxxxxx"
+                        {...field}
+                        disabled={isSubmitting}
+                        maxLength={16}
+                        className="h-14 rounded-2xl bg-white border-slate-200/90 shadow-sm text-sm text-slate-800 placeholder:text-slate-400 focus-visible:ring-emerald-500 font-mono tracking-wider"
+                      />
+                      {isSearchingResident && (
+                        <Loader2 className="absolute right-4 top-4 h-6 w-6 animate-spin text-emerald-600" />
+                      )}
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </div>
         </div>
 
         <FormSection title={submissionType === 'child' ? "Data Orang Tua / Wali" : "Data Pemohon"} icon={User}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormField control={form.control} name="applicantName" render={({ field }) => (<FormItem><FormLabel>Nama Lengkap</FormLabel><FormControl><Input placeholder="Sesuai KTP" {...field} disabled={isSubmitting} className="uppercase h-12 rounded-xl" /></FormControl><FormMessage /></FormItem>)} />
-            <FormField control={form.control} name="applicantGender" render={({ field }) => (<FormItem><FormLabel>Jenis Kelamin</FormLabel><FormControl><Input placeholder="Contoh: Laki-Laki" {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl><FormMessage /></FormItem>)} />
+            <FormField control={form.control} name="applicantGender" render={({ field }) => (<FormItem><FormLabel>Jenis Kelamin</FormLabel><FormControl><Input placeholder="Contoh: Perempuan / Laki-Laki" {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl><FormMessage /></FormItem>)} />
             <div className="grid grid-cols-2 gap-4">
               <FormField control={form.control} name="applicantBirthPlace" render={({ field }) => (<FormItem><FormLabel>Tempat Lahir</FormLabel><FormControl><Input placeholder="Cilacap" {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl><FormMessage /></FormItem>)} />
               <FormField control={form.control} name="applicantBirthDate" render={({ field }) => (<FormItem><FormLabel>Tanggal Lahir</FormLabel><FormControl><Input placeholder="DD-MM-YYYY" {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl><FormMessage /></FormItem>)} />
             </div>
             <FormField control={form.control} name="applicantReligion" render={({ field }) => (<FormItem><FormLabel>Agama</FormLabel><FormControl><Input placeholder="Agama" {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl><FormMessage /></FormItem>)} />
             <FormField control={form.control} name="applicantJob" render={({ field }) => (<FormItem><FormLabel>Pekerjaan</FormLabel><FormControl><Input placeholder="Pekerjaan" {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl><FormMessage /></FormItem>)} />
+            <FormField
+              control={form.control}
+              name="phone"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="font-bold">Nomor HP / WhatsApp {isAdmin ? <span className="text-slate-400 font-normal text-xs">(Opsional)</span> : <span className="text-red-500">*</span>}</FormLabel>
+                  <FormControl><Input placeholder={isAdmin ? "Opsional untuk pengajuan admin" : "Contoh: 081234567890"} {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <FormField control={form.control} name="applicantAddress" render={({ field }) => (<FormItem className="md:col-span-2"><FormLabel>Alamat Lengkap Sesuai KTP</FormLabel><FormControl><Textarea placeholder="Alamat lengkap" {...field} disabled={isSubmitting} className="uppercase rounded-2xl" /></FormControl><FormMessage /></FormItem>)} />
           </div>
         </FormSection>
@@ -366,7 +524,7 @@ export function SktmForm({ isAdmin = false }: { isAdmin?: boolean }) {
                   <FormLabel>NIK Anak</FormLabel>
                   <FormControl>
                     <div className="relative">
-                      <Input placeholder="3301xxxxxxxxxxxx" {...field} disabled={isSubmitting} maxLength={16} className="h-12 rounded-xl" />
+                      <Input placeholder="3301xxxxxxxxxxxx" {...field} disabled={isSubmitting} maxLength={16} className="h-12 rounded-xl font-mono" />
                       {isSearchingChild && <Loader2 className="absolute right-4 top-3 h-6 w-6 animate-spin text-primary" />}
                     </div>
                   </FormControl>
@@ -385,6 +543,151 @@ export function SktmForm({ isAdmin = false }: { isAdmin?: boolean }) {
             </div>
           </FormSection>
         )}
+
+        {/* DATA SAKSI-SAKSI (UNTUK PENANDATANGANAN LAMPIRAN) */}
+        <FormSection title="Data Saksi-Saksi (Untuk Penandatanganan Lampiran)" icon={Users}>
+          <div className="space-y-6">
+            <p className="text-xs text-slate-500 leading-relaxed">
+              Isikan identitas saksi untuk penandatanganan Surat Pernyataan Keluarga Tidak Mampu (SP-SKTM). Masukkan NIK (16 digit) untuk pencarian otomatis jika saksi merupakan warga desa.
+            </p>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {/* SAKSI I */}
+              <div className="p-6 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-4">
+                <div className="flex items-center justify-between border-b pb-2">
+                  <h4 className="font-black text-sm uppercase tracking-wider text-slate-800">Saksi I</h4>
+                  <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Warga / Tokoh</span>
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="witness1Nik"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs font-bold">NIK Saksi I</FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <Input placeholder="3301xxxxxxxxxxxx" {...field} disabled={isSubmitting} maxLength={16} className="h-11 rounded-xl bg-white font-mono" />
+                          {isSearchingWitness1 && <Loader2 className="absolute right-3 top-3 h-5 w-5 animate-spin text-primary" />}
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="witness1Name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs font-bold">Nama Lengkap Saksi I</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Contoh: SLAMET RIYADI" {...field} disabled={isSubmitting} className="uppercase h-11 rounded-xl bg-white" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="witness1Job"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs font-bold">Pekerjaan Saksi I</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Contoh: Wiraswasta" {...field} disabled={isSubmitting} className="h-11 rounded-xl bg-white" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="witness1Address"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs font-bold">Alamat Saksi I</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Alamat domisili Saksi I" {...field} disabled={isSubmitting} className="h-11 rounded-xl uppercase bg-white" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {/* SAKSI II */}
+              <div className="p-6 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-4">
+                <div className="flex items-center justify-between border-b pb-2">
+                  <h4 className="font-black text-sm uppercase tracking-wider text-slate-800">Saksi II</h4>
+                  <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Warga / Tokoh</span>
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="witness2Nik"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs font-bold">NIK Saksi II</FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <Input placeholder="3301xxxxxxxxxxxx" {...field} disabled={isSubmitting} maxLength={16} className="h-11 rounded-xl bg-white font-mono" />
+                          {isSearchingWitness2 && <Loader2 className="absolute right-3 top-3 h-5 w-5 animate-spin text-primary" />}
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="witness2Name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs font-bold">Nama Lengkap Saksi II</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Contoh: BAMBANG SUTRISNO" {...field} disabled={isSubmitting} className="uppercase h-11 rounded-xl bg-white" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="witness2Job"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs font-bold">Pekerjaan Saksi II</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Contoh: Perangkat Desa" {...field} disabled={isSubmitting} className="h-11 rounded-xl bg-white" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="witness2Address"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-xs font-bold">Alamat Saksi II</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Alamat domisili Saksi II" {...field} disabled={isSubmitting} className="h-11 rounded-xl uppercase bg-white" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
+          </div>
+        </FormSection>
 
         <FormSection title="Unggah Berkas Lampiran" icon={UploadCloud}>
           <div className="space-y-6">

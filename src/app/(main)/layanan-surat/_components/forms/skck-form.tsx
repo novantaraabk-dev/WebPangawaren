@@ -1,4 +1,5 @@
 'use client';
+import { phoneValidationSchema, validatePhoneForSubmission } from './form-helpers';
 
 import { useState, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -125,6 +126,7 @@ const formSchema = z.object({
   nationality: z.string().min(1, 'Kewarganegaraan wajib diisi.'),
   religion: z.string().min(1, 'Agama wajib diisi.'),
   job: z.string().min(1, 'Pekerjaan wajib diisi.'),
+  phone: phoneValidationSchema,
   address: z.string().min(1, 'Alamat wajib diisi.'),
 }).refine((data) => {
   if (data.purpose === 'Lainnya' && !data.otherPurpose) {
@@ -159,6 +161,7 @@ export function SkckForm({ isAdmin = false }: { isAdmin?: boolean }) {
       nationality: 'WNI',
       religion: '',
       job: '',
+      phone: '',
       address: '',
     },
   });
@@ -179,7 +182,8 @@ export function SkckForm({ isAdmin = false }: { isAdmin?: boolean }) {
             form.setValue('birthDate', formatDbDateToForm(res.dateOfBirth));
             form.setValue('religion', res.religion);
             form.setValue('job', res.occupation);
-            const fullAddress = `${res.address}, RT ${res.rt} RW ${res.rw}, ${res.kelurahan}Kec. Karangpucung, Kab. Cilacap`.toUpperCase();
+            if ((res as any).telepon) form.setValue('phone', (res as any).telepon);
+            const fullAddress = `${res.address}, RT ${res.rt} RW ${res.rw}, ${res.kelurahan}, Kec. Karangpucung, Kab. Cilacap`.toUpperCase();
             form.setValue('address', fullAddress);
             toast({ title: "Data Berhasil Dimuat" });
           }
@@ -203,6 +207,10 @@ export function SkckForm({ isAdmin = false }: { isAdmin?: boolean }) {
     if (!firestore) return;
 
     if (!isAdmin) {
+      if (!validatePhoneForSubmission(values.phone, isAdmin)) {
+        form.setError('phone', { message: 'Nomor HP / WhatsApp wajib diisi (minimal 9 digit).' });
+        return;
+      }
       const hasKtp = filesToUpload.some(f => f.fieldName === 'ktp');
       const hasKk = filesToUpload.some(f => f.fieldName === 'kk');
       if (!hasKtp || !hasKk) {
@@ -233,9 +241,26 @@ export function SkckForm({ isAdmin = false }: { isAdmin?: boolean }) {
         requesterName: values.name,
         nik: values.nik,
         letterType: 'Surat Pengantar SKCK',
+        masterSuratId: 'prm-15',
+        urlSurat: 'sistem-surat-pengantar-surat-keterangan-catatan-kepolisian',
+        kodeSurat: '400.7.22.1',
         formData: {
           ...values,
+          masterSuratId: 'prm-15',
+          urlSurat: 'sistem-surat-pengantar-surat-keterangan-catatan-kepolisian',
+          kodeSurat: '400.7.22.1',
           purpose: finalPurpose,
+          keperluan: finalPurpose,
+          form_keperluan: finalPurpose,
+          keterangan: finalPurpose,
+          form_keterangan: finalPurpose,
+          nationality: values.nationality || 'WNI',
+          warga_negara: values.nationality || 'WNI',
+          religion: values.religion,
+          agama: values.religion,
+          phone: values.phone,
+          telepon: values.phone,
+          form_telepon: values.phone,
         },
         filesToUpload: filesPayload,
       });
@@ -313,9 +338,23 @@ export function SkckForm({ isAdmin = false }: { isAdmin?: boolean }) {
             <FormField control={form.control} name="birthDate" render={({ field }) => (<FormItem><FormLabel>Tanggal Lahir</FormLabel><FormControl><Input {...field} placeholder="DD-MM-YYYY" disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl><FormMessage /></FormItem>)} />
           </div>
 
-          <FormField control={form.control} name="religion" render={({ field }) => (<FormItem><FormLabel>Agama</FormLabel><FormControl><Input placeholder="Agama" {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl><FormMessage /></FormItem>)} />
+          <div className="grid grid-cols-2 gap-4">
+            <FormField control={form.control} name="nationality" render={({ field }) => (<FormItem><FormLabel>Kewarganegaraan</FormLabel><FormControl><Input placeholder="WNI" {...field} disabled={isSubmitting} className="h-12 rounded-xl uppercase" /></FormControl><FormMessage /></FormItem>)} />
+            <FormField control={form.control} name="religion" render={({ field }) => (<FormItem><FormLabel>Agama</FormLabel><FormControl><Input placeholder="Agama" {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl><FormMessage /></FormItem>)} />
+          </div>
 
           <FormField control={form.control} name="job" render={({ field }) => (<FormItem><FormLabel>Pekerjaan</FormLabel><FormControl><Input {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl><FormMessage /></FormItem>)} />
+          <FormField
+            control={form.control}
+            name="phone"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="font-bold">Nomor HP / WhatsApp {isAdmin ? <span className="text-slate-400 font-normal text-xs">(Opsional)</span> : <span className="text-red-500">*</span>}</FormLabel>
+                <FormControl><Input placeholder={isAdmin ? "Opsional untuk pengajuan admin" : "Contoh: 081234567890"} {...field} disabled={isSubmitting} className="h-12 rounded-xl" /></FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
           <FormField control={form.control} name="address" render={({ field }) => (<FormItem className="md:col-span-2"><FormLabel>Alamat Sesuai KTP</FormLabel><FormControl><Textarea {...field} className="uppercase rounded-2xl" disabled={isSubmitting} /></FormControl><FormMessage /></FormItem>)} />
         </FormSection>
 

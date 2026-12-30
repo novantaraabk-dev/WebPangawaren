@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { summarizeVillageDocument } from '@/ai/flows/summarize-village-document-flow';
+import { summarizeVillageDocument } from '@/lib/gemini-client';
 import { Loader2, Wand2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
@@ -43,10 +43,10 @@ export function DocumentSummarizer() {
   };
 
   return (
-    <Card>
+    <Card className="rounded-[1.4rem] border border-stone-200/90 shadow-xs bg-white overflow-hidden">
       <CardHeader>
-        <CardTitle>Ringkas Dokumen</CardTitle>
-        <CardDescription>
+        <CardTitle className="font-condensed font-bold uppercase text-slate-900 tracking-tight">Ringkas Dokumen</CardTitle>
+        <CardDescription className="text-slate-500 text-xs sm:text-sm">
           Gunakan AI untuk meringkas laporan atau surat resmi menjadi poin-poin penting yang mudah dibaca.
         </CardDescription>
       </CardHeader>
@@ -54,22 +54,27 @@ export function DocumentSummarizer() {
         <Textarea
           placeholder="Salin dan tempel konten laporan atau surat di sini..."
           rows={8}
+          className="rounded-xl border-stone-200 bg-stone-50/80 focus:ring-[#d4e157] text-xs sm:text-sm p-3"
           value={documentText}
-          onChange={(e) => setDocumentText(e.target.value)}
+          onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setDocumentText(e.target.value)}
           disabled={isLoading}
         />
-        <Button onClick={handleSummarize} disabled={isLoading}>
+        <Button 
+          onClick={handleSummarize} 
+          disabled={isLoading}
+          className="bg-[#070b10] hover:bg-[#0c141d] text-[#d4e157] font-bold uppercase text-xs tracking-wider rounded-full shadow-xs px-6 h-11"
+        >
           {isLoading ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#d4e157]" />
           ) : (
-            <Wand2 className="mr-2 h-4 w-4" />
+            <Wand2 className="mr-2 h-4 w-4 text-[#d4e157]" />
           )}
           Ringkas dengan AI
         </Button>
         {summary && (
-          <div className="mt-4 p-4 border rounded-md bg-secondary/50">
-            <h3 className="font-semibold mb-2">Hasil Ringkasan:</h3>
-            <p className="text-sm text-foreground/90 whitespace-pre-wrap">{summary}</p>
+          <div className="mt-4 p-5 border border-[#d4e157]/40 rounded-2xl bg-[#d4e157]/10 space-y-2">
+            <h3 className="font-bold text-xs uppercase tracking-wider text-[#4c5b08]">Hasil Ringkasan:</h3>
+            <p className="text-xs sm:text-sm text-slate-800 whitespace-pre-wrap leading-relaxed">{summary}</p>
           </div>
         )}
       </CardContent>

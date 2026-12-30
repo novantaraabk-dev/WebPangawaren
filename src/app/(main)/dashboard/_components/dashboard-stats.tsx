@@ -38,10 +38,10 @@ export function DashboardStats() {
       );
     }
 
-    return query(baseQuery, orderBy('createdAt', 'desc'), limit(500));
+    return query(baseQuery, orderBy('createdAt', 'desc'), limit(25));
   }, [firestore, user, isAdmin]);
 
-  const { data: submissionsData, isLoading } = useCollection<LetterSubmission>(statsQuery, { realtime: true });
+  const { data: submissionsData, isLoading } = useCollection<LetterSubmission>(statsQuery, { cacheTtl: 300000 });
 
   const stats: Stats = useMemo(() => {
     const initialStats: Stats = {
@@ -98,50 +98,50 @@ export function DashboardStats() {
     <div className="space-y-10">
       {/* SECTION: VILLAGE INFO */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="rounded-[2rem] border-none shadow-sm bg-white overflow-hidden group">
+        <Card className="rounded-[1.4rem] border border-stone-200/90 shadow-xs bg-white overflow-hidden group hover:border-[#d4e157] transition-all">
           <CardContent className="p-6 flex items-center gap-4">
-            <div className="p-4 bg-blue-50 text-blue-600 rounded-2xl group-hover:scale-110 transition-transform">
+            <div className="p-4 bg-[#d4e157]/20 text-[#4c5b08] rounded-2xl group-hover:scale-110 transition-transform">
               <Users className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Populasi</p>
-              <p className="text-2xl font-black text-slate-900">10.800+</p>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Populasi</p>
+              <p className="text-2xl font-condensed font-bold text-slate-900">10.800+</p>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="rounded-[2rem] border-none shadow-sm bg-white overflow-hidden group">
+        <Card className="rounded-[1.4rem] border border-stone-200/90 shadow-xs bg-white overflow-hidden group hover:border-[#d4e157] transition-all">
           <CardContent className="p-6 flex items-center gap-4">
-            <div className="p-4 bg-emerald-50 text-emerald-600 rounded-2xl group-hover:scale-110 transition-transform">
+            <div className="p-4 bg-teal-50 text-teal-700 rounded-2xl group-hover:scale-110 transition-transform">
               <Map className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Luas Wilayah</p>
-              <p className="text-2xl font-black text-slate-900">5,76 km²</p>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Luas Wilayah</p>
+              <p className="text-2xl font-condensed font-bold text-slate-900">5,76 km²</p>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="rounded-[2rem] border-none shadow-sm bg-white overflow-hidden group">
+        <Card className="rounded-[1.4rem] border border-stone-200/90 shadow-xs bg-white overflow-hidden group hover:border-[#d4e157] transition-all">
           <CardContent className="p-6 flex items-center gap-4">
-            <div className="p-4 bg-amber-50 text-amber-600 rounded-2xl group-hover:scale-110 transition-transform">
+            <div className="p-4 bg-[#d4e157]/20 text-[#4c5b08] rounded-2xl group-hover:scale-110 transition-transform">
               <Home className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Keluarga (KK)</p>
-              <p className="text-2xl font-black text-slate-900">2.097+</p>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Keluarga (KK)</p>
+              <p className="text-2xl font-condensed font-bold text-slate-900">2.097+</p>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="rounded-[2rem] border-none shadow-sm bg-white overflow-hidden group">
+        <Card className="rounded-[1.4rem] border border-stone-200/90 shadow-xs bg-white overflow-hidden group hover:border-[#d4e157] transition-all">
           <CardContent className="p-6 flex items-center gap-4">
             <div className="p-4 bg-purple-50 text-purple-600 rounded-2xl group-hover:scale-110 transition-transform">
               <TrendingUp className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Status</p>
-              <p className="text-2xl font-black text-emerald-600 italic">Desa Maju</p>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Status</p>
+              <p className="text-2xl font-condensed font-bold text-[#4c5b08]">Desa Maju</p>
             </div>
           </CardContent>
         </Card>
@@ -150,8 +150,8 @@ export function DashboardStats() {
       {/* SECTION: SUBMISSION STATS (ONLY FOR LOGGED IN USERS) */}
       <div className="space-y-6">
         <div className="flex items-center gap-3">
-          <div className="w-1 h-4 bg-accent rounded-full" />
-          <h3 className="text-sm font-black uppercase tracking-widest text-slate-800">
+          <div className="w-1 h-4 bg-[#d4e157] rounded-full" />
+          <h3 className="text-sm font-condensed font-bold uppercase tracking-tight text-slate-800">
             {isAdmin ? 'Statistik Layanan Desa' : 'Ringkasan Pengajuan Saya'}
           </h3>
         </div>
@@ -159,7 +159,7 @@ export function DashboardStats() {
         {user ? (
           <>
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-              <Card className="rounded-[2rem] border-none shadow-sm hover:shadow-md transition-all overflow-hidden group">
+              <Card className="rounded-[1.4rem] border border-stone-200/90 shadow-xs hover:border-[#d4e157] transition-all overflow-hidden group bg-white">
                 <CardContent className="p-6 flex flex-col h-full justify-between">
                   <div className="flex items-center justify-between mb-4">
                     <div className="p-3 bg-emerald-100 text-emerald-700 rounded-2xl group-hover:scale-110 transition-transform">
@@ -168,13 +168,13 @@ export function DashboardStats() {
                     <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Hari Ini</span>
                   </div>
                   <div>
-                    <div className="text-3xl font-black">{stats.today.approved}</div>
+                    <div className="text-3xl font-condensed font-bold">{stats.today.approved}</div>
                     <p className="text-xs text-muted-foreground font-bold uppercase tracking-tight">Surat Disetujui</p>
                   </div>
                 </CardContent>
               </Card>
 
-              <Card className="rounded-[2rem] border-none shadow-sm hover:shadow-md transition-all overflow-hidden group">
+              <Card className="rounded-[1.4rem] border border-stone-200/90 shadow-xs hover:border-[#d4e157] transition-all overflow-hidden group bg-white">
                 <CardContent className="p-6 flex flex-col h-full justify-between">
                   <div className="flex items-center justify-between mb-4">
                     <div className="p-3 bg-red-100 text-red-700 rounded-2xl group-hover:scale-110 transition-transform">
@@ -183,51 +183,51 @@ export function DashboardStats() {
                     <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Hari Ini</span>
                   </div>
                   <div>
-                    <div className="text-3xl font-black">{stats.today.rejected}</div>
+                    <div className="text-3xl font-condensed font-bold">{stats.today.rejected}</div>
                     <p className="text-xs text-muted-foreground font-bold uppercase tracking-tight">Surat Ditolak</p>
                   </div>
                 </CardContent>
               </Card>
 
-              <Card className="rounded-[2rem] border-none shadow-sm hover:shadow-md transition-all overflow-hidden group">
+              <Card className="rounded-[1.4rem] border border-stone-200/90 shadow-xs hover:border-[#d4e157] transition-all overflow-hidden group bg-white">
                 <CardContent className="p-6 flex flex-col h-full justify-between">
                   <div className="flex items-center justify-between mb-4">
-                    <div className="p-3 bg-blue-100 text-blue-700 rounded-2xl group-hover:scale-110 transition-transform">
+                    <div className="p-3 bg-teal-100 text-teal-700 rounded-2xl group-hover:scale-110 transition-transform">
                       <FileText className="h-5 w-5" />
                     </div>
                     <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Bulan Ini</span>
                   </div>
                   <div>
-                    <div className="text-3xl font-black">{stats.thisMonth.approved}</div>
+                    <div className="text-3xl font-condensed font-bold">{stats.thisMonth.approved}</div>
                     <p className="text-xs text-muted-foreground font-bold uppercase tracking-tight">Total Disetujui</p>
                   </div>
                 </CardContent>
               </Card>
 
-              <Card className="rounded-[2rem] border-none shadow-sm hover:shadow-md transition-all overflow-hidden group">
+              <Card className="rounded-[1.4rem] border border-stone-200/90 shadow-xs hover:border-[#d4e157] transition-all overflow-hidden group bg-white">
                 <CardContent className="p-6 flex flex-col h-full justify-between">
                   <div className="flex items-center justify-between mb-4">
-                    <div className="p-3 bg-amber-100 text-amber-700 rounded-2xl group-hover:scale-110 transition-transform">
+                    <div className="p-3 bg-[#d4e157]/20 text-[#4c5b08] rounded-2xl group-hover:scale-110 transition-transform">
                       <Clock className="h-5 w-5" />
                     </div>
                     <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Sistem</span>
                   </div>
                   <div>
-                    <div className="text-3xl font-black">{stats.total}</div>
+                    <div className="text-3xl font-condensed font-bold">{stats.total}</div>
                     <p className="text-xs text-muted-foreground font-bold uppercase tracking-tight">Total Pengajuan</p>
                   </div>
                 </CardContent>
               </Card>
             </div>
 
-            <Card className="rounded-[2.5rem] border-none shadow-sm overflow-hidden bg-white">
-              <div className="p-8 border-b bg-slate-50/50 flex justify-between items-center">
+            <Card className="rounded-[1.4rem] border border-stone-200/90 shadow-xs overflow-hidden bg-white">
+              <div className="p-6 sm:p-8 border-b border-stone-100 bg-stone-50/50 flex justify-between items-center">
                 <div>
-                  <h3 className="text-lg font-black uppercase tracking-tight text-slate-800">Performa Layanan</h3>
+                  <h3 className="text-lg font-condensed font-bold uppercase tracking-tight text-slate-800">Performa Layanan</h3>
                   <p className="text-xs text-muted-foreground font-medium">Data real-time perbandingan status surat.</p>
                 </div>
               </div>
-              <CardContent className="p-8">
+              <CardContent className="p-6 sm:p-8">
                 <ChartContainer config={chartConfig} className="h-[300px] w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={chartData} margin={{ top: 20, right: 30, left: 0, bottom: 0 }}>
@@ -243,16 +243,16 @@ export function DashboardStats() {
             </Card>
           </>
         ) : (
-          <Card className="rounded-[2.5rem] border-2 border-dashed border-slate-200 bg-white overflow-hidden text-center py-16">
+          <Card className="rounded-[1.4rem] border border-dashed border-stone-200 bg-white overflow-hidden text-center py-16">
             <CardContent className="space-y-6">
-              <div className="p-4 bg-slate-50 text-slate-400 rounded-3xl inline-block">
+              <div className="p-4 bg-stone-50 text-slate-400 rounded-3xl inline-block">
                 <Lock className="h-8 w-8" />
               </div>
               <div className="space-y-2">
-                <p className="text-slate-900 font-black uppercase tracking-tight italic text-xl">Masuk Untuk Melihat Riwayat</p>
+                <p className="text-slate-900 font-condensed font-bold uppercase tracking-tight text-xl">Masuk Untuk Melihat Riwayat</p>
                 <p className="text-slate-500 text-sm max-w-xs mx-auto font-medium">Data riwayat pengajuan surat hanya dapat dilihat oleh warga yang telah masuk ke portal mandiri.</p>
               </div>
-              <Button asChild className="rounded-xl font-black uppercase tracking-widest bg-primary px-8 h-12 shadow-lg shadow-primary/20">
+              <Button asChild className="rounded-full font-bold uppercase tracking-wider bg-[#070b10] text-[#d4e157] hover:bg-[#0c141d] px-8 h-12 shadow-xs text-xs">
                 <Link href="/portal">Masuk Portal Sekarang</Link>
               </Button>
             </CardContent>

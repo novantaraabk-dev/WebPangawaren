@@ -7,10 +7,11 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Save, Cloud, FolderKey } from 'lucide-react';
+import { Loader2, Save, Cloud, FolderKey, Calendar } from 'lucide-react';
 import { doc, setDoc } from 'firebase/firestore';
-import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useFirestore, useDoc, useMemoFirebase, updateDocCache } from '@/firebase';
 import { DriveSettingsInfo } from '@/lib/types';
+import { extractGoogleCalendarId, invalidateGoogleConfigCache } from '@/lib/google-config';
 import { Skeleton } from '@/components/ui/skeleton';
 
 /**
@@ -36,6 +37,7 @@ export function DriveSettingsForm() {
   const [googleDriveLink, setGoogleDriveLink] = useState('');
   const [appsScriptUrl, setAppsScriptUrl] = useState('');
   const [rootFolderId, setRootFolderId] = useState('');
+  const [calendarId, setCalendarId] = useState('primary');
   const [isSaving, setIsSaving] = useState(false);
   const { toast } = useToast();
   const firestore = useFirestore();
@@ -52,6 +54,7 @@ export function DriveSettingsForm() {
       setGoogleDriveLink(driveData.googleDriveLink || '');
       setAppsScriptUrl(driveData.appsScriptUrl || '');
       setRootFolderId(driveData.rootFolderId || '');
+      setCalendarId(driveData.calendarId || 'primary');
     }
   }, [driveData]);
 
@@ -62,14 +65,20 @@ export function DriveSettingsForm() {
 
     try {
       const cleanRootFolderId = extractFolderId(rootFolderId);
-      await setDoc(driveRef, { 
-        googleDriveLink, 
+      const cleanCalendarId = extractGoogleCalendarId(calendarId) || 'primary';
+      const payload = {
+        googleDriveLink,
         appsScriptUrl: appsScriptUrl.trim(),
-        rootFolderId: cleanRootFolderId
-      }, { merge: true });
+        rootFolderId: cleanRootFolderId,
+        calendarId: cleanCalendarId,
+      };
+      await setDoc(driveRef, payload, { merge: true });
+      updateDocCache('driveSettings/default', payload);
+      invalidateGoogleConfigCache();
       // Update local state with the cleaned ID
       setRootFolderId(cleanRootFolderId);
-      
+      setCalendarId(cleanCalendarId);
+
       toast({
         title: "Pengaturan Tersimpan",
         description: "Konfigurasi Google Drive telah diperbarui.",
@@ -85,94 +94,95 @@ export function DriveSettingsForm() {
     }
   };
 
-  if (isLoading) return <Skeleton className="h-64 w-full rounded-3xl" />;
+  if (isLoading) return <Skeleton className="h-64 w-full rounded-2xl" />;
 
   return (
-    <Card className="rounded-3xl border border-slate-200/90 bg-white shadow-xs hover:shadow-md transition-all flex flex-col justify-between overflow-hidden h-full">
-      <CardHeader className="p-6 pb-4 border-b border-slate-100 bg-slate-50/50">
-        <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
-            <Cloud className="h-5 w-5" />
-          </div>
-          <div>
-            <CardTitle className="text-base font-bold text-slate-800">
-              Konfigurasi Google Drive (Pelayanan Surat)
-            </CardTitle>
-            <CardDescription className="text-xs text-slate-500">
-              Atur lokasi folder penyimpanan berkas lampiran warga dan webhook Apps Script.
-            </CardDescription>
-          </div>
-        </div>
+    <Card className="border border-slate-200 rounded-2xl sm:rounded-3xl overflow-hidden shadow-xs h-full flex flex-col">
+      <CardHeader className="p-3.5 sm:p-6 pb-2.5 sm:pb-4 border-b border-slate-100">
+        <CardTitle className="flex items-center gap-2 text-xs sm:text-base font-bold">
+          <Cloud className="h-4 w-4 text-primary shrink-0" />
+          Konfigurasi Google Drive
+        </CardTitle>
+        <CardDescription className="text-[11px] sm:text-xs">
+          Atur lokasi penyimpanan berkas lampiran pengajuan surat secara dinamis.
+        </CardDescription>
       </CardHeader>
-      <CardContent className="p-6 flex-1 flex flex-col justify-between space-y-6">
-        <form onSubmit={handleSubmit} className="flex-1 flex flex-col justify-between space-y-5">
-          <div className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="drive-link" className="text-xs font-bold text-slate-700">
-                Tautan Folder Google Drive (Arsip Pelayanan)
-              </Label>
-              <Input
-                id="drive-link"
-                placeholder="https://drive.google.com/drive/folders/..."
-                value={googleDriveLink}
-                onChange={(e) => setGoogleDriveLink(e.target.value)}
-                disabled={isSaving}
-                className="rounded-xl border-slate-200 text-xs h-10 font-mono"
-              />
-              <p className="text-[11px] text-slate-500">
-                Pintasan folder Google Drive untuk tombol pintas di panel admin surat.
-              </p>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="root-id" className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
-                <FolderKey className="h-3.5 w-3.5 text-slate-500 shrink-0" />
-                <span>ID Folder Utama (ROOT_FOLDER_ID)</span>
-              </Label>
-              <Input
-                id="root-id"
-                placeholder="Contoh: 1h7bN7GMASbXOgOhxjMHXEkxR-yg5p0iq"
-                value={rootFolderId}
-                onChange={(e) => setRootFolderId(e.target.value)}
-                disabled={isSaving}
-                className="font-mono text-xs rounded-xl border-slate-200 h-10"
-              />
-              <p className="text-[11px] text-slate-500">
-                ID folder Google Drive tempat sistem membuat subfolder per-pengajuan surat.
-              </p>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="script-url" className="text-xs font-bold text-slate-700">
-                Apps Script Web App URL
-              </Label>
-              <Input
-                id="script-url"
-                placeholder="https://script.google.com/macros/s/.../exec"
-                value={appsScriptUrl}
-                onChange={(e) => setAppsScriptUrl(e.target.value)}
-                disabled={isSaving}
-                className="rounded-xl border-slate-200 text-xs h-10 font-mono"
-              />
-              <p className="text-[11px] text-slate-500">
-                URL endpoint Web App dari Google Apps Script untuk otomatisasi upload berkas warga.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between pt-4 border-t border-slate-100 mt-auto">
-            <p className="text-xs text-slate-400 hidden sm:block">
-              Terintegrasi dengan sistem persuratan
-            </p>
-            <Button
-              type="submit"
+      <CardContent className="p-3.5 sm:p-6 pt-3.5 sm:pt-4 flex-1 flex flex-col">
+        <form onSubmit={handleSubmit} className="space-y-3 flex-1 flex flex-col">
+          <div className="space-y-1.5">
+            <Label htmlFor="drive-link" className="text-xs font-semibold">
+              Link Folder Google Drive (Arsip)
+            </Label>
+            <Input
+              id="drive-link"
+              placeholder="https://drive.google.com/drive/folders/..."
+              value={googleDriveLink}
+              onChange={(e) => setGoogleDriveLink(e.target.value)}
               disabled={isSaving}
-              className="h-11 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs uppercase tracking-wider gap-2 shadow-md shadow-emerald-600/15 active:scale-95 transition-all w-full sm:w-auto"
-            >
-              {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-              <span>Simpan Konfigurasi Drive</span>
-            </Button>
+              className="w-full text-xs h-8 sm:h-9"
+            />
+            <p className="text-[10px] text-muted-foreground">
+              Pintasan folder Drive dari panel admin.
+            </p>
           </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="root-id" className="flex items-center gap-1.5 text-xs font-semibold">
+              <FolderKey className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+              ID Folder Utama (ROOT_FOLDER_ID)
+            </Label>
+            <Input
+              id="root-id"
+              placeholder="Contoh: 11y7JqPOnx_iU2Yx-ieaHm-AYXyZ-kdK31"
+              value={rootFolderId}
+              onChange={(e) => setRootFolderId(e.target.value)}
+              disabled={isSaving}
+              className="font-mono text-xs w-full h-8 sm:h-9"
+            />
+            <p className="text-[10px] text-muted-foreground">
+              ID folder tempat sistem membuat folder per-pengajuan.
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="script-url" className="text-xs font-semibold">
+              Apps Script Web App URL
+            </Label>
+            <Input
+              id="script-url"
+              placeholder="https://script.google.com/macros/s/.../exec"
+              value={appsScriptUrl}
+              onChange={(e) => setAppsScriptUrl(e.target.value)}
+              disabled={isSaving}
+              className="w-full text-xs h-8 sm:h-9"
+            />
+            <p className="text-[10px] text-muted-foreground">
+              URL endpoint Web App (`/exec`) dari Master Google Apps Script (digunakan oleh Surat Warga, Agenda, Arsip &amp; SPPD).
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="calendar-id" className="flex items-center gap-1.5 text-xs font-semibold">
+              <Calendar className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+              Google Calendar ID
+            </Label>
+            <Input
+              id="calendar-id"
+              placeholder="primary"
+              value={calendarId}
+              onChange={(e) => setCalendarId(e.target.value)}
+              disabled={isSaving}
+              className="font-mono text-xs w-full h-8 sm:h-9"
+            />
+            <p className="text-[10px] text-muted-foreground">
+              Masukkan alamat email/Calendar ID (mis. <code className="font-mono">email@gmail.com</code> atau URL embed Google Calendar) agar otomatis tersambung ke <strong>Tampilan Kalender</strong> di <code className="font-mono">/manajemen/agenda</code>.
+            </p>
+          </div>
+
+          <Button type="submit" disabled={isSaving} className="w-full sm:w-auto h-8 sm:h-9 text-xs mt-auto">
+            {isSaving ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : <Save className="mr-2 h-3.5 w-3.5" />}
+            Simpan Konfigurasi
+          </Button>
         </form>
       </CardContent>
     </Card>

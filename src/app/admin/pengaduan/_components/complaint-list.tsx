@@ -68,7 +68,7 @@ function AdminResponseForm({ complaintId, existingResponse }: { complaintId: str
                 disabled={isSubmitting}
                 className="bg-white"
             />
-            <Button onClick={handleSubmit} disabled={isSubmitting || !response.trim()} className="w-full sm:w-auto">
+            <Button onClick={handleSubmit} disabled={isSubmitting || !response.trim()} className="w-full sm:w-auto bg-[#d4e157] text-slate-950 hover:bg-[#c2cf38] font-black uppercase tracking-wider text-xs rounded-xl shadow-xs border border-black/10 transition-all">
                 {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
                 {existingResponse ? 'Perbarui Jawaban' : 'Kirim Jawaban'}
             </Button>
@@ -94,7 +94,7 @@ export function ComplaintList() {
     try {
         await deleteComplaint(firestore, complaintId);
         toast({
-            title: "Pengaduand Dihapus",
+            title: "Pengaduan Dihapus",
             description: "Pengaduan telah berhasil dihapus dari sistem.",
         });
     } catch (error) {
@@ -107,12 +107,12 @@ export function ComplaintList() {
   };
 
   return (
-    <Card className="rounded-[2rem] border-none shadow-sm overflow-hidden">
-      <CardHeader className="bg-slate-50 border-b p-8">
-        <CardTitle className="text-xl font-black uppercase tracking-tight">Daftar Pengaduan Masuk</CardTitle>
-        <CardDescription className="font-medium">Tinjau laporan warga dan berikan tanggapan resmi pemerintah desa.</CardDescription>
+    <Card className="rounded-[1.6rem] border border-stone-200/90 shadow-sm overflow-hidden bg-white">
+      <CardHeader className="bg-stone-50 border-b border-stone-200 p-5 sm:p-7">
+        <CardTitle className="text-lg sm:text-xl font-condensed font-extrabold uppercase tracking-tight text-slate-900">Daftar Pengaduan Masuk</CardTitle>
+        <CardDescription className="font-medium text-xs sm:text-sm text-slate-500">Tinjau laporan warga dan berikan tanggapan resmi pemerintah desa.</CardDescription>
       </CardHeader>
-      <CardContent className="p-8">
+      <CardContent className="p-5 sm:p-7">
         {isLoadingComplaints || !user ? (
              <div className="space-y-4">
                 <Skeleton className="h-20 w-full rounded-2xl" />
@@ -123,41 +123,46 @@ export function ComplaintList() {
             <Accordion
             type="single"
             collapsible
-            className="w-full space-y-4"
+            className="w-full space-y-3 sm:space-y-4"
             >
             {complaints?.length === 0 && (
-                <div className="text-center py-20 bg-slate-50 rounded-[2rem] border border-dashed">
-                    <MessageSquare className="h-10 w-10 text-slate-300 mx-auto mb-4" />
-                    <p className="text-slate-400 font-black uppercase text-xs tracking-widest">Belum ada pengaduan masuk.</p>
+                <div className="text-center py-16 sm:py-20 bg-stone-50 rounded-2xl border border-dashed border-stone-200">
+                    <MessageSquare className="h-8 w-8 sm:h-10 sm:w-10 text-slate-300 mx-auto mb-3 sm:mb-4" />
+                    <p className="text-slate-400 font-condensed font-bold uppercase text-xs tracking-wider">Belum ada pengaduan masuk.</p>
                 </div>
             )}
             {complaints?.map((complaint) => (
                 <AccordionItem
                 value={complaint.id}
                 key={complaint.id}
-                className="border rounded-[1.5rem] px-6 hover:shadow-sm transition-all"
+                className="border border-stone-200/80 rounded-[1.4rem] px-4 sm:px-6 hover:shadow-xs transition-all bg-white"
                 >
-                <AccordionTrigger className="py-5 hover:no-underline">
+                <AccordionTrigger className="py-4 sm:py-5 hover:no-underline">
                     <div className="flex flex-col gap-2 text-left w-full">
                     <div className="flex justify-between items-start gap-4">
                         <div className="space-y-1">
-                          <p className="text-sm font-black text-slate-800 line-clamp-1 uppercase">
+                          <p className="text-sm font-condensed font-extrabold text-slate-900 line-clamp-1 uppercase tracking-tight">
                             {complaint.reporterName || 'ANONIM'}
                           </p>
-                          <p className="text-xs text-slate-500 italic line-clamp-1">"{complaint.description}"</p>
+                          <p className="text-xs text-slate-500 italic line-clamp-1 font-medium">"{complaint.description}"</p>
                         </div>
 
                         <Badge
-                        variant={complaint.adminResponse ? 'default' : 'secondary'}
-                        className="capitalize shrink-0 font-bold px-3 py-1 rounded-full text-[10px]"
+                        className={`capitalize shrink-0 font-bold px-3 py-1 rounded-full text-[10px] ${
+                          complaint.adminResponse
+                            ? 'bg-[#d4e157]/20 text-[#4c5b08] border border-[#d4e157]/50'
+                            : 'bg-rose-50 text-rose-700 border border-rose-200'
+                        }`}
                         >
                         {complaint.adminResponse ? 'DIJAWAB' : 'BARU'}
                         </Badge>
                     </div>
 
-                    <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                        <Calendar className="h-3 w-3" />
-                        {complaint.submissionDate?.toDate().toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric'})}
+                    <div className="flex items-center gap-2 text-[10px] font-black text-slate-400 uppercase tracking-widest font-mono">
+                        <Calendar className="h-3 w-3 text-slate-400" />
+                        {typeof complaint.submissionDate?.toDate === 'function'
+                          ? complaint.submissionDate.toDate().toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric'})
+                          : 'Baru saja'}
                     </div>
                     </div>
                 </AccordionTrigger>
@@ -182,11 +187,11 @@ export function ComplaintList() {
                                     <div className="pt-2 grid grid-cols-2 gap-4 border-t border-slate-200">
                                         <div className="space-y-1">
                                             <p className="text-[9px] font-black text-slate-400 uppercase">WhatsApp</p>
-                                            <p className="text-xs font-bold text-emerald-600 flex items-center gap-2"><Phone className="h-3 w-3" /> {complaint.phoneNumber || '-'}</p>
+                                            <p className="text-xs font-bold text-emerald-700 flex items-center gap-2"><Phone className="h-3 w-3" /> {complaint.phoneNumber || '-'}</p>
                                         </div>
                                         <div className="space-y-1">
                                             <p className="text-[9px] font-black text-slate-400 uppercase">Email</p>
-                                            <p className="text-xs font-bold text-blue-600 flex items-center gap-2 truncate"><Mail className="h-3 w-3" /> {complaint.email || '-'}</p>
+                                            <p className="text-xs font-bold text-teal-700 flex items-center gap-2 truncate"><Mail className="h-3 w-3" /> {complaint.email || '-'}</p>
                                         </div>
                                     </div>
                                 </div>

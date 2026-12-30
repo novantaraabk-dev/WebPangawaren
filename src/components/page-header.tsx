@@ -4,23 +4,29 @@ type PageHeaderProps = {
   title: string;
   description?: string;
   className?: string;
+  children?: React.ReactNode;
 };
 
-export function PageHeader({ title, description, className }: PageHeaderProps) {
+export function PageHeader({ title, description, className, children }: PageHeaderProps) {
   return (
-    <div className={cn("mb-12 space-y-4", className)}>
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center gap-3">
-          <div className="w-1.5 h-10 bg-accent rounded-full" />
-          <h1 className="text-4xl md:text-5xl font-display font-black tracking-tight text-slate-900 uppercase">
+    <div className={cn("mb-4 sm:mb-8 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 p-3.5 sm:p-6 rounded-2xl sm:rounded-[28px] neu-dashboard-card w-full min-w-0", className)}>
+      <div className="space-y-1.5 sm:space-y-2.5 min-w-0">
+        <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+          <div className="w-1.5 sm:w-2.5 h-7 sm:h-10 bg-gradient-to-b from-[#0E7490] to-[#061E2B] dark:from-cyan-400 dark:to-[#0E7490] rounded-full shrink-0 shadow-[0_2px_8px_rgba(14,116,144,0.3)]" />
+          <h1 className="text-lg min-[380px]:text-xl sm:text-3xl font-hero font-extrabold tracking-tight text-[#061E2B] dark:text-white uppercase leading-[1.1] break-words">
             {title}
           </h1>
         </div>
+        {description && (
+          <p className="text-[11.5px] sm:text-sm text-slate-600 dark:text-slate-300 font-medium pl-3 sm:pl-4 leading-relaxed max-w-3xl border-l-2 border-[#0E7490]/75 dark:border-cyan-400/75">
+            {description}
+          </p>
+        )}
       </div>
-      {description && (
-        <p className="text-lg text-slate-500 font-medium pl-4 leading-relaxed max-w-3xl border-l-2 border-slate-200">
-          {description}
-        </p>
+      {children && (
+        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto shrink-0 md:self-center">
+          {children}
+        </div>
       )}
     </div>
   );
